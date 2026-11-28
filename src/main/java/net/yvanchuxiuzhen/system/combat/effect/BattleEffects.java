@@ -36,8 +36,8 @@ final class BattleEffects {
     }
 
     static void register(ContentTables tables) {
-        tables.effectBehavior("effect_004", EffectSupport.withStartSound("effect_004yinxiao", new Bleed()));
-        tables.effectBehavior("effect_033", new EffectBehavior() {
+        tables.effectBehavior(StatusEffects.BLEED, EffectSupport.withStartSound("effect_004yinxiao", new Bleed()));
+        tables.effectBehavior(StatusEffects.STIFF, new EffectBehavior() {
             @Override
             public boolean tick(LivingEntity entity, int amplifier) {
                 if (entity.level() instanceof ServerLevel level) {
@@ -46,8 +46,8 @@ final class BattleEffects {
                 return true;
             }
         });
-        tables.effectBehavior("effect_034", new Flee());
-        tables.effectBehavior("effect_032", new Illusion());
+        tables.effectBehavior(StatusEffects.FLEE, new Flee());
+        tables.effectBehavior(StatusEffects.ILLUSION_SOUND, new Illusion());
     }
 
     private static final List<String> ILLUSION_SOUNDS = List.of("entity.blaze.shoot", "entity.zombified_piglin.angry", "entity.firework_rocket.shoot",
@@ -64,27 +64,27 @@ final class BattleEffects {
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
             if (entity.getType().is(EntityTypeTags.UNDEAD)) {
-                StatusEffects.remove(entity, "effect_004");
+                StatusEffects.remove(entity, StatusEffects.BLEED);
             }
             if (!EffectSupport.eligible(entity)) {
                 return true;
             }
             if (entity.hasEffect(MobEffects.HEAL)) {
-                StatusEffects.remove(entity, "effect_004");
+                StatusEffects.remove(entity, StatusEffects.BLEED);
             }
             CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
             double count = state.tick("effect004tick") + 1;
             entity.setData(CombatData.ENTITY_STATE, state.withTick("effect004tick", count));
-            double period = StatusEffects.has(entity, "duyao_18") ? 20 - (StatusEffects.amplifier(entity, "duyao_18") + 1) : 20;
+            double period = StatusEffects.has(entity, StatusEffects.POISON_JIANXUEFENGHOU) ? 20 - (StatusEffects.amplifier(entity, StatusEffects.POISON_JIANXUEFENGHOU) + 1) : 20;
             if (count >= period) {
-                entity.setHealth((float) (entity.getHealth() - (StatusEffects.amplifier(entity, "effect_004") + 1)));
+                entity.setHealth((float) (entity.getHealth() - (StatusEffects.amplifier(entity, StatusEffects.BLEED) + 1)));
                 if (entity.level() instanceof ServerLevel level) {
                     level.sendParticles(Particles.type(entity.isInWaterOrBubble() ? "smokered" : "xvedi"), entity.getX(),
-                            entity.getY() + entity.getBbHeight() / 2, entity.getZ(), StatusEffects.amplifier(entity, "effect_004") + 1, 0.3, 1, 0.3, 0);
+                            entity.getY() + entity.getBbHeight() / 2, entity.getZ(), StatusEffects.amplifier(entity, StatusEffects.BLEED) + 1, 0.3, 1, 0.3, 0);
                 }
                 entity.setData(CombatData.ENTITY_STATE, state.withTick("effect004tick", 0));
                 BloodStone.addBlood(entity.level(), BlockPos.containing(entity.getX(), entity.getY() - 0.5, entity.getZ()),
-                        StatusEffects.amplifier(entity, "effect_004") + 1);
+                        StatusEffects.amplifier(entity, StatusEffects.BLEED) + 1);
             }
             return true;
         }
@@ -130,8 +130,8 @@ final class BattleEffects {
                     mob.getNavigation().moveTo(behind.getX(), entity.getY(), behind.getZ(), 1);
                 }
                 entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20, 1));
-                entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_002"), 20, 1));
-                StatusEffects.remove(entity, "effect_034");
+                entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SILENCE), 20, 1));
+                StatusEffects.remove(entity, StatusEffects.FLEE);
             }
         }
     }

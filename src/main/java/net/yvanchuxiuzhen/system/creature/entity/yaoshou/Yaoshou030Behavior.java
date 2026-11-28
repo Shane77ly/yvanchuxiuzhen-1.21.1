@@ -47,8 +47,8 @@ public final class Yaoshou030Behavior {
             entity.setDeltaMovement(0, -0.5, 0);
             return;
         }
-        if (StatusEffects.has(entity, "effect_035")) {
-            if (!StatusEffects.has(entity, "skilleffect_08") && entity.isNoGravity()) {
+        if (StatusEffects.has(entity, StatusEffects.NO_FLY)) {
+            if (!StatusEffects.has(entity, StatusEffects.SUPER_ARMOR) && entity.isNoGravity()) {
                 entity.setNoGravity(false);
                 if (entity.level() instanceof ServerLevel level) level.sendParticles(Particles.type("brokenwhite"),
                         entity.getX(), entity.getY(), entity.getZ(), 20, entity.getBbWidth(), 0, entity.getBbWidth(), 0.2);
@@ -95,7 +95,7 @@ public final class Yaoshou030Behavior {
         if (entity.isPassenger()) {
             candidate(data, ++count, "挣脱", 10, 100);
         } else {
-            if (!StatusEffects.has(entity, "effect_002") && !StatusEffects.has(entity, "effect_033")) {
+            if (!StatusEffects.has(entity, StatusEffects.SILENCE) && !StatusEffects.has(entity, StatusEffects.STIFF)) {
             candidate(data, ++count, "靠近", 10, (int) Math.round(distance));
             // 来源中的 jvli2 在候选构建前未赋值，故这两个条件始终成立。
             if (sourceDistance < 16) {
@@ -104,7 +104,7 @@ public final class Yaoshou030Behavior {
             }
             candidate(data, ++count, "普攻", 5, 20);
             }
-            if (!StatusEffects.has(entity, "effect_033")) candidate(data, ++count, "普攻", 10, 30);
+            if (!StatusEffects.has(entity, StatusEffects.STIFF)) candidate(data, ++count, "普攻", 10, 30);
         }
         int total = 0;
         for (int i = 1; i <= count; i++) total += (int) data.candidateWeight((int) (i));

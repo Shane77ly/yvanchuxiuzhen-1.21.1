@@ -58,7 +58,7 @@ public final class Fabao014Item extends ContentItem {
     }
 
     private static boolean canUse(ServerPlayer player) {
-        return !StatusEffects.has(player, "effect_002")
+        return !StatusEffects.has(player, StatusEffects.SILENCE)
                 && Cultivation.get(player, CultivationValue.POWER) >= PlayerAttributes.value(player, Stat.MANA_ATT);
     }
 }

@@ -26,7 +26,7 @@ public final class Fabao017Item extends ContentItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
-        if (!(level instanceof ServerLevel server) || StatusEffects.has(player, "effect_002")) return result;
+        if (!(level instanceof ServerLevel server) || StatusEffects.has(player, StatusEffects.SILENCE)) return result;
         ItemStack stack = result.getObject();
         boolean trapping = player.isShiftKeyDown();
         if (trapping && Math.max(Equipment.refiningLevel(stack), Equipment.properties(stack).number("item_level_num")) < 1) {

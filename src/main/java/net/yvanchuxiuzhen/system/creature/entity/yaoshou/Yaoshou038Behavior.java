@@ -69,8 +69,8 @@ final class Yaoshou038Behavior {
                                 CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 100);
                             }
                             if (!entity.isPassenger()) {
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_002")) : false)
-                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false)) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SILENCE)) : false)
+                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false)) {
                                     if (jvli2 < 6) {
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "巨蛇龙卷");
@@ -93,7 +93,7 @@ final class Yaoshou038Behavior {
                                         CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 20);
                                     }
                                 }
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false) && jvli2 < 3) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false) && jvli2 < 3) {
                                     shunxvjishu = shunxvjishu + 1;
                                     CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "普攻");
                                     CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 10);
@@ -250,22 +250,22 @@ final class Yaoshou038Behavior {
                             damage = 0.1;
                         }
                         entityiterator.hurt(entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity), (float) (damage * 1.3));
-                        if (entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_004")) : false) {
+                        if (entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.BLEED)) : false) {
                             if (entityiterator instanceof LivingEntity _entity)
-                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_003"), (int) (600
-                                        + (entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_003")) ? _livEnt.getEffect(StatusEffects.holder("effect_003")).getDuration() : 0)),
-                                        (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_003")) ? _livEnt.getEffect(StatusEffects.holder("effect_003")).getAmplifier() : 0)
+                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.PAIN), (int) (600
+                                        + (entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.PAIN)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.PAIN)).getDuration() : 0)),
+                                        (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.PAIN)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.PAIN)).getAmplifier() : 0)
                                                 + 1)));
                             if (entityiterator instanceof LivingEntity _entity)
-                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_004"), (int) (600
-                                        + (entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_004")) ? _livEnt.getEffect(StatusEffects.holder("effect_004")).getDuration() : 0)),
-                                        (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_004")) ? _livEnt.getEffect(StatusEffects.holder("effect_004")).getAmplifier() : 0)
+                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.BLEED), (int) (600
+                                        + (entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.BLEED)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.BLEED)).getDuration() : 0)),
+                                        (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.BLEED)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.BLEED)).getAmplifier() : 0)
                                                 + 1)));
                         } else {
                             if (entityiterator instanceof LivingEntity _entity)
-                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_003"), 600, 0));
+                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.PAIN), 600, 0));
                             if (entityiterator instanceof LivingEntity _entity)
-                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_004"), 600, 0));
+                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.BLEED), 600, 0));
                         }
                     }
                 }
@@ -303,7 +303,7 @@ final class Yaoshou038Behavior {
                                 _level.sendParticles(Particles.type("smallexplosionlightgray"), (entityiterator.getX()), (entityiterator.getY() + entityiterator.getBbHeight() / 2), (entityiterator.getZ()), 1,
                                         0, 0, 0, 0);
                             SpellDamage.deal(entityiterator, DamageCategory.WIND, entity, false, 2, 0.8);
-                            if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                            if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                                 entityiterator.setDeltaMovement(new Vec3(((entity.getX() - entityiterator.getX()) * 0.4), 0.3, ((entity.getZ() - entityiterator.getZ()) * 0.4)));
                             }
                         }

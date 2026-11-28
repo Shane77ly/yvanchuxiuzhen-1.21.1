@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.yvanchuxiuzhen.platform.content.ContentTables;
 import net.yvanchuxiuzhen.platform.content.EffectBehavior;
+import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.combat.data.CombatData;
 import net.yvanchuxiuzhen.system.combat.data.CombatEntityState;
 
@@ -22,13 +23,13 @@ final class ControlEffects {
     }
 
     static void register(ContentTables tables) {
-        tables.effectBehavior("effect_001", EffectSupport.withStartSound("effect_001yinxiao", new Spin()));
-        tables.effectBehavior("effect_002", EffectSupport.withStartSound("effect_002yinxiao", new EffectBehavior() {
+        tables.effectBehavior(StatusEffects.STUN, EffectSupport.withStartSound("effect_001yinxiao", new Spin()));
+        tables.effectBehavior(StatusEffects.SILENCE, EffectSupport.withStartSound("effect_002yinxiao", new EffectBehavior() {
         }));
-        tables.effectBehavior("effect_003", EffectSupport.withStartSound("effect_003yinxiao", new Pain()));
-        tables.effectBehavior("effect_005", EffectSupport.withStartSound("effect_005yinxiao", new Disarm()));
-        tables.effectBehavior("effect_006", EffectSupport.withStartSound("effect_006yinxiao", new Tremble()));
-        tables.effectBehavior("effect_007", EffectSupport.withStartSound("effect_007yinxiao", new Wound()));
+        tables.effectBehavior(StatusEffects.PAIN, EffectSupport.withStartSound("effect_003yinxiao", new Pain()));
+        tables.effectBehavior(StatusEffects.WEAKNESS, EffectSupport.withStartSound("effect_005yinxiao", new Disarm()));
+        tables.effectBehavior(StatusEffects.TREMOR, EffectSupport.withStartSound("effect_006yinxiao", new Tremble()));
+        tables.effectBehavior(StatusEffects.HEAVY_WOUND, EffectSupport.withStartSound("effect_007yinxiao", new Wound()));
     }
 
     /** 设置朝向并同步身体、头部与上一刻的朝向，使转动不被插值抹平。 */

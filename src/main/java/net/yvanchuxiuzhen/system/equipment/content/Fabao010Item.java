@@ -32,7 +32,7 @@ public final class Fabao010Item extends ContentItem {
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
         ItemStack stack = result.getObject();
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer
-                && !StatusEffects.has(serverPlayer, "effect_002")) {
+                && !StatusEffects.has(serverPlayer, StatusEffects.SILENCE)) {
             if (player.isShiftKeyDown()) {
                 absorb(serverLevel, serverPlayer, stack);
             } else {

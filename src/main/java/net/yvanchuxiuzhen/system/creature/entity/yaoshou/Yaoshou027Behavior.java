@@ -95,8 +95,8 @@ final class Yaoshou027Behavior {
                                 CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 100);
                             }
                             if (!entity.isPassenger()) {
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_002")) : false)
-                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false)) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SILENCE)) : false)
+                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false)) {
                                     if (jvli2 > 3) {
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "逃跑");
@@ -125,7 +125,7 @@ final class Yaoshou027Behavior {
                                         CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 30);
                                     }
                                 }
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false) && jvli2 < 3) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false) && jvli2 < 3) {
                                     shunxvjishu = shunxvjishu + 1;
                                     CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "普攻");
                                     CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 10);
@@ -350,7 +350,7 @@ final class Yaoshou027Behavior {
                                 _level.sendParticles(Particles.type("smallexplosiondeeporange"), (entityiterator.getX()), (entityiterator.getY() + entityiterator.getBbHeight() / 2), (entityiterator.getZ()),
                                         1, 0, 0, 0, 0);
                             SpellDamage.deal(entityiterator, DamageCategory.SOIL, entity, false, 5, 1.5);
-                            if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                            if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                                 entityiterator.setDeltaMovement(new Vec3(0, 0.3, 0));
                             }
                         }

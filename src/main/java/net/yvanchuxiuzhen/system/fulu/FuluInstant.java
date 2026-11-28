@@ -37,6 +37,7 @@ import net.yvanchuxiuzhen.system.combat.api.Enchants;
 import net.yvanchuxiuzhen.system.combat.api.Lightning;
 import net.yvanchuxiuzhen.system.combat.api.DamageCategory;
 import net.yvanchuxiuzhen.system.combat.api.SpellDamage;
+import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.fulu.content.CloudSpirit;
 import net.yvanchuxiuzhen.system.fulu.content.TalismanBeast;
 import net.yvanchuxiuzhen.system.fulu.content.TalismanProjectile;
@@ -142,7 +143,7 @@ final class FuluInstant {
                 markFire(player, target);
                 level.sendParticles(ParticleTypes.FLAME, target.getX(), target.getY() + 1, target.getZ(), 20, 0.5, 0.8, 0.5, 0.1);
                 if (target instanceof LivingEntity living) {
-                    living.addEffect(new MobEffectInstance(effect("effect_023"), (int) (400 + grade * 200), (int) ((grade - 1) * 2)));
+                    living.addEffect(new MobEffectInstance(effect(StatusEffects.YANG_SCORCH), (int) (400 + grade * 200), (int) ((grade - 1) * 2)));
                 }
             }
         }
@@ -168,7 +169,7 @@ final class FuluInstant {
                 }
                 markFire(player, target);
                 if (target instanceof LivingEntity living) {
-                    living.addEffect(new MobEffectInstance(effect("effect_023"), (int) (200 + grade * 40), 1));
+                    living.addEffect(new MobEffectInstance(effect(StatusEffects.YANG_SCORCH), (int) (200 + grade * 40), 1));
                     living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, (int) (200 + grade * 40), 1));
                 }
                 target.setDeltaMovement(new Vec3(target.getX() - player.getX(), 0.5, target.getZ() - player.getZ()));
@@ -277,7 +278,7 @@ final class FuluInstant {
      */
     private static void taunt(ServerLevel level, ServerPlayer player, double grade) {
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 1200, (int) (grade * 2 - 1)));
-        player.addEffect(new MobEffectInstance(effect("effect_022"), 1200, (int) (grade - 1)));
+        player.addEffect(new MobEffectInstance(effect(StatusEffects.THUNDER_RESIST), 1200, (int) (grade - 1)));
         double radius = 3;
         for (double xx = -radius; xx <= radius; xx += 0.1) {
             for (double yy = -radius; yy <= radius; yy += 0.1) {

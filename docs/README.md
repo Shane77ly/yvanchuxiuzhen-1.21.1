@@ -32,4 +32,4 @@ updated: 2026-11-14
 | 11 | [目标 API 依据](reference/target-api.md) | 本地 NeoForge 21.1.228 核对后本项目仍待验证的范围 |
 | 12 | [项目状态与决定](systems/project/README.md) | 已确认事项、本轮完成情况、剩余调查与日志 |
 
-原始来源位置见 [来源入口](reference/legacy/README.md)，机器清单见 [索引说明](reference/legacy/inventory/README.md)。本项目不继承已有移植工程的完成状态。
+原始来源位置见 [来源入口](reference/legacy/README.md)，机器清单见 [索引说明](reference/legacy/inventory/README.md)，编号注册 ID 与中文语义对照见 [全模组编号 ID 与中文语义速查总表](reference/id-dictionary.md)。本项目不继承已有移植工程的完成状态。

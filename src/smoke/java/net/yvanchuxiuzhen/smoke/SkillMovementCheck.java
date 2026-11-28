@@ -110,12 +110,12 @@ final class SkillMovementCheck extends SystemCheck {
                     Skills.toggleFlight(p);
                     Cultivation.setTizhiBoolean(p, "lvekong", true);
                     Cultivation.setTizhiDouble(p, "lvekongspeed", 2);
-                    StatusEffects.add(p, "effect_035", 40, 0);
+                    StatusEffects.add(p, StatusEffects.NO_FLY, 40, 0);
                 }),
                 new Action(8, p -> expectTrue("禁空每刻关闭轻功并清空掠空速度且同步本人", !Skills.flying(p) && !Skills.flying(minecraft.player) && !p.getAbilities().mayfly
                         && !Cultivation.tizhiBoolean(p, "lvekong") && Cultivation.tizhiDouble(p, "lvekongspeed") == 0)),
                 new Action(1, p -> {
-                    StatusEffects.remove(p, "effect_035");
+                    StatusEffects.remove(p, StatusEffects.NO_FLY);
                     Skills.setFlight(p, owned(p, SkillKind.FLIGHT, "yvanchuxiuzhen:book_012 御风 1 1 无 飞行。 4 1.5 云雾"));
                     PlayerAttributes.setContribution(p, FLIGHT_DEATH_CONTRIBUTION,
                             new Contribution(Layer.BASE, Map.of(Stat.POWER_MAX, 500.0)));
@@ -178,7 +178,7 @@ final class SkillMovementCheck extends SystemCheck {
 
     protected void cleanup(ServerPlayer player) {
         PlayerAttributes.clearContribution(player, FLIGHT_DEATH_CONTRIBUTION);
-        StatusEffects.remove(player, "effect_035");
+        StatusEffects.remove(player, StatusEffects.NO_FLY);
         player.removeEffect(MobEffects.MOVEMENT_SPEED);
         player.setData(SkillData.STATE, original);
         Skills.setFlying(player, flying);

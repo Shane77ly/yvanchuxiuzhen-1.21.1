@@ -89,7 +89,7 @@ public abstract class MoshouEntity extends Monster implements GeoEntity, Animate
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (isAlive() && !StatusEffects.has(this, "skilleffect_08")) {
+        if (isAlive() && !StatusEffects.has(this, StatusEffects.SUPER_ARMOR)) {
             CreatureState state = CreatureData.state(this);
             if (!state.skill().isEmpty()) {
                 setAnimation("empty");

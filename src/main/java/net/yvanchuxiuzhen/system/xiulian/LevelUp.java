@@ -38,7 +38,7 @@ public final class LevelUp {
             new Correction("Power", Stat.POWER_MAX), new Correction("Powerrestore", Stat.POWER_REC),
             new Correction("Jingli", Stat.SOUL_MAX), new Correction("Jinglirestore", Stat.SOUL_REC),
             new Correction("Attack", Stat.ATTACK), new Correction("Attdef", Stat.ATTACK_DEF),
-            new Correction("Manaatt", Stat.MANA_ATT), new Correction("Manadef", Stat.MANA_DEF),
+            new Correction("ManaAtt", Stat.MANA_ATT), new Correction("Manadef", Stat.MANA_DEF),
             new Correction("Soulatt", Stat.SOUL_ATT), new Correction("Souldef", Stat.SOUL_DEF));
     private static final DecimalFormat WHOLE = new DecimalFormat("0");
 

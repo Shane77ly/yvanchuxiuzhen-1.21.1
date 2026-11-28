@@ -292,7 +292,7 @@ updated: 2026-11-26
 | Q177 | 已在阶段 4 全部修复并验证 | 奖励池 `hujia` 及商店 `preset_n51_64_n320` 修正 `leggings` 拼写；三级妖兽材料第 22 签 `cailiao_153`（1.18.2 物品表本身跳过 147..160）按裁定从奖池移除余 21 签，`check_treasure_reward_rolls.py`（598 签）与 `TreasureCheck` 实开均通过 | [宝箱记录](../../systems/treasure/logs/2026-11.md#阶段-4-首批奖励表) |
 | Q208 | 来源答题自然打开入口断链；保持现状，待集中复核 | DatiGUIMenu只在客户端菜单工厂注册处构造，BookRightClick.mod.json生成题目/打开菜单积木脱离event_trigger，全A源码未发现普通书右键调用；目标仅保留显式BookMenus.openQuiz夹具入口，不补造自然入口 | [书籍](../../systems/book/architecture.md#答题2026-11-13) |
 | Q209 | 符箓学习载体生产者未发现；保持消费链，待集中复核 | B FudangetGoProcedure只读取主手/副手fuluget并成功后扣除；A/B源码未发现向物品写入fuluget的生产者。目标保留FuluKnowledgeRuntime、DrawingTableRuntime及Fulu.createReward，不补造来源没有的学习载体生产入口 | [符箓](../../systems/fulu/architecture.md#q209-符箓学习载体生产者未发现) |
-| Q210 | 原初系统旧牌匾菜单无自然打开者，按钮消息不提交文本；保持独立注册身份、不补造输入路径 | `PlaqueGUIMenu`、`PlaqueGUIScreen`与`PlaqueGUIButtonMessage`来源调用闭包未找到自然打开者；按钮payload仅含按钮号，服务端过程读取静态EditBox并带调试广播，不形成可信文本提交链 | [装饰](../../systems/decor/architecture.md#q210-旧系统牌匾菜单缺少自然文本提交链) |
+| Q210 | 已移除孤立死菜单注册 `plaque_gui_xitong`（阶段 7 子批 1） | `PlaqueGUIMenu`、`PlaqueGUIScreen`与`PlaqueGUIButtonMessage`来源调用闭包未找到自然打开者；按钮payload仅含按钮号，服务端过程读取静态EditBox并带调试广播，阶段 7 已移除 `LEGACY_PLAQUE` 及其孤立菜单/死语言键，台账标为 `待处理` | [装饰](../../systems/decor/architecture.md#q210-旧系统牌匾菜单缺少自然文本提交链已移除孤立注册) |
 | Q211 | 浅蓝染料触发黄色映射；保持来源 | 牌位染色过程把浅蓝染料映射到黄色；目标保留此颜色差异，不按物品名称改为浅蓝 | [装饰](../../systems/decor/architecture.md#q211-浅蓝染料颜色映射) |
 | Q212 | 牌位收回物品不复制染色与发光状态；保持来源 | 来源回收过程只按方块身份写物品，没有把方块实体中的染色或发光字段复制到收回栈 | [装饰](../../systems/decor/architecture.md#q212-牌位收回未复制染色与发光) |
 | Q218 | 五种反应植物遗漏来源随机刻委派；确认版本差异、已修复且受控必要单项通过 | 1.18.2/Forge40.1.0基类randomTick调用tick，1.21.1/NeoForge21.1.265为空；五花型randomTicks只覆写tick，目标补回委派，保留原概率/顺序/维度限制 | [植物](../../systems/plant/architecture.md#q218-五种反应植物的随机刻委派差异) |

@@ -140,7 +140,7 @@ final class ThunderEntities {
                             ProjectileSupport.burst(other, "smallexplosionpurple", other.getBbHeight() / 2);
                             SkillEntities.strikeRounded(self, other);
                             if (other instanceof LivingEntity living) {
-                                living.addEffect(new MobEffectInstance(StatusEffects.holder("effect_002"), 100, 0));
+                                living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SILENCE), 100, 0));
                             }
                         }
                         self.setStarted(true);
@@ -151,7 +151,7 @@ final class ThunderEntities {
 
         private static void wound(Entity other) {
             if (other instanceof LivingEntity living) {
-                living.addEffect(new MobEffectInstance(StatusEffects.holder("effect_007"), 300, 0));
+                living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.HEAVY_WOUND), 300, 0));
             }
         }
     }

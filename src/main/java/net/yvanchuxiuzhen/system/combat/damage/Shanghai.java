@@ -78,7 +78,7 @@ public final class Shanghai {
         }
         double defence = defence(level, target, category);
         double total = category.isSoul() ? damage - defence : Math.pow(damage, 2) / (damage + defence);
-        if (StatusEffects.has(target, "effect_036") && total >= target.getHealth()) {
+        if (StatusEffects.has(target, StatusEffects.MERCY) && total >= target.getHealth()) {
             total = target.getHealth() - 1;
         }
         if (!(total > 0)) {
@@ -138,7 +138,7 @@ public final class Shanghai {
             if (category.isSoul()) {
                 base += PlayerAttributes.value(player, Stat.SOUL_ATT);
             } else {
-                base = (base + PlayerAttributes.value(player, Stat.MANA_ATT)) * (Cultivation.tizhiDouble(player, "ManaattAttCorrectPercentage") + 1);
+                base = (base + PlayerAttributes.value(player, Stat.MANA_ATT)) * (Cultivation.tizhiDouble(player, "ManaAttCorrectPercentage") + 1);
             }
             if (category.element() != null) {
                 multiplier += PlayerAttributes.elementCoefficient(player, category.element());
@@ -159,21 +159,21 @@ public final class Shanghai {
                     base += Math.pow(enchantLevel, category.attackExponent());
                 }
             }
-            if (category == DamageCategory.FIRE && StatusEffects.has(target, "duyao_16")) {
-                base += (StatusEffects.amplifier(target, "duyao_16") + 1) * 10;
+            if (category == DamageCategory.FIRE && StatusEffects.has(target, StatusEffects.POISON_HUODU)) {
+                base += (StatusEffects.amplifier(target, StatusEffects.POISON_HUODU) + 1) * 10;
             }
             if (category.family() != null) {
                 multiplier += Restraint.adjustment(category.family(), target);
             }
             if (category.isSoul()) {
                 base += Math.pow(Enchants.mainHand(living, Enchants.key("soulatt")), 2);
-                if (StatusEffects.has(living, "effect_020")) {
-                    base += Math.pow(StatusEffects.amplifier(living, "effect_020") + 1, 2);
+                if (StatusEffects.has(living, StatusEffects.SOUL_DAMAGE_BOOST)) {
+                    base += Math.pow(StatusEffects.amplifier(living, StatusEffects.SOUL_DAMAGE_BOOST) + 1, 2);
                 }
             } else {
                 base += Enchants.mainHand(living, Enchants.key("manaatt")) * 2;
-                if (StatusEffects.has(living, "effect_013")) {
-                    base += Math.pow(StatusEffects.amplifier(living, "effect_013") + 1, 2);
+                if (StatusEffects.has(living, StatusEffects.MANA_BOOST)) {
+                    base += Math.pow(StatusEffects.amplifier(living, StatusEffects.MANA_BOOST) + 1, 2);
                 }
             }
         }
@@ -203,8 +203,8 @@ public final class Shanghai {
         for (String enchantment : category.defenseSquares()) {
             defence += Enchants.armorSquares(target, Enchants.key(enchantment));
         }
-        if (category == DamageCategory.THUNDER && StatusEffects.has(target, "effect_022")) {
-            defence += Math.pow(StatusEffects.amplifier(target, "effect_022") + 1, 2);
+        if (category == DamageCategory.THUNDER && StatusEffects.has(target, StatusEffects.THUNDER_RESIST)) {
+            defence += Math.pow(StatusEffects.amplifier(target, StatusEffects.THUNDER_RESIST) + 1, 2);
         }
         if (target instanceof Player player && !category.isSoul() && category.tizhiPrefix() != null) {
             String prefix = category.tizhiPrefix();

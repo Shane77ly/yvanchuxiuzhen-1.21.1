@@ -227,7 +227,7 @@ final class TreeEntities {
 
     private static void bleed(Entity target, SkillEntity self) {
         if (target instanceof LivingEntity living) {
-            living.addEffect(new MobEffectInstance(StatusEffects.holder("effect_004"), 300, (int) self.attackDamage()));
+            living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.BLEED), 300, (int) self.attackDamage()));
         }
     }
 
@@ -436,7 +436,7 @@ final class TreeEntities {
                             if (!ProjectileSupport.friendly(self, other)) {
                                 sting(self, other);
                                 if (Math.random() < 0.3 && other instanceof LivingEntity living) {
-                                    living.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_09"), 600, (int) self.attackDamage()));
+                                    living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_FANMUBIE), 600, (int) self.attackDamage()));
                                 }
                             }
                         }

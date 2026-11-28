@@ -239,7 +239,7 @@ final class YihuoMaterialCheck extends SystemCheck {
         originalCultivationTick = Cultivation.tizhiDouble(player, "jishiqi");
         originalYaw = player.getYRot();
         originalPitch = player.getXRot();
-        MobEffectInstance silence = player.getEffect(StatusEffects.holder("effect_002"));
+        MobEffectInstance silence = player.getEffect(StatusEffects.holder(StatusEffects.SILENCE));
         originalSilence = silence == null ? null : new MobEffectInstance(silence);
         ownerId = player.getUUID();
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
@@ -247,7 +247,7 @@ final class YihuoMaterialCheck extends SystemCheck {
         }
         player.setGameMode(GameType.SURVIVAL);
         player.setShiftKeyDown(false);
-        player.removeEffect(StatusEffects.holder("effect_002"));
+        player.removeEffect(StatusEffects.holder(StatusEffects.SILENCE));
         originalPosition = player.position();
         ServerLevel level = player.serverLevel();
         BlockPos feet = player.blockPosition();
@@ -370,7 +370,7 @@ final class YihuoMaterialCheck extends SystemCheck {
     }
 
     private void finishNaturalContact(ServerPlayer player, int material) {
-        String effectId = material < 230 ? "effect_023" : "effect_024";
+        String effectId = material < 230 ? StatusEffects.YANG_SCORCH : StatusEffects.YIN_BURN;
         MobEffectInstance serverEffect = contactTarget.getEffect(StatusEffects.holder(effectId));
         expect("非友方弹体" + material + "实际命中受控实体", contactTarget.getId(), observedEntityHit);
         expectTrue("非友方弹体" + material + "命中并造成火伤", contactTarget.getHealth() < 500);

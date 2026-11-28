@@ -60,7 +60,7 @@ public final class GuchongFluteItem extends ContentItem implements GeoItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
         if (!(level instanceof ServerLevel server)) return result;
-        if (StatusEffects.has(player, "effect_002")) {
+        if (StatusEffects.has(player, StatusEffects.SILENCE)) {
             player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.guchong_flute_silenced"), false);
         } else if (player.isShiftKeyDown()) {
             GuchongFluteRuntime.recall(server, player);

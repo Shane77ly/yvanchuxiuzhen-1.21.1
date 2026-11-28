@@ -88,7 +88,7 @@ final class Yaoshou031Behavior {
         if (entity.isPassenger()) {
             candidate(data, ++count, "挣脱", 10, 100);
         } else {
-            if (!StatusEffects.has(entity, "effect_002") && !StatusEffects.has(entity, "effect_033")) {
+            if (!StatusEffects.has(entity, StatusEffects.SILENCE) && !StatusEffects.has(entity, StatusEffects.STIFF)) {
                 if (distance < 8) {
                     candidate(data, ++count, "水流", 10, 30);
                     candidate(data, ++count, "水球术", 10, 30);
@@ -96,7 +96,7 @@ final class Yaoshou031Behavior {
                 if (distance > 3) candidate(data, ++count, "靠近", 5, 30);
                 else candidate(data, ++count, "普攻", 10, 20);
             }
-            if (!StatusEffects.has(entity, "effect_033") && distance < 3) candidate(data, ++count, "普攻", 10, 30);
+            if (!StatusEffects.has(entity, StatusEffects.STIFF) && distance < 3) candidate(data, ++count, "普攻", 10, 30);
         }
         choose(data, count);
     }
@@ -179,7 +179,7 @@ final class Yaoshou031Behavior {
         if (phase.isEmpty()) {
             look(entity, target);
             data.setPhase("蓄力");
-            entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 96, 1, false, false));
+            entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 96, 1, false, false));
         } else if (phase.equals("蓄力") && data.tick() >= 100) {
             data.setPhase("结束");
         } else if (phase.equals("蓄力") && data.tick() >= 20) {

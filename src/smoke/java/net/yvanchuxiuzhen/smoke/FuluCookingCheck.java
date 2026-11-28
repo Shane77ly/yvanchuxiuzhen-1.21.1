@@ -14,6 +14,7 @@ import net.minecraft.network.chat.TextColor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
+import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.cooking.content.CleaverBlock;
 import net.yvanchuxiuzhen.system.cooking.content.CuttingBlockEntity;
 import net.yvanchuxiuzhen.system.cooking.content.TablewareBlockEntity;
@@ -610,7 +611,7 @@ final class FuluCookingCheck extends ActionCheck {
                     Cultivation.set(p, CultivationValue.SOUL, 20);
                     Cultivation.setTizhiDouble(p, "FuluConsumeJingli", 5);
                     Cultivation.setTizhiDouble(p, "FuluConsumeJingliPercentage", 0.2);
-                    p.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "duyao_01")).orElseThrow(), 600, 0));
+                    p.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, StatusEffects.POISON_DUANCHANG)).orElseThrow(), 600, 0));
                     p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, 5));
                     p.getInventory().setItem(HOTBAR, talisman("itemfulu_21", 1, 1));
                     p.inventoryMenu.broadcastChanges();
@@ -621,7 +622,7 @@ final class FuluCookingCheck extends ActionCheck {
                                     + Cultivation.get(p, CultivationValue.SOUL) + "，生效数 " + Cultivation.tizhiDouble(p, "fulunumber") + "）",
                             Math.abs(Cultivation.get(p, CultivationValue.SOUL) - 2) < 2.5
                                     && Cultivation.tizhiDouble(p, "fulunumber") == 4
-                                    && !p.hasEffect(BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "duyao_01")).orElseThrow())
+                                    && !p.hasEffect(BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, StatusEffects.POISON_DUANCHANG)).orElseThrow())
                                     && p.hasEffect(MobEffects.WEAKNESS) && Cultivation.tizhiBoolean(p, "fuluxiaoguo21") && p.getInventory().getItem(HOTBAR).isEmpty());
                     Cultivation.setTizhiDouble(p, "FuluConsumeJingli", 0);
                     Cultivation.setTizhiDouble(p, "FuluConsumeJingliPercentage", 0);
@@ -818,7 +819,7 @@ final class FuluCookingCheck extends ActionCheck {
                 new Action(4, p -> {
                     expectTrue("40 号符一阶：防御提升 1200 刻（等级 1）并获得效果 022",
                             p.hasEffect(MobEffects.DAMAGE_RESISTANCE) && p.getEffect(MobEffects.DAMAGE_RESISTANCE).getAmplifier() == 1
-                                    && p.getActiveEffects().stream().anyMatch(effect -> effect.getEffect().getRegisteredName().endsWith("effect_022")));
+                                    && p.getActiveEffects().stream().anyMatch(effect -> effect.getEffect().getRegisteredName().endsWith(StatusEffects.THUNDER_RESIST)));
                 
                     Cultivation.set(p, CultivationValue.SOUL, 20);
                     p.getInventory().setItem(HOTBAR, talisman("itemfulu_44", 1, 1));
@@ -835,7 +836,7 @@ final class FuluCookingCheck extends ActionCheck {
                     spirits.forEach(Entity::discard);
                     p.removeAllEffects();
                     p.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.getHolder(
-                            ResourceLocation.fromNamespaceAndPath("yvanchuxiuzhen", "effect_007")).orElseThrow(), 200));
+                            ResourceLocation.fromNamespaceAndPath("yvanchuxiuzhen", StatusEffects.HEAVY_WOUND)).orElseThrow(), 200));
                     p.setHealth(1);
                     p.getInventory().setItem(HOTBAR, talisman("itemfulu_22", 1, 1));
                     p.inventoryMenu.broadcastChanges();
@@ -851,7 +852,7 @@ final class FuluCookingCheck extends ActionCheck {
                     p.setHealth(1);
                     p.getInventory().setItem(HOTBAR, talisman("itemfulu_23", 1, 1));
                     p.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.getHolder(
-                            ResourceLocation.fromNamespaceAndPath("yvanchuxiuzhen", "effect_007")).orElseThrow(), 200));
+                            ResourceLocation.fromNamespaceAndPath("yvanchuxiuzhen", StatusEffects.HEAVY_WOUND)).orElseThrow(), 200));
                     p.inventoryMenu.broadcastChanges();
                 }),
                 new Action(2, p -> {
@@ -1709,7 +1710,7 @@ final class FuluCookingCheck extends ActionCheck {
                 new Action(44, p -> wineDrink()),
                 new Action(8, p -> minecraft.execute(() -> minecraft.options.keyUse.setDown(false))),
                 new Action(6, p -> {
-                    var effect = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "effect_010")).orElseThrow();
+                    var effect = BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, StatusEffects.POWER_REGEN)).orElseThrow();
                     expectTrue("单件10年酒真实普通饮用耗尽返回空手，效果升为1且加5待修为，酒精18同步本人但未醉",
                             p.getMainHandItem().isEmpty() && minecraft.player.getMainHandItem().isEmpty()
                                     && p.getOffhandItem().isEmpty() && minecraft.player.getOffhandItem().isEmpty()
@@ -1958,12 +1959,12 @@ final class FuluCookingCheck extends ActionCheck {
                 new Action(8, p -> {
                     expectTrue("餐食真实吃最后一件后原栈为AIR，主食标记不触发，双端空手",
                             p.getMainHandItem().isEmpty() && minecraft.player.getMainHandItem().isEmpty()
-                                    && !p.hasEffect(foodMarker("effect_028")));
+                                    && !p.hasEffect(foodMarker(StatusEffects.FOOD_STAPLE)));
                     prepareFoodEating(p, "food_004", 2);
                 }),
                 new Action(44, p -> startFoodEating()),
                 new Action(8, p -> {
-                    var marker = p.getEffect(foodMarker("effect_028"));
+                    var marker = p.getEffect(foodMarker(StatusEffects.FOOD_STAPLE));
                     expectTrue("两件主食真实吃一件仍有原物品身份，添加1200刻环境标记且隐藏粒子与图标",
                             p.getMainHandItem().is(item("food_004").getItem()) && p.getMainHandItem().getCount() == 1
                                     && marker != null && marker.getDuration() > 1100 && marker.isAmbient()
@@ -1973,8 +1974,8 @@ final class FuluCookingCheck extends ActionCheck {
                 new Action(44, p -> startFoodEating()),
                 new Action(8, p -> {
                     expectTrue("两件菜品真实吃一件添加第二类标记，保留先前主食标记",
-                            p.getMainHandItem().getCount() == 1 && p.hasEffect(foodMarker("effect_028"))
-                                    && p.hasEffect(foodMarker("effect_029")));
+                            p.getMainHandItem().getCount() == 1 && p.hasEffect(foodMarker(StatusEffects.FOOD_STAPLE))
+                                    && p.hasEffect(foodMarker(StatusEffects.FOOD_DISH)));
                     p.getInventory().clearContent();
                     p.getFoodData().setExhaustion(0);
                     p.getFoodData().setFoodLevel(19);
@@ -1986,7 +1987,7 @@ final class FuluCookingCheck extends ActionCheck {
                 new Action(8, p -> {
                     expectTrue("汤菜真实右键补食物与饱和度各截20、补第三类标记，并还原默认碗状态",
                             p.getFoodData().getFoodLevel() == 20 && p.getFoodData().getSaturationLevel() == 20
-                                    && p.hasEffect(foodMarker("effect_030"))
+                                    && p.hasEffect(foodMarker(StatusEffects.FOOD_SOUP))
                                     && p.serverLevel().getBlockState(foodPlatePos).equals(block("foodwan")));
                     p.getInventory().clearContent();
                     p.setItemInHand(InteractionHand.MAIN_HAND, item("food_006", 2));
@@ -1998,8 +1999,8 @@ final class FuluCookingCheck extends ActionCheck {
                     expectTrue("满饥饿仍可真实吃茶点，两件只吃一件，三餐标记换幸运III并全部清除",
                             p.getMainHandItem().is(item("food_006").getItem()) && p.getMainHandItem().getCount() == 1
                                     && luck != null && luck.getAmplifier() == 2 && luck.getDuration() > 11900
-                                    && !p.hasEffect(foodMarker("effect_028")) && !p.hasEffect(foodMarker("effect_029"))
-                                    && !p.hasEffect(foodMarker("effect_030")));
+                                    && !p.hasEffect(foodMarker(StatusEffects.FOOD_STAPLE)) && !p.hasEffect(foodMarker(StatusEffects.FOOD_DISH))
+                                    && !p.hasEffect(foodMarker(StatusEffects.FOOD_SOUP)));
                     p.setGameMode(GameType.CREATIVE);
                     p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE, 2));
                     p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STICK, 2));
@@ -2012,7 +2013,7 @@ final class FuluCookingCheck extends ActionCheck {
                     expectTrue("满饥饿创造玩家副手真实点盘菜仍换瓷盘，双方手持物不消耗且添加菜品标记",
                             p.serverLevel().getBlockState(foodPlatePos).equals(block("foodcipan"))
                                     && p.getFoodData().getFoodLevel() == 20 && p.getMainHandItem().getCount() == 2
-                                    && p.getOffhandItem().getCount() == 2 && p.hasEffect(foodMarker("effect_029")));
+                                    && p.getOffhandItem().getCount() == 2 && p.hasEffect(foodMarker(StatusEffects.FOOD_DISH)));
                     p.serverLevel().setBlockAndUpdate(foodPlatePos, block("food_067"));
                 }),
                 new Action(8, p -> useBlock(foodPlatePos)),

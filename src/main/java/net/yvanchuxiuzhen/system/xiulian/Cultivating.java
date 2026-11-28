@@ -41,6 +41,10 @@ final class Cultivating {
     private static final Set<String> LIGHT_TECHNIQUES = Set.of("明光诀", "大光明功", "明镜映心诀", "亘古元光功");
     private static final Set<String> BLOOD_FLUIDS = Set.of(ModId.VALUE + ":xveliu", ModId.VALUE + ":flowing_xveliu");
     private static final DecimalFormat WHOLE = new DecimalFormat("0");
+    private static final String CULTIVATION_SURGE_EFFECT = "effect_013";
+    private static final String CULTIVATION_ACCEL_EFFECT = "effect_025";
+    private static final String CULTIVATION_PENALTY_MINOR = "effect_026";
+    private static final String CULTIVATION_PENALTY_MAJOR = "effect_027";
 
     private Cultivating() {
     }
@@ -57,7 +61,7 @@ final class Cultivating {
             removeCultivationEffects(player);
             stop(player, "结束修炼");
         } else if (cooldown >= 100 + Cultivation.tizhiDouble(player, "XiulianColdShangxianCorrect")) {
-            BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "effect_013"))
+            BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, CULTIVATION_SURGE_EFFECT))
                     .ifPresent(effect -> player.addEffect(new MobEffectInstance(effect, 2400, 1)));
             player.displayClientMessage(Component.literal("你感到心湖泛起汹涌的力量，让你无法进入修炼状态，不如趁着力量上涌时外出游历一番。"), false);
             player.displayClientMessage(Component.literal("【" + (cooldown - (100 + Cultivation.tizhiDouble(player, "XiulianColdShangxianCorrect"))) * 15 + "秒】"), false);
@@ -156,7 +160,7 @@ final class Cultivating {
 
     /** 效果 {@code effect_025}：系数加（等级 + 1）× 0.2。 */
     private static double effectAmplifierBonus(ServerPlayer player) {
-        return BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "effect_025"))
+        return BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, CULTIVATION_ACCEL_EFFECT))
                 .map(player::getEffect).map(instance -> (instance.getAmplifier() + 1) * 0.2).orElse(0.0);
     }
 
@@ -171,7 +175,7 @@ final class Cultivating {
     }
 
     private static void removeCultivationEffects(ServerPlayer player) {
-        for (String path : new String[]{"effect_025", "effect_026", "effect_027"}) {
+        for (String path : new String[]{CULTIVATION_ACCEL_EFFECT, CULTIVATION_PENALTY_MINOR, CULTIVATION_PENALTY_MAJOR}) {
             BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, path)).ifPresent(player::removeEffect);
         }
     }

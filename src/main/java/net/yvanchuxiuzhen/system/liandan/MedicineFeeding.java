@@ -42,7 +42,7 @@ public final class MedicineFeeding {
         if (stack.getItem() instanceof DuedanItem) {
             if (target instanceof Mob mob) {
                 stack.shrink(1);
-                StatusEffects.add(mob, "duyao_19", 1200, 0);
+                StatusEffects.add(mob, StatusEffects.POISON_DUEDAN, 1200, 0);
             }
             return;
         }

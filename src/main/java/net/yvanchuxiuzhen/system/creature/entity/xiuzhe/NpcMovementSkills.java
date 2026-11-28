@@ -36,7 +36,7 @@ public final class NpcMovementSkills {
     public static void Npcskill0201(LevelAccessor world, Entity entity) {
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 28, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 28, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 20, (false), (false)));
             CreatureData.state(entity).setPhase("蓄力");
@@ -77,7 +77,7 @@ public final class NpcMovementSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 38, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 38, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 38, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -108,7 +108,7 @@ public final class NpcMovementSkills {
                             }
                         }
                         entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3(((entityiterator.getX() - entity.getX()) * 1.2), ((entityiterator.getY() - entity.getY()) * 0.5), ((entityiterator.getZ() - entity.getZ()) * 1.2)));
                         }
                     }
@@ -135,7 +135,7 @@ public final class NpcMovementSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -201,7 +201,7 @@ public final class NpcMovementSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 28, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 28, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -245,7 +245,7 @@ public final class NpcMovementSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 28, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 28, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -293,7 +293,7 @@ public final class NpcMovementSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 12, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 12, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 12, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -332,7 +332,7 @@ public final class NpcMovementSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 18, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 18, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 18, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -353,7 +353,7 @@ public final class NpcMovementSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 17, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 17, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 17, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -388,7 +388,7 @@ public final class NpcMovementSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 17, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 17, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 17, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -422,7 +422,7 @@ public final class NpcMovementSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 18, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 18, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 18, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));

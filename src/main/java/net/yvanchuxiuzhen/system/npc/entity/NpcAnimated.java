@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.content.entity.AnimatedLook;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
+import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -58,7 +59,7 @@ public final class NpcAnimated extends NpcMob implements GeoEntity, AnimatedLook
     @Override protected void sourceHurt() {
         if (kind().equals("daguanjia")) entityData.set(ANIMATION, "animation.dahuguanjia.attacked");
         if (!kind().equals("businessman_04") || !isAlive() || hasEffect(BuiltInRegistries.MOB_EFFECT
-                .getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "skilleffect_08")).orElseThrow())) return;
+                .getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, StatusEffects.SUPER_ARMOR)).orElseThrow())) return;
         if (hasActiveSkill()) {
             entityData.set(ANIMATION, "empty");
             clearSkillState();

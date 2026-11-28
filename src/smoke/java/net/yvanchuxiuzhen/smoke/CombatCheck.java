@@ -95,7 +95,7 @@ final class CombatCheck extends SystemCheck {
                     return false;
                 }
                 onServer(player -> {
-                    MobEffectInstance unyielding = effectLifecycle.getEffect(StatusEffects.holder("skilleffect_08"));
+                    MobEffectInstance unyielding = effectLifecycle.getEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR));
                     MobEffectInstance glowing = effectLifecycle.getEffect(MobEffects.GLOWING);
                     expectTrue("强霸体结束后恢复隐藏弱效果并重新附加同刻发光", unyielding != null && unyielding.getAmplifier() == 0
                             && glowing != null && Math.abs(unyielding.getDuration() - glowing.getDuration()) <= 1);
@@ -103,9 +103,9 @@ final class CombatCheck extends SystemCheck {
                     expect("清除恢复后的霸体还原击退抗性", resistanceBefore, effectLifecycle.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue());
                     effectLifecycle.discard();
                     expect("瞬间灵力恢复 灵力", 105, Cultivation.get(player, CultivationValue.POWER));
-                    expectTrue("瞬间灵力恢复后效果移除", !StatusEffects.has(player, "effect_011"));
+                    expectTrue("瞬间灵力恢复后效果移除", !StatusEffects.has(player, StatusEffects.INSTANT_POWER));
                     expect("永久生命 已加点次数", 3, Cultivation.get(player, CultivationValue.SKILL_POINTS_HEALTH_MAX));
-                    expectTrue("永久生命后效果移除", !StatusEffects.has(player, "effect_008"));
+                    expectTrue("永久生命后效果移除", !StatusEffects.has(player, StatusEffects.PERM_HEALTH));
                 });
             }
             case 2 -> {
@@ -117,11 +117,11 @@ final class CombatCheck extends SystemCheck {
                 onServer(player -> {
                     near("断肠 100 刻后 生命", 100 - 8, poisoned.getHealth());
                     near("曼陀罗 两个周期的阴伤害 2 × 12²/(12+3)", 100 - 2 * 144.0 / 15, mandrake.getHealth());
-                    expectTrue("曼陀罗把烙毒传给身边的生物", bystander.hasEffect(StatusEffects.holder("duyao_14")));
+                    expectTrue("曼陀罗把烙毒传给身边的生物", bystander.hasEffect(StatusEffects.holder(StatusEffects.POISON_LAODU)));
                     near("Q33 赤炼毒读自身 2 级 两个周期后扣血", 100 - 2 * 8, redPoison.getHealth());
                     near("Q33 曼陀罗独立计数读自身 2 级且尸毒按 80 刻结算", 100 - 2 * (24.0 * 24.0 / 27.0) - 2.0, mandrakeHigh.getHealth());
                     near("Q33 尸毒保留玩家体质毒伤放大倍率", 4.0, corpseHealthBefore - player.getHealth());
-                    StatusEffects.remove(player, "duyao_20");
+                    StatusEffects.remove(player, StatusEffects.POISON_SHIDU);
                     Cultivation.setTizhiDouble(player, "duyao20level", savedCorpseLevel);
                     poisoned.discard();
                     mandrake.discard();
@@ -135,7 +135,7 @@ final class CombatCheck extends SystemCheck {
                     dummy(player);
                     player.setGameMode(GameType.SURVIVAL);
                     player.setHealth(player.getMaxHealth());
-                    player.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_09"), 20, 0));
+                    player.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_FANMUBIE), 20, 0));
                 });
             }
             case 3 -> {
@@ -145,7 +145,7 @@ final class CombatCheck extends SystemCheck {
                 onServer(player -> {
                     expect("木人桩受击后下一刻回满生命", 1024, dummy.getHealth());
                     near("Q33 番木鳖体质放大扣血量而非目标阈值", Math.max(player.getMaxHealth() - 20.0, 1.0), player.getHealth());
-                    StatusEffects.remove(player, "duyao_09");
+                    StatusEffects.remove(player, StatusEffects.POISON_FANMUBIE);
                     Cultivation.setTizhiDouble(player, "PoisonEffectPercentage", savedPoisonPct);
                     Cultivation.setTizhiDouble(player, "PoisonLoseEfficacyPercentage", savedLosePct);
                     player.serverLevel().getGameRules().getRule(GameRules.RULE_NATURAL_REGENERATION).set(savedNaturalRegen, player.server);
@@ -348,7 +348,7 @@ final class CombatCheck extends SystemCheck {
     }
 
     private void clean(ServerPlayer player) {
-        for (String effect : List.of("effect_013", "effect_008", "effect_011", "duyao_14")) {
+        for (String effect : List.of(StatusEffects.MANA_BOOST, StatusEffects.PERM_HEALTH, StatusEffects.INSTANT_POWER, StatusEffects.POISON_LAODU)) {
             StatusEffects.remove(player, effect);
         }
         PlayerAttributes.clearContribution(player, "smoke:combat");
@@ -433,15 +433,15 @@ final class CombatCheck extends SystemCheck {
         IronGolem target = golem(player, 100);
         target.moveTo(player.getX() + 3, player.getY(), player.getZ() + 20, 0, 0);
         prepareSpace(level, target.getBoundingBox());
-        target.addEffect(new MobEffectInstance(StatusEffects.holder("effect_004"), 100, 0));
+        target.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.BLEED), 100, 0));
         hit(player, target, new Shanghai.Request(DamageCategory.NONE, player.getUUID(), true, 6, 1));
         expectTrue("威慑 100 级 目标失明", target.hasEffect(MobEffects.BLINDNESS));
         expectTrue("Q32 灵体杀手读自身 2 级造成 4 点额外扣血（不含重伤） 实际 " + target.getHealth(), target.getHealth() <= 92 + 1e-3);
-        MobEffectInstance mercy = target.getEffect(StatusEffects.holder("effect_036"));
+        MobEffectInstance mercy = target.getEffect(StatusEffects.holder(StatusEffects.MERCY));
         expectTrue("Q32 留情读自身 2 级持续 80 刻（无需冰爆附魔）", mercy != null && mercy.getDuration() >= 78 && mercy.getDuration() <= 80);
-        MobEffectInstance sawtoothEffect = target.getEffect(StatusEffects.holder("effect_004"));
+        MobEffectInstance sawtoothEffect = target.getEffect(StatusEffects.holder(StatusEffects.BLEED));
         expectTrue("Q32 锯齿叠加不二次乘 20（100+600=700 刻内）", sawtoothEffect != null && sawtoothEffect.getDuration() >= 698 && sawtoothEffect.getDuration() <= 700);
-        expectTrue("Q32 混沌在远离原点 Z 处仍命中受击者周围", target.hasEffect(MobEffects.WEAKNESS) && StatusEffects.has(target, "effect_035"));
+        expectTrue("Q32 混沌在远离原点 Z 处仍命中受击者周围", target.hasEffect(MobEffects.WEAKNESS) && StatusEffects.has(target, StatusEffects.NO_FLY));
         target.discard();
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
     }
@@ -450,21 +450,21 @@ final class CombatCheck extends SystemCheck {
     private void effectLifecycle(ServerPlayer player) {
         effectLifecycle = golem(player, 100, -32);
         resistanceBefore = effectLifecycle.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue();
-        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 80, 0));
+        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 80, 0));
         expect("首次霸体写入后发光时长为80刻", 80, effectLifecycle.getEffect(MobEffects.GLOWING).getDuration());
-        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 240, 1));
+        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 240, 1));
         expect("刷新霸体按更新后的240刻附加发光", 240, effectLifecycle.getEffect(MobEffects.GLOWING).getDuration());
         expect("刷新霸体先还原再应用，击退抗性只增加一次", resistanceBefore + 10,
                 effectLifecycle.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue());
-        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 40, 0));
+        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 40, 0));
         expect("无效弱施加不重放开始过程", 240, effectLifecycle.getEffect(MobEffects.GLOWING).getDuration());
         effectLifecycle.removeAllEffects();
         expect("批量清除霸体还原击退抗性", resistanceBefore, effectLifecycle.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue());
-        effectLifecycle.forceAddEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 80, 0), null);
+        effectLifecycle.forceAddEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 80, 0), null);
         expect("原生强制施加同样执行开始钩子", 80, effectLifecycle.getEffect(MobEffects.GLOWING).getDuration());
         effectLifecycle.removeAllEffects();
-        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 3, 1));
-        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 120, 0));
+        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 3, 1));
+        effectLifecycle.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 120, 0));
         lifecycleStart = player.serverLevel().getGameTime();
     }
 
@@ -501,12 +501,12 @@ final class CombatCheck extends SystemCheck {
         // 攻击量 = ((4 + 法术攻击) × (1 + 体质法术修正) + 体质火修正) × (1 + 体质火修正百分比) × (1 + 火灵根系数) + 功法项。
         // 单独运行时灵根系数 0.3、功法项 10、体质修正为 0，攻击量 23；全部系统检查连续运行时玩家带着前面检查留下的灵根与体质，
         // 所以输入取自实际的属性与体质，只核对公式。
-        double attackBase = (4 + PlayerAttributes.value(player, Stat.MANA_ATT)) * (Cultivation.tizhiDouble(player, "ManaattAttCorrectPercentage") + 1);
+        double attackBase = (4 + PlayerAttributes.value(player, Stat.MANA_ATT)) * (Cultivation.tizhiDouble(player, "ManaAttCorrectPercentage") + 1);
         attackBase = (attackBase + Cultivation.tizhiDouble(player, "FireAttCorrect")) * (Cultivation.tizhiDouble(player, "FireAttCorrectPercentage") + 1);
         double attack = attackBase * (1 + PlayerAttributes.elementCoefficient(player, DamageElement.FIRE))
                 + PlayerAttributes.receivedElementBonus(golem, DamageElement.FIRE);
         near("玩家火伤害 攻击量 " + attack, attack * attack / (attack + 3), damage);
-        expectTrue("重击上僵直", StatusEffects.has(golem, "effect_033"));
+        expectTrue("重击上僵直", StatusEffects.has(golem, StatusEffects.STIFF));
         golem.discard();
 
         golem = golem(player, 100);
@@ -519,16 +519,16 @@ final class CombatCheck extends SystemCheck {
         near("玩家灵魂伤害 (5+神识攻击 3) − 2", 6, damage);
         golem.discard();
 
-        player.addEffect(new MobEffectInstance(StatusEffects.holder("effect_013"), 200, 1));
+        player.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.MANA_BOOST), 200, 1));
         golem = golem(player, 100);
         damage = hit(player, golem, new Shanghai.Request(DamageCategory.NONE, player.getUUID(), false, 4, 1));
         // 攻击量 (4 + 6) + 法术伤害提高 (1+1)² = 14，总量 14²/(14+3)
         near("法术伤害提高 14²/(14+3)", 14.0 * 14 / 17, damage);
         golem.discard();
-        StatusEffects.remove(player, "effect_013");
+        StatusEffects.remove(player, StatusEffects.MANA_BOOST);
 
         golem = golem(player, 5);
-        golem.addEffect(new MobEffectInstance(StatusEffects.holder("effect_036"), 200, 0));
+        golem.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.MERCY), 200, 0));
         damage = hit(player, golem, new Shanghai.Request(DamageCategory.NONE, null, true, 20, 1));
         near("手下留情 总量不超过当前生命 − 1", 4, damage);
         golem.discard();
@@ -561,8 +561,8 @@ final class CombatCheck extends SystemCheck {
 
         Cultivation.set(player, CultivationValue.POWER, 5);
         Cultivation.set(player, CultivationValue.SKILL_POINTS_HEALTH_MAX, 5);
-        player.addEffect(new MobEffectInstance(StatusEffects.holder("effect_011"), 100, 0));
-        player.addEffect(new MobEffectInstance(StatusEffects.holder("effect_008"), 100, 1));
+        player.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.INSTANT_POWER), 100, 0));
+        player.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.PERM_HEALTH), 100, 1));
 
         golem = golem(player, 100);
         for (boolean soul : new boolean[] {false, true}) {
@@ -577,15 +577,15 @@ final class CombatCheck extends SystemCheck {
 
         effectsStart = level.getGameTime();
         poisoned = golem(player, 100);
-        poisoned.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_01"), 400, 1));
+        poisoned.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_DUANCHANG), 400, 1));
         mandrake = golem(player, 100);
-        mandrake.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_21"), 400, 0));
-        mandrake.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_14"), 400, 0));
+        mandrake.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_MANTUOLUO), 400, 0));
+        mandrake.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_LAODU), 400, 0));
         redPoison = golem(player, 100);
-        redPoison.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_13"), 400, 1));
+        redPoison.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_CHILIAN), 400, 1));
         mandrakeHigh = golem(player, 100, 12);
-        mandrakeHigh.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_21"), 400, 1));
-        mandrakeHigh.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_20"), 400, 0));
+        mandrakeHigh.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_MANTUOLUO), 400, 1));
+        mandrakeHigh.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_SHIDU), 400, 0));
         bystander = golem(player, 100, 5);
 
         savedPoisonPct = Cultivation.tizhiDouble(player, "PoisonEffectPercentage");
@@ -602,6 +602,6 @@ final class CombatCheck extends SystemCheck {
         player.setGameMode(GameType.SURVIVAL);
         player.setHealth(player.getMaxHealth());
         corpseHealthBefore = player.getHealth();
-        player.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_20"), 120, 0));
+        player.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_SHIDU), 120, 0));
     }
 }

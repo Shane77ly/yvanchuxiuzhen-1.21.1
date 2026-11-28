@@ -84,7 +84,7 @@ public final class Boss02Entity extends Monster implements GeoEntity, AnimatedLo
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (!level().isClientSide && isAlive() && !StatusEffects.has(this, "skilleffect_08")) {
+        if (!level().isClientSide && isAlive() && !StatusEffects.has(this, StatusEffects.SUPER_ARMOR)) {
             CreatureState state = CreatureData.state(this);
             if (!state.skill().isEmpty()) {
                 setAnimation("empty");

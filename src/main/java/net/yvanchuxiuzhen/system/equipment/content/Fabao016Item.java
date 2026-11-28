@@ -53,10 +53,10 @@ public final class Fabao016Item extends ContentSword {
 
     private static void applyBleed(LivingEntity target, ServerPlayer attacker) {
         if (attacker.isCreative()) {
-            MobEffectInstance current = target.getEffect(StatusEffects.holder("effect_004"));
+            MobEffectInstance current = target.getEffect(StatusEffects.holder(StatusEffects.BLEED));
             int duration = current == null ? 200 : 200 + current.getDuration();
             int amplifier = current == null ? 0 : current.getAmplifier() + 1;
-            StatusEffects.add(target, "effect_004", duration, amplifier);
+            StatusEffects.add(target, StatusEffects.BLEED, duration, amplifier);
             return;
         }
         if (target instanceof Player) {
@@ -65,7 +65,7 @@ public final class Fabao016Item extends ContentSword {
         // 来源过程读取未赋值的 ItemStack.EMPTY，其 lianqizong.item_level 默认值为 0。
         double levelNumber = EntityAttributes.level(target);
         if (levelNumber <= 1) {
-            StatusEffects.add(target, "effect_004", 600, (int) (1 - levelNumber));
+            StatusEffects.add(target, StatusEffects.BLEED, 600, (int) (1 - levelNumber));
         }
     }
 

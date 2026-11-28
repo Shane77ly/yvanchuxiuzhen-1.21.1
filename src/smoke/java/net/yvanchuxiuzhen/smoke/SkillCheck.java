@@ -136,18 +136,18 @@ final class SkillCheck extends SystemCheck {
                 SkillSelection.turnPage(player, 1);
                 SkillSelection.clear(player);
                 expect("B 取消选择", "", selectedName(player));
-                StatusEffects.add(player, "effect_002", 100, 0);
+                StatusEffects.add(player, StatusEffects.SILENCE, 100, 0);
                 SkillSelection.select(player, 1);
                 expect("沉默时选择第 1 键无效（Q39）", "", selectedName(player));
                 SkillSelection.select(player, 2);
                 expect("沉默时选择第 2 键无效", "", selectedName(player));
-                StatusEffects.remove(player, "effect_002");
-                StatusEffects.add(player, "skilleffect_09", 100, 0);
+                StatusEffects.remove(player, StatusEffects.SILENCE);
+                StatusEffects.add(player, StatusEffects.SEAL, 100, 0);
                 SkillSelection.select(player, 1);
                 expect("禁施时选择第 1 键无效（Q39）", "", selectedName(player));
                 SkillSelection.select(player, 2);
                 expect("禁施时选择第 2 键无效（Q39）", "", selectedName(player));
-                StatusEffects.remove(player, "skilleffect_09");
+                StatusEffects.remove(player, StatusEffects.SEAL);
                 SkillSelection.select(player, 1);
                 expect("沉默解除后重选第 1 键", "金芒术", selectedName(player));
                 SkillSelection.toggleCombo(player);
@@ -178,10 +178,10 @@ final class SkillCheck extends SystemCheck {
                 expect("每刻冷却 −1", 499.0, player.getData(SkillData.COOLDOWNS).get(SkillElement.GOLD));
                 expect("负冷却归零", 0.0, player.getData(SkillData.COOLDOWNS).get(SkillElement.WATER));
                 player.setData(SkillData.COOLDOWNS, SkillCooldowns.EMPTY);
-                StatusEffects.add(player, "effect_002", 100, 0);
+                StatusEffects.add(player, StatusEffects.SILENCE, 100, 0);
                 SkillCasting.onRightClick(player);
                 expect("沉默时不能施放", 100 - 2 * cost, Cultivation.get(player, CultivationValue.POWER));
-                StatusEffects.remove(player, "effect_002");
+                StatusEffects.remove(player, StatusEffects.SILENCE);
                 Cultivation.set(player, CultivationValue.POWER, cost / 2);
                 SkillCasting.onRightClick(player);
                 expect("灵力不足不能施放", cost / 2, Cultivation.get(player, CultivationValue.POWER));
@@ -236,7 +236,7 @@ final class SkillCheck extends SystemCheck {
                 speedBefore = player.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue();
                 double cost = PlayerAttributes.baseValue(player, Stat.MANA_ATT) * 1;
                 SkillCasting.onRightClick(player);
-                expectTrue("施放后进入施法中", StatusEffects.has(player, "skilleffect_09"));
+                expectTrue("施放后进入施法中", StatusEffects.has(player, StatusEffects.SEAL));
                 expect("施法中移动速度基础值 −10", speedBefore - 10, player.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue());
                 expect("禁施技能扣灵力", 100 - cost, Cultivation.get(player, CultivationValue.POWER));
                 expect("木组冷却 5 秒", 100.0, player.getData(SkillData.COOLDOWNS).get(SkillElement.TREE));
@@ -245,18 +245,18 @@ final class SkillCheck extends SystemCheck {
                 expect("施法中不能再次施放", 100 - cost, Cultivation.get(player, CultivationValue.POWER));
                 SkillSelection.select(player, 2);
                 expect("施法中选择第 2 键无效", "乱枝", selectedName(player));
-                player.removeEffect(StatusEffects.holder("skilleffect_09"));
+                player.removeEffect(StatusEffects.holder(StatusEffects.SEAL));
                 expect("施法中结束，移动速度还原", speedBefore, player.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue());
                 resistanceBefore = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue();
-                StatusEffects.add(player, "skilleffect_08", 200, 0);
+                StatusEffects.add(player, StatusEffects.SUPER_ARMOR, 200, 0);
                 expect("霸体击退抗性基础值 +10", resistanceBefore + 10, player.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue());
                 expectTrue("霸体附加发光", player.hasEffect(MobEffects.GLOWING));
-                StatusEffects.add(player, "skilleffect_08", 300, 1);
+                StatusEffects.add(player, StatusEffects.SUPER_ARMOR, 300, 1);
                 expect("霸体刷新先还原再应用，仍是 +10", resistanceBefore + 10, player.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue());
-                StatusEffects.remove(player, "skilleffect_08");
+                StatusEffects.remove(player, StatusEffects.SUPER_ARMOR);
                 expect("霸体移除后还原", resistanceBefore, player.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue());
                 player.removeEffect(MobEffects.GLOWING);
-                StatusEffects.add(player, "skilleffect_08", 3, 0);
+                StatusEffects.add(player, StatusEffects.SUPER_ARMOR, 3, 0);
             });
             case 4 -> {
                 if (local < 15) {

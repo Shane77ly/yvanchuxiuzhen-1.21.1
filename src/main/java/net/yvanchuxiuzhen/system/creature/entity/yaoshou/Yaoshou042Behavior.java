@@ -71,8 +71,8 @@ final class Yaoshou042Behavior {
                                 CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 100);
                             }
                             if (!entity.isPassenger()) {
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_002")) : false)
-                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false)) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SILENCE)) : false)
+                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false)) {
                                     if (jvli2 > 8) {
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "大跳");
@@ -118,7 +118,7 @@ final class Yaoshou042Behavior {
                                         }
                                     }
                                 }
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false)) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false)) {
                                     if (jvli2 < 3) {
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "普攻");
@@ -403,7 +403,7 @@ final class Yaoshou042Behavior {
                             damage = 0.1;
                         }
                         entityiterator.hurt(entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity), (float) damage);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3((-(entity.getLookAngle().x)), 1, (-(entity.getLookAngle().z))));
                         }
                     }
@@ -544,7 +544,7 @@ final class Yaoshou042Behavior {
                             damage = 0.1;
                         }
                         entityiterator.hurt(entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity), (float) damage);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3((entity.getLookAngle().x), 1, (entity.getLookAngle().z)));
                         }
                     }
@@ -628,10 +628,10 @@ final class Yaoshou042Behavior {
                                             0, 0, 0);
                                 SpellDamage.deal(entityiterator, DamageCategory.SOIL, entity, false, 5, 1.3);
                                 if (entityiterator instanceof LivingEntity _entity)
-                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_033"), 80, 1));
+                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STIFF), 80, 1));
                                 if (entityiterator instanceof LivingEntity _entity)
                                     _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3));
-                                if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                                if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                                     entityiterator.setDeltaMovement(new Vec3(0, 0.5, 0));
                                 }
                             }
@@ -649,14 +649,14 @@ final class Yaoshou042Behavior {
                                 _level.sendParticles(Particles.type("smallexplosionlightgreen"), (entityiterator.getX()), (entityiterator.getY() + entity.getBbHeight() / 2), (entityiterator.getZ()), 1, 0, 0,
                                         0, 0);
                             SpellDamage.deal(entityiterator, DamageCategory.WIND, entity, false, 4, 0.8);
-                            if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                            if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                                 entityiterator.setDeltaMovement(new Vec3(((entityiterator.getX() - entity.getX()) * 1), 0.5, ((entityiterator.getZ() - entity.getZ()) * 1)));
                             }
                             if (entityiterator.onGround()) {
                                 if (entityiterator instanceof LivingEntity _entity)
-                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_001"), 40, 0));
+                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STUN), 40, 0));
                                 if (entityiterator instanceof LivingEntity _entity)
-                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_033"), 40, 0));
+                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STIFF), 40, 0));
                             }
                         }
                     }
@@ -718,7 +718,7 @@ final class Yaoshou042Behavior {
                                 if (entityiterator instanceof LivingEntity _entity)
                                     _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 20));
                                 if (entityiterator instanceof LivingEntity _entity)
-                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_033"), 40, 0));
+                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STIFF), 40, 0));
                             }
                         }
                     }

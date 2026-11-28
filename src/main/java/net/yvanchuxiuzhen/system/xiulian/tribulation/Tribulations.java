@@ -32,6 +32,7 @@ import net.yvanchuxiuzhen.system.xiulian.api.TribulationDamageEvent;
 /** 雷劫的内容装配与开始过程（来源 ThunderBegin）；修炼拥有状态，范围伤害通过具体事件交给战斗系统。 */
 public final class Tribulations {
     private static final DecimalFormat WHOLE = new DecimalFormat("0");
+    private static final String LIGHTNING_RESIST_EFFECT = "effect_022";
 
     private Tribulations() { }
 
@@ -97,7 +98,7 @@ public final class Tribulations {
         cloud.setPlayerUuid(player.getStringUUID());
         cloud.setPatternIndex(1);
         MobEffectInstance resistance = player.getEffect(BuiltInRegistries.MOB_EFFECT.getHolder(
-                ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "effect_022")).orElseThrow());
+                ResourceLocation.fromNamespaceAndPath(ModId.VALUE, LIGHTNING_RESIST_EFFECT)).orElseThrow());
         cloud.setThunderAttack(attack + Cultivation.get(player, CultivationValue.THUNDER_ATT)
                 - (resistance == null ? 0 : resistance.getAmplifier() + 1));
         for (int i = 1; i <= (int) Cultivation.get(player, CultivationValue.THUNDER_MAX); i++) {

@@ -79,8 +79,8 @@ public final class Yaoshou023Behavior {
     }
 
     private static void updateGravity(YaoshouEntity entity) {
-        boolean disabled = entity.hasEffect(StatusEffects.holder("effect_035"));
-        boolean protectedBySkill = entity.hasEffect(StatusEffects.holder("skilleffect_08"));
+        boolean disabled = entity.hasEffect(StatusEffects.holder(StatusEffects.NO_FLY));
+        boolean protectedBySkill = entity.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR));
         if (disabled) {
             if (!protectedBySkill && entity.isNoGravity()) {
                 entity.setNoGravity(false);
@@ -102,8 +102,8 @@ public final class Yaoshou023Behavior {
         if (entity.isPassenger()) {
             candidate(data, ++count, "挣脱", 10, 100);
         } else {
-            if (!entity.hasEffect(StatusEffects.holder("effect_002"))
-                    && !entity.hasEffect(StatusEffects.holder("effect_033"))) {
+            if (!entity.hasEffect(StatusEffects.holder(StatusEffects.SILENCE))
+                    && !entity.hasEffect(StatusEffects.holder(StatusEffects.STIFF))) {
                 if (distance < 18) {
                     candidate(data, ++count, "回旋光弹", 5, 20);
                     candidate(data, ++count, "彩羽轰炸", 10, 40);
@@ -115,7 +115,7 @@ public final class Yaoshou023Behavior {
                     candidate(data, ++count, "飞离", 10, 40);
                 }
             }
-            if (!entity.hasEffect(StatusEffects.holder("effect_033")) && distance < 3) {
+            if (!entity.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) && distance < 3) {
                 candidate(data, ++count, "普攻", 10, 30);
             }
         }

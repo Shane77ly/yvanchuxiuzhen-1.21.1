@@ -36,7 +36,7 @@ public final class Fabao011Item extends ContentSword {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer
-                && !StatusEffects.has(serverPlayer, "effect_002")) {
+                && !StatusEffects.has(serverPlayer, StatusEffects.SILENCE)) {
             if (serverPlayer.isShiftKeyDown()) {
                 castRingParticles(serverLevel, serverPlayer);
                 cast(serverLevel, serverPlayer, serverPlayer.position(), 5, 200, result.getObject());
@@ -84,7 +84,7 @@ public final class Fabao011Item extends ContentSword {
             if (target instanceof LivingEntity living) {
                 SpellDamage.deal(level, living, DamageCategory.WIND, player, false, 5, 1.2);
             }
-            if (!(target instanceof LivingEntity living) || !StatusEffects.has(living, "skilleffect_08")) {
+            if (!(target instanceof LivingEntity living) || !StatusEffects.has(living, StatusEffects.SUPER_ARMOR)) {
                 target.setDeltaMovement((target.getX() - player.getX()) * 0.5, 0.5, (target.getZ() - player.getZ()) * 0.5);
             }
         }

@@ -75,7 +75,7 @@ public final class HurtStage {
         if (!specialSource && !isAny(source, NO_FORMULA) && amount > 0) {
             double settled = settle(victim, attacker, amount);
             if (settled > 0) {
-                if (StatusEffects.has(victim, "effect_036") && settled >= victim.getHealth()) {
+                if (StatusEffects.has(victim, StatusEffects.MERCY) && settled >= victim.getHealth()) {
                     settled = victim.getHealth() - 1;
                 }
                 damage.setNewDamage(Math.max(0, (float) settled));

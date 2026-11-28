@@ -99,8 +99,8 @@ public final class Yaoshou019Behavior {
             candidate(data, ++count, "挣脱", 10, 100);
         } else {
             boolean invisible = entity.hasEffect(MobEffects.INVISIBILITY);
-            if (!entity.hasEffect(StatusEffects.holder("effect_002"))
-                    && !entity.hasEffect(StatusEffects.holder("effect_033"))) {
+            if (!entity.hasEffect(StatusEffects.holder(StatusEffects.SILENCE))
+                    && !entity.hasEffect(StatusEffects.holder(StatusEffects.STIFF))) {
                 if (distance > 16) {
                     if (!invisible) {
                         candidate(data, ++count, "隐身", 5, 100);
@@ -117,7 +117,7 @@ public final class Yaoshou019Behavior {
                     candidate(data, ++count, "逃跑", 5, 30);
                 }
             }
-            if (!entity.hasEffect(StatusEffects.holder("effect_033")) && distance < 3 && !invisible) {
+            if (!entity.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) && distance < 3 && !invisible) {
                 candidate(data, ++count, "普攻", 10, 10);
             }
         }

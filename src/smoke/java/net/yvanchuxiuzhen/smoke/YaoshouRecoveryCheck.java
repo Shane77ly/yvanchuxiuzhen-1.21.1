@@ -53,13 +53,13 @@ final class YaoshouRecoveryCheck extends SystemCheck {
         LivingEntity peach = sample(player, "taomujing");
         seed(peach);
         FightingState.mark(peach);
-        StatusEffects.addHidden(peach, "effect_007", 200, 0);
+        StatusEffects.addHidden(peach, StatusEffects.HEAVY_WOUND, 200, 0);
         CreatureData.state(peach).setRecoveryTicks(39);
         tick(peach);
         expectTrue("桃木精重伤禁止生命恢复但体力神识按战斗倍率恢复",
                 peach.getHealth() == 10 && EntityAttributes.power(peach) == 8.5
                         && Cultivation.entitySoul(peach) == 8.5);
-        StatusEffects.remove(peach, "effect_007");
+        StatusEffects.remove(peach, StatusEffects.HEAVY_WOUND);
         CreatureData.state(peach).setRecoveryTicks(39);
         tick(peach);
         expectTrue("战斗中生命按四分之一倍率恢复", peach.getHealth() == 11);

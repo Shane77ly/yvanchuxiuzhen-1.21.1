@@ -37,7 +37,7 @@ final class YaoshouRecovery {
         Objective objective = scoreboard.getObjective("zdztbegin");
         double multiplier = objective != null && scoreboard.getOrCreatePlayerScore(beast, objective).get() == 1
                 ? 0.25 : 1;
-        if (!StatusEffects.has(beast, "effect_007") && beast.getHealth() < beast.getMaxHealth()) {
+        if (!StatusEffects.has(beast, StatusEffects.HEAVY_WOUND) && beast.getHealth() < beast.getMaxHealth()) {
             beast.setHealth((float) (beast.getHealth() + EntityAttributes.stat(beast, Stat.HEALTH_REC) * multiplier));
         }
         double powerMax = EntityAttributes.stat(beast, Stat.POWER_MAX);

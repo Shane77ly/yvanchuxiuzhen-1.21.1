@@ -30,9 +30,9 @@ public final class SkillSelection {
         if (state.page() != selectedPage || state.selectedKey() != key) {
             state = state.withKey(key);
             player.setData(SkillData.STATE, state);
-            if (!StatusEffects.has(player, "skilleffect_09") && !StatusEffects.has(player, "effect_002")) {
+            if (!StatusEffects.has(player, StatusEffects.SEAL) && !StatusEffects.has(player, StatusEffects.SILENCE)) {
                 pick(player, state, (state.page() - 1) * SkillState.PAGE_SIZE + key);
-            } else if (StatusEffects.has(player, "effect_002")) {
+            } else if (StatusEffects.has(player, StatusEffects.SILENCE)) {
                 player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.skill.selection.silenced")
                         .withStyle(ChatFormatting.DARK_RED), false);
             } else {

@@ -83,7 +83,7 @@ public final class FabaoProjectile extends AbstractArrow implements ItemSupplier
     }
 
     private static final String[] ENCHANTMENTS = {"fluorescence", "beepoison", "firepoison", "redrefining", "spore", "sinomeninevine", "coldtoxin", "cautery", "snakevenom"};
-    private static final String[] POISON_EFFECTS = {"", "duyao_10", "duyao_16", "duyao_13", "duyao_17", "duyao_11", "duyao_12", "duyao_14", "duyao_15"};
+    private static final String[] POISON_EFFECTS = {"", StatusEffects.POISON_FENGDU, StatusEffects.POISON_HUODU, StatusEffects.POISON_CHILIAN, StatusEffects.POISON_BAOZI, StatusEffects.POISON_QINGTENG, StatusEffects.POISON_HANDU, StatusEffects.POISON_LAODU, StatusEffects.POISON_SHEWEN};
     private static final TagKey<EntityType<?>> NPC = TagKey.create(Registries.ENTITY_TYPE,
             ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "yvanchunpc"));
     private static final TagKey<EntityType<?>> OLD_NPC = TagKey.create(Registries.ENTITY_TYPE,
@@ -170,7 +170,7 @@ public final class FabaoProjectile extends AbstractArrow implements ItemSupplier
         }
         if (kind == Kind.FABAO_004) {
             if (!Relations.isFriendly(getOwner(), target) && target instanceof LivingEntity living) {
-                randomEffect(living, "effect_007", .05, 1200);
+                randomEffect(living, StatusEffects.HEAVY_WOUND, .05, 1200);
             }
             return;
         }
@@ -194,14 +194,14 @@ public final class FabaoProjectile extends AbstractArrow implements ItemSupplier
         switch (kind) {
             case FABAO_001, FABAO_002 -> {
                 double chance = kind == Kind.FABAO_001 ? .1 : .2;
-                randomEffect(target, "effect_001", chance, 100);
-                randomEffect(target, "effect_002", chance, 100);
+                randomEffect(target, StatusEffects.STUN, chance, 100);
+                randomEffect(target, StatusEffects.SILENCE, chance, 100);
                 if (kind == Kind.FABAO_002 && random.nextDouble() < .1) damage *= 1.5;
                 hitDamage(target, DamageTypes.FALLING_BLOCK, damage);
             }
             case FABAO_005 -> {
                 hitDamage(target, DamageTypes.FALLING_BLOCK, damage);
-                if (randomEffect(target, "effect_004", .1, 1200)) {
+                if (randomEffect(target, StatusEffects.BLEED, .1, 1200)) {
                     level.sendParticles(Particles.type("smokered"), target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 10, 0, 0, 0, .5);
                 }
                 applyPoison(target, initialized ? poison : poisonLevels(returned));
@@ -213,7 +213,7 @@ public final class FabaoProjectile extends AbstractArrow implements ItemSupplier
             }
             case FABAO_007, FABAO_008 -> {
                 hitDamage(target, initialized ? DamageTypes.GENERIC : DamageTypes.FALLING_BLOCK, damage);
-                if (kind == Kind.FABAO_008) randomEffect(target, "effect_003", .1, 1200);
+                if (kind == Kind.FABAO_008) randomEffect(target, StatusEffects.PAIN, .1, 1200);
                 applyPoison(target, initialized ? poison : poisonLevels(returned));
             }
             default -> throw new IllegalStateException("不使用回收命中路径的法宝：" + kind);

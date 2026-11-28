@@ -83,7 +83,7 @@ final class RockEntities {
                     ProjectileSupport.burst(other, "smallexplosiondeeporange", other.getBbHeight() / 2);
                 }
                 if (woundChance > 0 && Math.random() < woundChance && other instanceof LivingEntity living) {
-                    living.addEffect(new MobEffectInstance(StatusEffects.holder("effect_007"), 1200, 1));
+                    living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.HEAVY_WOUND), 1200, 1));
                 }
                 // 天外陨石缺少攻击者且攻倍率均为零，不结算伤害。
                 if (!SkillEntities.is(self, "skill_rock_03")) {
@@ -111,7 +111,7 @@ final class RockEntities {
                         ProjectileSupport.burst(other, "smallexplosiondeeporange", other.getBbHeight() / 2);
                         SkillEntities.strike(self, other);
                         if (other instanceof LivingEntity living) {
-                            living.addEffect(new MobEffectInstance(StatusEffects.holder("effect_007"), 1200, 1));
+                            living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.HEAVY_WOUND), 1200, 1));
                         }
                     }
                 }
@@ -173,10 +173,10 @@ final class RockEntities {
                         if (!ProjectileSupport.friendly(self, other)) {
                             ProjectileSupport.burst(other, "smallexplosiondeeporange", other.getBbHeight() / 2);
                             if (Math.random() < 0.3 && other instanceof LivingEntity living) {
-                                living.addEffect(new MobEffectInstance(StatusEffects.holder("effect_007"), 1200, 1));
+                                living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.HEAVY_WOUND), 1200, 1));
                             }
                             SkillEntities.strike(self, other);
-                            if (!(other instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"))) {
+                            if (!(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                                 other.setDeltaMovement(new Vec3((other.getX() - self.getX()) * 1.2, 0.7, (other.getZ() - self.getZ()) * 1.2));
                             }
                         }
@@ -241,7 +241,7 @@ final class RockEntities {
                     ProjectileSupport.burst(other, "smallexplosiondeeporange", other.getBbHeight() / 2);
                     SkillEntities.strike(self, other);
                     if (stun && other instanceof LivingEntity living && Math.random() < 0.2) {
-                        living.addEffect(new MobEffectInstance(StatusEffects.holder("effect_001"), 600, 0));
+                        living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STUN), 600, 0));
                     }
                 }
             }

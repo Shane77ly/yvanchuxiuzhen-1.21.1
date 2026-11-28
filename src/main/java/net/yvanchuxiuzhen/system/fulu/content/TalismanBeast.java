@@ -45,6 +45,7 @@ import net.yvanchuxiuzhen.platform.content.entity.AnimatedLook;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 import net.yvanchuxiuzhen.system.combat.api.DamageCategory;
 import net.yvanchuxiuzhen.system.combat.api.SpellDamage;
+import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.particle.api.Particles;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -308,7 +309,7 @@ public final class TalismanBeast extends PathfinderMob implements GeoEntity, Ani
                         strike(level, target, DamageCategory.SOIL, damage);
                         if (target instanceof LivingEntity living) {
                             living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 10));
-                            living.addEffect(new MobEffectInstance(effect("effect_002"), 40, 9));
+                            living.addEffect(new MobEffectInstance(effect(StatusEffects.SILENCE), 40, 9));
                             living.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 9));
                         }
                     }

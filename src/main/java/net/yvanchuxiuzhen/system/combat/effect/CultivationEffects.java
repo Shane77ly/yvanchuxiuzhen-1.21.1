@@ -32,18 +32,18 @@ final class CultivationEffects {
     }
 
     static void register(ContentTables tables) {
-        tables.effectBehavior("effect_008", new SkillChance("effect_008", CultivationValue.SKILL_POINTS_HEALTH_MAX));
-        tables.effectBehavior("effect_009", new SkillChance("effect_009", CultivationValue.SKILL_POINTS_ATTACK));
-        tables.effectBehavior("effect_012", new SkillChance("effect_012", CultivationValue.SKILL_POINTS_POWER_MAX));
-        tables.effectBehavior("effect_014", new SkillChance("effect_014", CultivationValue.SKILL_POINTS_MANA));
-        tables.effectBehavior("effect_019", new SkillChance("effect_019", CultivationValue.SKILL_POINTS_SOUL_MAX));
-        tables.effectBehavior("effect_021", new SkillChance("effect_021", CultivationValue.SKILL_POINTS_SOUL));
-        tables.effectBehavior("effect_010", new Restore("effect_010", "effect010", 20, CultivationValue.POWER, Stat.POWER_MAX, false));
-        tables.effectBehavior("effect_011", new Restore("effect_011", null, 0, CultivationValue.POWER, Stat.POWER_MAX, true));
-        tables.effectBehavior("effect_017", new Restore("effect_017", "effect017", 20, CultivationValue.SOUL, Stat.SOUL_MAX, false));
-        tables.effectBehavior("effect_018", new Restore("effect_018", null, 0, CultivationValue.SOUL, Stat.SOUL_MAX, true));
-        tables.effectBehavior("effect_015", new Experience("effect_015", "effect015", 40, 5, false));
-        tables.effectBehavior("effect_016", new Experience("effect_016", null, 0, 20, true));
+        tables.effectBehavior(StatusEffects.PERM_HEALTH, new SkillChance(StatusEffects.PERM_HEALTH, CultivationValue.SKILL_POINTS_HEALTH_MAX));
+        tables.effectBehavior(StatusEffects.PERM_ATTACK, new SkillChance(StatusEffects.PERM_ATTACK, CultivationValue.SKILL_POINTS_ATTACK));
+        tables.effectBehavior(StatusEffects.PERM_POWER_MAX, new SkillChance(StatusEffects.PERM_POWER_MAX, CultivationValue.SKILL_POINTS_POWER_MAX));
+        tables.effectBehavior(StatusEffects.PERM_MANA_BOOST, new SkillChance(StatusEffects.PERM_MANA_BOOST, CultivationValue.SKILL_POINTS_MANA));
+        tables.effectBehavior(StatusEffects.PERM_SOUL, new SkillChance(StatusEffects.PERM_SOUL, CultivationValue.SKILL_POINTS_SOUL_MAX));
+        tables.effectBehavior(StatusEffects.PERM_SOUL_DAMAGE, new SkillChance(StatusEffects.PERM_SOUL_DAMAGE, CultivationValue.SKILL_POINTS_SOUL));
+        tables.effectBehavior(StatusEffects.POWER_REGEN, new Restore(StatusEffects.POWER_REGEN, "effect010", 20, CultivationValue.POWER, Stat.POWER_MAX, false));
+        tables.effectBehavior(StatusEffects.INSTANT_POWER, new Restore(StatusEffects.INSTANT_POWER, null, 0, CultivationValue.POWER, Stat.POWER_MAX, true));
+        tables.effectBehavior(StatusEffects.SOUL_REGEN, new Restore(StatusEffects.SOUL_REGEN, "effect017", 20, CultivationValue.SOUL, Stat.SOUL_MAX, false));
+        tables.effectBehavior(StatusEffects.INSTANT_SOUL, new Restore(StatusEffects.INSTANT_SOUL, null, 0, CultivationValue.SOUL, Stat.SOUL_MAX, true));
+        tables.effectBehavior(StatusEffects.EXP_BOOST, new Experience(StatusEffects.EXP_BOOST, "effect015", 40, 5, false));
+        tables.effectBehavior(StatusEffects.INSTANT_EXP, new Experience(StatusEffects.INSTANT_EXP, null, 0, 20, true));
     }
 
     /** 永久加点机会：把对应的已加点次数减 (等级 + 1)，使可再加点的次数增加，提示后移除效果。 */

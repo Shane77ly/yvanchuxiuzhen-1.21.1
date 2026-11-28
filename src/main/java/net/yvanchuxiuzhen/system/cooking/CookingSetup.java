@@ -8,6 +8,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.content.ContentTables;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
+import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.cooking.content.CuttingBoardBlock;
 import net.yvanchuxiuzhen.system.cooking.content.CleaverBlock;
 import net.yvanchuxiuzhen.system.cooking.content.CleaverBlockItem;
@@ -119,7 +120,7 @@ public final class CookingSetup {
     }
 
     public static void register(IEventBus modBus) {
-        CONTENT.effectBehavior("effect_031", new FastingEffect());
+        CONTENT.effectBehavior(StatusEffects.BIGU, new FastingEffect());
         CONTENT.register(modBus);
         NeoForge.EVENT_BUS.addListener(CookingRecipeCommands::register);
         TablewareBlockEntities.register(modBus);

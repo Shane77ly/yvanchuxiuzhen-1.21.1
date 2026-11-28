@@ -349,7 +349,7 @@ final class SkillEntityCheck extends SystemCheck {
                         }
                         case THUNDER_ROLL -> {
                             expectTrue(spell.name() + " 生成处的目标触发爆发并受伤 " + golem.getHealth(), golem.getHealth() < HEALTH);
-                            expectTrue(spell.name() + " 重伤", golem.hasEffect(StatusEffects.holder("effect_007")));
+                            expectTrue(spell.name() + " 重伤", golem.hasEffect(StatusEffects.holder(StatusEffects.HEAVY_WOUND)));
                         }
                         case WATER_WHIP, WATER_DRAGON -> expectTrue(spell.name() + " 伤人 " + golem.getHealth(), golem.getHealth() < HEALTH);
                         case WATER_JET -> {
@@ -363,7 +363,7 @@ final class SkillEntityCheck extends SystemCheck {
                                 expectTrue(spell.name() + " " + spell.kind() + " 伤人 " + golem.getHealth(), golem.getHealth() < HEALTH);
                         case TREE_SWORD_ALT -> {
                             expectTrue(spell.name() + " 伤人 " + golem.getHealth(), golem.getHealth() < HEALTH);
-                            expectTrue(spell.name() + " 流血", golem.hasEffect(StatusEffects.holder("effect_004")));
+                            expectTrue(spell.name() + " 流血", golem.hasEffect(StatusEffects.holder(StatusEffects.BLEED)));
                         }
                         case TREE_SEED -> {
                             expectTrue(spell.name() + " 爆裂伤人 " + golem.getHealth(), golem.getHealth() < HEALTH);

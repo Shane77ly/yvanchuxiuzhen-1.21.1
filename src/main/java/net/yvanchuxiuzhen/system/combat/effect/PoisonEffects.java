@@ -55,13 +55,13 @@ final class PoisonEffects {
     }
 
     static void register(ContentTables tables) {
-        tables.effectBehavior("duyao_01", new Periodic("duyao01tick", amp -> 100) {
+        tables.effectBehavior(StatusEffects.POISON_DUANCHANG, new Periodic("duyao01tick", amp -> 100) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 4 * (1 + amplifier);
             }
         });
-        tables.effectBehavior("duyao_02", new Periodic("Duyao02tick", amp -> 200) {
+        tables.effectBehavior(StatusEffects.POISON_LUOCHA, new Periodic("Duyao02tick", amp -> 200) {
             @Override
             void apply(LivingEntity entity, int amplifier) {
                 if (entity instanceof ServerPlayer player) {
@@ -70,7 +70,7 @@ final class PoisonEffects {
                 }
             }
         });
-        tables.effectBehavior("duyao_03", new Instant("duyao_03") {
+        tables.effectBehavior(StatusEffects.POISON_LEIGONGTENG, new Instant(StatusEffects.POISON_LEIGONGTENG) {
             @Override
             void apply(LivingEntity entity, int amplifier) {
                 double damage = scale(entity, 3 * Math.pow(1 + amplifier, 2));
@@ -79,31 +79,31 @@ final class PoisonEffects {
                 }
             }
         });
-        tables.effectBehavior("duyao_04", new Periodic("duyao04tick", amp -> 200 - (1 + amp) * 20) {
+        tables.effectBehavior(StatusEffects.POISON_HEDINGHONG, new Periodic("duyao04tick", amp -> 200 - (1 + amp) * 20) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 4;
             }
         });
-        tables.effectBehavior("duyao_05", new Miasma());
-        tables.effectBehavior("duyao_06", new Step());
-        tables.effectBehavior("duyao_07", new DayDeath());
-        tables.effectBehavior("duyao_08", new Periodic("Duyao08tick", amp -> 20) {
+        tables.effectBehavior(StatusEffects.POISON_ZHANGQI, new Miasma());
+        tables.effectBehavior(StatusEffects.POISON_HANXIAOBANBUDIAN, new Step());
+        tables.effectBehavior(StatusEffects.POISON_YIRISANGMINGSAN, new DayDeath());
+        tables.effectBehavior(StatusEffects.POISON_PISHUANG, new Periodic("Duyao08tick", amp -> 20) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 2 * (1 + amplifier);
             }
         });
-        tables.effectBehavior("duyao_09", new MaxHealthDrain());
-        tables.effectBehavior("duyao_10", new Instant("duyao_10") {
+        tables.effectBehavior(StatusEffects.POISON_FANMUBIE, new MaxHealthDrain());
+        tables.effectBehavior(StatusEffects.POISON_FENGDU, new Instant(StatusEffects.POISON_FENGDU) {
             @Override
             void apply(LivingEntity entity, int amplifier) {
                 hurt(entity, scale(entity, 4 * (1 + amplifier)));
                 entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 20));
-                entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_006"), 20, 1));
+                entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.TREMOR), 20, 1));
             }
         });
-        tables.effectBehavior("duyao_11", new Periodic("duyao11tick", amp -> 20) {
+        tables.effectBehavior(StatusEffects.POISON_QINGTENG, new Periodic("duyao11tick", amp -> 20) {
             @Override
             void apply(LivingEntity entity, int amplifier) {
                 hurt(entity, scale(entity, 1 + amplifier));
@@ -113,30 +113,30 @@ final class PoisonEffects {
                 }
             }
         });
-        tables.effectBehavior("duyao_12", new ColdPoison());
-        tables.effectBehavior("duyao_13", new Periodic("duyao13tick", amp -> 40) {
+        tables.effectBehavior(StatusEffects.POISON_HANDU, new ColdPoison());
+        tables.effectBehavior(StatusEffects.POISON_CHILIAN, new Periodic("duyao13tick", amp -> 40) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 4 * (1 + amplifier);
             }
         });
-        tables.effectBehavior("duyao_14", new Periodic("duyao14tick", amp -> 1200) {
+        tables.effectBehavior(StatusEffects.POISON_LAODU, new Periodic("duyao14tick", amp -> 1200) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 20 * (1 + amplifier);
             }
         });
-        tables.effectBehavior("duyao_15", new Periodic("duyao15tick", amp -> 100) {
+        tables.effectBehavior(StatusEffects.POISON_SHEWEN, new Periodic("duyao15tick", amp -> 100) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return entity.getMaxHealth() * 0.01 * (1 + amplifier);
             }
         });
-        tables.effectBehavior("duyao_17", new Spore());
-        tables.effectBehavior("duyao_19", new EffectBehavior() {
+        tables.effectBehavior(StatusEffects.POISON_BAOZI, new Spore());
+        tables.effectBehavior(StatusEffects.POISON_DUEDAN, new EffectBehavior() {
             @Override
             public void started(LivingEntity entity, int amplifier) {
-                for (String effect : new String[] {"effect_001", "effect_003", "effect_005", "effect_006"}) {
+                for (String effect : new String[] {StatusEffects.STUN, StatusEffects.PAIN, StatusEffects.WEAKNESS, StatusEffects.TREMOR}) {
                     entity.addEffect(new MobEffectInstance(StatusEffects.holder(effect), 1200, 2));
                 }
             }
@@ -146,8 +146,8 @@ final class PoisonEffects {
                 transformZombie(entity);
             }
         });
-        tables.effectBehavior("duyao_20", new Corpse());
-        tables.effectBehavior("duyao_21", new Mandrake());
+        tables.effectBehavior(StatusEffects.POISON_SHIDU, new Corpse());
+        tables.effectBehavior(StatusEffects.POISON_MANTUOLUO, new Mandrake());
     }
 
     /** 毒厄丹移除属性时转换指定生物，先转交装备和设置基础值，再执行原生生成初始化。 */
@@ -363,7 +363,7 @@ final class PoisonEffects {
                 } else {
                     entity.setData(CombatData.ENTITY_STATE, state.withDayDeathLevel(level));
                 }
-                entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_002"), 40, 0, false, false));
+                entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SILENCE), 40, 0, false, false));
             }
             return true;
         }
@@ -390,7 +390,7 @@ final class PoisonEffects {
             if (EffectSupport.eligible(entity)) {
                 entity.setTicksFrozen(entity.getTicksFrozen() + 1);
                 if (EffectSupport.every(entity, "duyao12", 80)) {
-                    entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_006"), 20, 1));
+                    entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.TREMOR), 20, 1));
                 }
             }
             return true;
@@ -405,7 +405,7 @@ final class PoisonEffects {
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
             if (EffectSupport.eligible(entity) && EffectSupport.every(entity, "duyao17tick", 100)) {
-                entity.addEffect(new MobEffectInstance(POOL.get(Mth.nextInt(entity.getRandom(), 1, 7) - 1), 100, StatusEffects.amplifier(entity, "duyao_17")));
+                entity.addEffect(new MobEffectInstance(POOL.get(Mth.nextInt(entity.getRandom(), 1, 7) - 1), 100, StatusEffects.amplifier(entity, StatusEffects.POISON_BAOZI)));
             }
             return true;
         }

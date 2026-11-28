@@ -25,10 +25,9 @@ public final class InscribedDecorScreen extends AbstractContainerScreen<Inscribe
     @Override protected void init() {
         super.init();
         boolean memorial = menu.kind().memorial();
-        boolean legacy = menu.kind() == InscribedDecorMenu.Kind.LEGACY_PLAQUE;
         String key = "gui.yvanchuxiuzhen." + menu.kind().id() + ".";
-        int x = memorial ? 24 : legacy ? 6 : 5;
-        int y = memorial ? 34 : legacy ? 8 : 6;
+        int x = memorial ? 24 : 5;
+        int y = memorial ? 34 : 6;
         text = new EditBox(font, leftPos + x, topPos + y, 120, 20, Component.translatable(key + "plaquetxt"));
         text.setMaxLength(32767);
         text.setSuggestion(Component.translatable(key + "plaquetxt").getString());
@@ -44,7 +43,7 @@ public final class InscribedDecorScreen extends AbstractContainerScreen<Inscribe
         }
     }
     private void send(int button) {
-        String state = menu.kind() == InscribedDecorMenu.Kind.LEGACY_PLAQUE ? "" : "plaquetxt:" + text.getValue() + ",";
+        String state = "plaquetxt:" + text.getValue() + ",";
         PacketDistributor.sendToServer(new InscribedDecorPayload(menu.containerId, button, state));
     }
     @Override protected void containerTick() {
@@ -60,11 +59,10 @@ public final class InscribedDecorScreen extends AbstractContainerScreen<Inscribe
     @Override protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         if (menu.kind().memorial() || menu.block() == null) return;
         InscribedDecorBlockEntity block = menu.block();
-        boolean legacy = menu.kind() == InscribedDecorMenu.Kind.LEGACY_PLAQUE;
         graphics.drawString(font, block.plaqueText(), 6, 34, -3368704, false);
-        graphics.drawString(font, Component.translatable("gui.yvanchuxiuzhen.plaque_gui.angle", block.pitchAngle()), legacy ? 45 : 51, legacy ? 78 : 76, -12829636, false);
+        graphics.drawString(font, Component.translatable("gui.yvanchuxiuzhen.plaque_gui.angle", block.pitchAngle()), 51, 76, -12829636, false);
         graphics.drawString(font, Component.translatable("gui.yvanchuxiuzhen.plaque_gui." + (block.addHalf() ? "half_on" : "half_off")),
-                60, legacy ? 106 : 103, -12829636, false);
+                60, 103, -12829636, false);
     }
     @Override public boolean keyPressed(int key, int scanCode, int modifiers) {
         if (key == 256) { minecraft.player.closeContainer(); return true; }

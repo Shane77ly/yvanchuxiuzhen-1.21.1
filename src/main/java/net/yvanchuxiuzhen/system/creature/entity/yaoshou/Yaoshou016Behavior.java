@@ -76,8 +76,8 @@ final class Yaoshou016Behavior {
                                 CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 100);
                             }
                             if (!entity.isPassenger()) {
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_002")) : false)
-                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false)) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SILENCE)) : false)
+                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false)) {
                                     if (jvli2 > 3) {
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "潜地");
@@ -106,7 +106,7 @@ final class Yaoshou016Behavior {
                                         CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 30);
                                     }
                                 }
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false) && jvli2 < 3) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false) && jvli2 < 3) {
                                     shunxvjishu = shunxvjishu + 1;
                                     CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "普攻");
                                     CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 10);
@@ -194,18 +194,18 @@ final class Yaoshou016Behavior {
                                                 damage = 0.1;
                                             }
                                             entityiterator.hurt(entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity), (float) damage);
-                                            if (entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("duyao_11")) : false) {
+                                            if (entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)) : false) {
                                                 if (entityiterator instanceof LivingEntity _entity)
-                                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_11"),
-                                                            (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("duyao_11"))
-                                                                    ? _livEnt.getEffect(StatusEffects.holder("duyao_11")).getDuration()
+                                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_QINGTENG),
+                                                            (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG))
+                                                                    ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)).getDuration()
                                                                     : 0) + 400),
-                                                            (int) (1 + (entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("duyao_11"))
-                                                                    ? _livEnt.getEffect(StatusEffects.holder("duyao_11")).getAmplifier()
+                                                            (int) (1 + (entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG))
+                                                                    ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)).getAmplifier()
                                                                     : 0))));
                                             } else {
                                                 if (entityiterator instanceof LivingEntity _entity)
-                                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_11"), 400, 0));
+                                                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_QINGTENG), 400, 0));
                                             }
                                         }
                                     }
@@ -342,16 +342,16 @@ final class Yaoshou016Behavior {
                             _level.sendParticles(Particles.type("smallexplosiondarkgreen"), (entityiterator.getX()), (entityiterator.getY() + entityiterator.getBbHeight() / 2), (entityiterator.getZ()), 1, 0,
                                     0, 0, 0);
                         SpellDamage.deal(entityiterator, DamageCategory.TREE, entity, false, 5, 1.2);
-                        if (entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("duyao_11")) : false) {
+                        if (entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)) : false) {
                             if (entityiterator instanceof LivingEntity _entity)
-                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_11"),
-                                        (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("duyao_11")) ? _livEnt.getEffect(StatusEffects.holder("duyao_11")).getDuration() : 0) + 400),
-                                        (int) (1 + (entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("duyao_11"))
-                                                ? _livEnt.getEffect(StatusEffects.holder("duyao_11")).getAmplifier()
+                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_QINGTENG),
+                                        (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)).getDuration() : 0) + 400),
+                                        (int) (1 + (entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG))
+                                                ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)).getAmplifier()
                                                 : 0))));
                         } else {
                             if (entityiterator instanceof LivingEntity _entity)
-                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_11"), 400, 0));
+                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_QINGTENG), 400, 0));
                         }
                     }
                 }
@@ -375,14 +375,14 @@ final class Yaoshou016Behavior {
             return;
         if (!Relations.isFriendly(sourceentity, entity)) {
             SpellDamage.deal(entity, DamageCategory.TREE, sourceentity, false, 2, 0.5);
-            if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("duyao_11")) : false) {
+            if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)) : false) {
                 if (entity instanceof LivingEntity _entity)
-                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_11"),
-                            (int) ((entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("duyao_11")) ? _livEnt.getEffect(StatusEffects.holder("duyao_11")).getDuration() : 0) + 400),
-                            (int) (1 + (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("duyao_11")) ? _livEnt.getEffect(StatusEffects.holder("duyao_11")).getAmplifier() : 0))));
+                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_QINGTENG),
+                            (int) ((entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)).getDuration() : 0) + 400),
+                            (int) (1 + (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.POISON_QINGTENG)).getAmplifier() : 0))));
             } else {
                 if (entity instanceof LivingEntity _entity)
-                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_11"), 400, 0));
+                    _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_QINGTENG), 400, 0));
             }
         }
     }
