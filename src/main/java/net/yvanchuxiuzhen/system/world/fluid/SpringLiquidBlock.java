@@ -20,6 +20,8 @@ import net.yvanchuxiuzhen.platform.ModId;
 
 /** 温泉接触时为受伤且没有再生效果的生物施加再生，并抽取回魂效果。 */
 final class SpringLiquidBlock extends LiquidBlock {
+    private static final String RETURN_SOUL_EFFECT = "effect_017";
+
     SpringLiquidBlock() {
         super(SpringFluids.SOURCE.get(), BlockBehaviour.Properties.of().mapColor(MapColor.WATER)
                 .replaceable().noCollission().strength(100F).pushReaction(PushReaction.DESTROY).liquid());
@@ -33,7 +35,7 @@ final class SpringLiquidBlock extends LiquidBlock {
             living.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 40, 0));
             if (Math.random() < 0.1) {
                 living.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.getHolder(
-                        ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "effect_017")).orElseThrow(), 600, 0));
+                        ResourceLocation.fromNamespaceAndPath(ModId.VALUE, RETURN_SOUL_EFFECT)).orElseThrow(), 600, 0));
             }
         }
     }

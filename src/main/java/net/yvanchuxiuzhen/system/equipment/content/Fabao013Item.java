@@ -34,7 +34,7 @@ public final class Fabao013Item extends ContentSword {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
         if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)
-                || StatusEffects.has(serverPlayer, "effect_002")) {
+                || StatusEffects.has(serverPlayer, StatusEffects.SILENCE)) {
             return result;
         }
         ItemStack stack = result.getObject();

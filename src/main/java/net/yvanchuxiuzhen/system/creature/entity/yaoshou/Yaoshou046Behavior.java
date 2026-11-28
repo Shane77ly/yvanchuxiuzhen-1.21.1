@@ -69,8 +69,8 @@ final class Yaoshou046Behavior {
                                 CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 100);
                             }
                             if (!entity.isPassenger()) {
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_002")) : false)
-                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false)) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SILENCE)) : false)
+                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false)) {
                                     if (jvli2 < 8) {
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "爆裂飞箭");
@@ -101,7 +101,7 @@ final class Yaoshou046Behavior {
                                         CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 30);
                                     }
                                 }
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false) && jvli2 < 3) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false) && jvli2 < 3) {
                                     shunxvjishu = shunxvjishu + 1;
                                     CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "普攻");
                                     CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 10);
@@ -226,7 +226,7 @@ final class Yaoshou046Behavior {
         linshientity = Yaoshou037054Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 40, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 40, 1, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY() + linshientity.getBbHeight() / 2), (linshientity.getZ())));
             CreatureData.state(entity).setPhase("蓄力");
             if (!entity.level().isClientSide) {

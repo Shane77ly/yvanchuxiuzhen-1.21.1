@@ -44,10 +44,10 @@ final class HitEnchantments {
         iceExplosion(level, victim, attacker);
         int mercy = Enchants.mainHand(attacker, Enchants.key("liuqing"));
         if (mercy != 0 && victim.isAlive()) {
-            victim.addEffect(new MobEffectInstance(StatusEffects.holder("effect_036"), mercy * 40, 0));
+            victim.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.MERCY), mercy * 40, 0));
         }
         control(victim, attacker, "threaten", 10, null);
-        control(victim, attacker, "nofly", 40, "effect_035");
+        control(victim, attacker, "nofly", 40, StatusEffects.NO_FLY);
         chaos(level, victim, attacker);
         int pull = Enchants.mainHand(attacker, Enchants.key("thegreatvoid"));
         if (pull != 0 && !Relations.isFriendly(attacker, victim)) {
@@ -108,14 +108,14 @@ final class HitEnchantments {
         if (Enchants.mainHand(attacker, Enchants.key("pojia")) != 0 && victim.isAlive()) {
             NeoForge.EVENT_BUS.post(new ArmorPierceMarkEvent(victim));
         }
-        control(victim, attacker, "yvnxvan", 10, "effect_001");
-        control(victim, attacker, "chenmo", 10, "effect_002");
+        control(victim, attacker, "yvnxvan", 10, StatusEffects.STUN);
+        control(victim, attacker, "chenmo", 10, StatusEffects.SILENCE);
         int killer = Enchants.mainHand(attacker, Enchants.key("lingtikiller"));
         if (killer != 0 && !Relations.isFriendly(attacker, victim) && victim.isAlive()) {
             victim.setHealth((float) (victim.getHealth() - killer * 2));
         }
-        control(victim, attacker, "jvtong", 10, "effect_003");
-        control(victim, attacker, "zhongshang", 10, "effect_007");
+        control(victim, attacker, "jvtong", 10, StatusEffects.PAIN);
+        control(victim, attacker, "zhongshang", 10, StatusEffects.HEAVY_WOUND);
         int confine = Enchants.mainHand(attacker, Enchants.key("confine"));
         if (confine != 0 && !Relations.isFriendly(attacker, victim) && victim.isAlive() && Mth.nextDouble(attacker.getRandom(), 1, 100) < confine * 2) {
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, confine * 10, 10));
@@ -151,7 +151,7 @@ final class HitEnchantments {
         for (LivingEntity target : around(level, victim.getX(), victim.getY(), victim.getZ())) {
             if (!Relations.isFriendly(attacker, target)) {
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, chaos * 10, chaos));
-                target.addEffect(new MobEffectInstance(StatusEffects.holder("effect_035"), chaos * 10, chaos));
+                target.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.NO_FLY), chaos * 10, chaos));
             }
         }
     }

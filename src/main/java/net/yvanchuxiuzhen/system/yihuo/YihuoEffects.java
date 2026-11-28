@@ -32,8 +32,8 @@ public final class YihuoEffects {
     }
 
     public static void register(ContentTables tables) {
-        tables.effectBehavior("effect_023", new Burning(true));
-        tables.effectBehavior("effect_024", new Burning(false));
+        tables.effectBehavior(StatusEffects.YANG_SCORCH, new Burning(true));
+        tables.effectBehavior(StatusEffects.YIN_BURN, new Burning(false));
         NeoForge.EVENT_BUS.addListener(YihuoEffects::endServerTick);
     }
 
@@ -61,7 +61,7 @@ public final class YihuoEffects {
             if (elapsed >= 20) {
                 String attacker = entity instanceof Player player ? Cultivation.tizhiString(player, "fireAttackUUID")
                         : state.fireAttackUuid();
-                if (yang && StatusEffects.has(entity, "effect_024")) {
+                if (yang && StatusEffects.has(entity, StatusEffects.YIN_BURN)) {
                     explode(level, entity, attacker);
                 } else {
                     SpellDamage.dealSaved(level, entity, DamageCategory.FIRE, attacker, true, 8 * (amplifier + 1), 1);
@@ -75,7 +75,7 @@ public final class YihuoEffects {
 
         @Override
         public void clientTick(LivingEntity entity, int amplifier) {
-            if (!yang || !eligible(entity) || !StatusEffects.has(entity, "effect_024")) {
+            if (!yang || !eligible(entity) || !StatusEffects.has(entity, StatusEffects.YIN_BURN)) {
                 return;
             }
             YihuoBurnState state = entity.getData(YihuoData.BURN_STATE);
@@ -99,7 +99,7 @@ public final class YihuoEffects {
     private static void explode(ServerLevel level, LivingEntity entity, String attacker) {
         for (Mob target : level.getEntitiesOfClass(Mob.class, new AABB(entity.position(), entity.position()).inflate(2)).stream()
                 .sorted(Comparator.comparingDouble(entity::distanceToSqr)).toList()) {
-            int damage = 10 * (StatusEffects.amplifier(entity, "effect_023") + StatusEffects.amplifier(entity, "effect_024") + 2);
+            int damage = 10 * (StatusEffects.amplifier(entity, StatusEffects.YANG_SCORCH) + StatusEffects.amplifier(entity, StatusEffects.YIN_BURN) + 2);
             SpellDamage.dealSaved(level, target, DamageCategory.FIRE, attacker, false, damage, 1);
         }
         double y = entity.getY() + entity.getBbHeight() * .5;
@@ -110,7 +110,7 @@ public final class YihuoEffects {
             level.sendParticles(ParticleTypes.FLAME, entity.getX() + .5 * Math.cos(angle), y, entity.getZ() + .5 * Math.sin(angle),
                     0, Math.cos(angle), 0, Math.sin(angle), 1);
         }
-        StatusEffects.remove(entity, "effect_023");
-        StatusEffects.remove(entity, "effect_024");
+        StatusEffects.remove(entity, StatusEffects.YANG_SCORCH);
+        StatusEffects.remove(entity, StatusEffects.YIN_BURN);
     }
 }

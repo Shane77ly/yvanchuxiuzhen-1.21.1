@@ -21,6 +21,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.system.attribute.api.EntityAttributes;
 import net.yvanchuxiuzhen.system.combat.api.Enchants;
+import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.creature.api.CreatureBounties;
 import net.yvanchuxiuzhen.system.creature.api.DungeonCreatures;
 import net.yvanchuxiuzhen.system.creature.data.CreatureData;
@@ -75,8 +76,8 @@ final class TalismanTaming {
             message(shooter, "success", target.getDisplayName().getString());
             if (target instanceof LivingEntity living) {
                 living.removeAllEffects();
-                living.addEffect(new MobEffectInstance(effect("effect_002"), 100, 0));
-                living.addEffect(new MobEffectInstance(effect("effect_033"), 100, 0));
+                living.addEffect(new MobEffectInstance(effect(StatusEffects.SILENCE), 100, 0));
+                living.addEffect(new MobEffectInstance(effect(StatusEffects.STIFF), 100, 0));
             }
             CreatureState state = CreatureData.state(target);
             state.setAttackerUuid("");
@@ -117,11 +118,11 @@ final class TalismanTaming {
         for (int index = 1; index <= 7; index++) {
             value += contribution(target, effect("effect_%03d".formatted(index)));
         }
-        value += contribution(target, effect("effect_032"));
+        value += contribution(target, effect(StatusEffects.ILLUSION_SOUND));
         if (target instanceof LivingEntity living) {
-            for (String id : List.of("effect_023", "effect_024")) {
+            for (String id : List.of(StatusEffects.YANG_SCORCH, StatusEffects.YIN_BURN)) {
                 if (living.hasEffect(effect(id))) {
-                    MobEffectInstance wrong = living.getEffect(effect("effect_032"));
+                    MobEffectInstance wrong = living.getEffect(effect(StatusEffects.ILLUSION_SOUND));
                     value += (wrong == null ? 0 : wrong.getAmplifier()) + 1;
                 }
             }

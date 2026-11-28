@@ -15,6 +15,8 @@ import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
  * 神识恢复不截断上限（来源如此），超过上限且不满足恢复条件时压回上限。
  */
 final class Recovery {
+    private static final String DISABLE_HEALTH_RECOVERY_EFFECT = "effect_007";
+
     private Recovery() {
     }
 
@@ -27,7 +29,7 @@ final class Recovery {
         Cultivation.set(player, CultivationValue.SOUL_DISPLAY, Cultivation.get(player, CultivationValue.SOUL));
         boolean fighting = LevelUp.score(player, "zdztbegin") == 1 || Cultivation.thunderOpen(player);
         double scale = fighting ? 0.25 : 1;
-        if (!CultivationTick.hasEffect(player, "effect_007")) {
+        if (!CultivationTick.hasEffect(player, DISABLE_HEALTH_RECOVERY_EFFECT)) {
             double rec = PlayerAttributes.value(player, Stat.HEALTH_REC);
             double percentage = Cultivation.tizhiDouble(player, "HealthRestorePercentage");
             if (player.getHealth() < player.getMaxHealth() && (rec > 0 || percentage != 0)) {

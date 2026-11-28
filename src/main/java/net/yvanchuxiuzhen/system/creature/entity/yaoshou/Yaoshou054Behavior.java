@@ -78,8 +78,8 @@ final class Yaoshou054Behavior {
                                 CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 100);
                             }
                             if (!entity.isPassenger()) {
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_002")) : false)
-                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false)) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SILENCE)) : false)
+                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false)) {
                                     if (jvli2 > 7) {
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "掘洞靠近");
@@ -110,7 +110,7 @@ final class Yaoshou054Behavior {
                                         CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 30);
                                     }
                                 }
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false) && jvli2 < 3) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false) && jvli2 < 3) {
                                     shunxvjishu = shunxvjishu + 1;
                                     CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "普攻");
                                     CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 10);
@@ -302,7 +302,7 @@ final class Yaoshou054Behavior {
                             _level.sendParticles(Particles.type("smallexplosionlightblue"), (entityiterator.getX()), (entityiterator.getY() + entityiterator.getBbHeight() / 2), (entityiterator.getZ()), 1, 0,
                                     0, 0, 0);
                         SpellDamage.deal(entityiterator, DamageCategory.ICE, entity, false, 10, 1.5);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3(0, 0.5, 0));
                         }
                     }
@@ -398,7 +398,7 @@ final class Yaoshou054Behavior {
                             _level.sendParticles(Particles.type("smallexplosionlightblue"), (entityiterator.getX()), (entityiterator.getY() + entityiterator.getBbHeight() / 2), (entityiterator.getZ()), 1, 0,
                                     0, 0, 0);
                         SpellDamage.deal(entityiterator, DamageCategory.ICE, entity, false, 10, 1.5);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3(0, 0.5, 0));
                         }
                     }
@@ -460,7 +460,7 @@ final class Yaoshou054Behavior {
                 }
             }
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 32, 0, (true), (true)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 32, 0, (true), (true)));
         } else if ((CreatureData.state(entity).phase()).equals("蓄力") && CreatureData.state(entity).tick() >= 20) {
             world.levelEvent(2001, BlockPos.containing(entity.getX(), entity.getY() + 0.3, entity.getZ()), Block.getId(Blocks.ICE.defaultBlockState()));
             if (world instanceof ServerLevel) {

@@ -141,8 +141,8 @@ final class CorpseAi {
         if (self.pendingSkill().isEmpty()) {
             double distance = self.position().distanceTo(target.position()) - (self.getBbWidth() / 2 + target.getBbWidth() / 2);
             lookAt(self, target);
-            boolean silenced = StatusEffects.has(self, "effect_002");
-            boolean stiff = StatusEffects.has(self, "effect_033");
+            boolean silenced = StatusEffects.has(self, StatusEffects.SILENCE);
+            boolean stiff = StatusEffects.has(self, StatusEffects.STIFF);
             List<Option> options = new ArrayList<>();
             if (self.isPassenger()) {
                 options.add(new Option(BREAK_FREE, 10, 100));
@@ -292,13 +292,13 @@ final class CorpseAi {
         if (self.phase().isEmpty()) {
             lookAt(self, target);
             self.setAnimation("animation.skillyin01.skill02");
-            self.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 56, 0, false, false));
+            self.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 56, 0, false, false));
             self.setPhase("准备");
         } else if (self.phase().equals("准备") && self.entityTicks() >= 40) {
             for (Entity other : around(self, 1.5)) {
                 if (!ProjectileSupport.friendly(self, other)) {
                     if (other instanceof LivingEntity living) {
-                        living.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_20"), (int) (100 * EntityAttributes.level(self)), 1));
+                        living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_SHIDU), (int) (100 * EntityAttributes.level(self)), 1));
                     }
                     ProjectileSupport.burst(other, "smallexplosionlightblue", other.getBbHeight() / 2);
                     yinDamage(level, self, other);

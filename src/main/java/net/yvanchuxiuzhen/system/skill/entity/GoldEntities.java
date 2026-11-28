@@ -62,7 +62,7 @@ public final class GoldEntities {
             mode = "金刚轮正常";
             for (Entity other : ProjectileSupport.around(level, caster.position(), 4)) {
                 if (!ProjectileSupport.friendly(caster, other)) {
-                    if (!(other instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"))) {
+                    if (!(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                         other.setDeltaMovement(new Vec3((other.getX() - caster.getX()) * 0.7, 0.5, (other.getZ() - caster.getZ()) * 0.7));
                     }
                     ProjectileSupport.deal(level, other, caster, GOLD, book.manaAttack(), book.damageMultiplier());
@@ -90,7 +90,7 @@ public final class GoldEntities {
                     double yaw = Math.toRadians(self.getYRot());
                     self.setDeltaMovement(new Vec3(-0.8 * Math.sin(yaw), -0.8 * Math.sin(Math.toRadians((int) self.storedPitch())), 0.8 * Math.cos(yaw)));
                     for (Entity other : ProjectileSupport.around(level, self.position(), 2.5)) {
-                        if (!ProjectileSupport.friendly(self, other) && !(other instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"))) {
+                        if (!ProjectileSupport.friendly(self, other) && !(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                             other.setDeltaMovement(new Vec3((other.getX() - self.getX()) * 0.7, 0.5, (other.getZ() - self.getZ()) * 0.7));
                         }
                     }
@@ -101,7 +101,7 @@ public final class GoldEntities {
                     self.setSkillTick2(self.skillTick2() + 1);
                     if (self.skillTick2() >= 5) {
                         for (Entity other : ProjectileSupport.around(level, self.position(), self.range() / 2)) {
-                            if (!ProjectileSupport.friendly(self, other) && !(other instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"))) {
+                            if (!ProjectileSupport.friendly(self, other) && !(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                                 other.setDeltaMovement(new Vec3((other.getX() - self.getX()) * 0.4, 0.3, (other.getZ() - self.getZ()) * 0.4));
                             }
                         }

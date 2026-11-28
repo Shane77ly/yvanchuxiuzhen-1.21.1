@@ -37,7 +37,7 @@ public final class NpcTalismanSkills {
         linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -88,7 +88,7 @@ public final class NpcTalismanSkills {
         linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -129,7 +129,7 @@ public final class NpcTalismanSkills {
         linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -170,7 +170,7 @@ public final class NpcTalismanSkills {
         linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -216,7 +216,7 @@ public final class NpcTalismanSkills {
         linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -271,7 +271,7 @@ public final class NpcTalismanSkills {
         linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -313,7 +313,7 @@ public final class NpcTalismanSkills {
                         if (world instanceof ServerLevel _level)
                             _level.sendParticles(ParticleTypes.FLAME, (entityiterator.getX()), (entityiterator.getY() + 1), (entityiterator.getZ()), 20, 0.5, 0.8, 0.5, 0.1);
                         if (entityiterator instanceof LivingEntity _entity)
-                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_023"), (int) (400 + CreatureData.state(entity).talismanLevel() * 200),
+                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.YANG_SCORCH), (int) (400 + CreatureData.state(entity).talismanLevel() * 200),
                                     (int) ((CreatureData.state(entity).talismanLevel() - 1) * 2)));
                     }
                 }

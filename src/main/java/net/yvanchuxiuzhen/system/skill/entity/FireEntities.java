@@ -164,7 +164,7 @@ final class FireEntities {
                 Vec3 center = self.position().add(0, 2, 0);
                 burn(self, center, 2.5, true);
                 for (Entity other : ProjectileSupport.around(level, center, 4)) {
-                    if (!ProjectileSupport.friendly(self, other) && !(other instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"))) {
+                    if (!ProjectileSupport.friendly(self, other) && !(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                         other.setDeltaMovement(self.position().subtract(other.position()).scale(0.2));
                     }
                 }
@@ -190,7 +190,7 @@ final class FireEntities {
             double yaw = Math.toRadians(self.getYRot());
             self.setDeltaMovement(new Vec3(-0.2 * Math.sin(yaw), 0, 0.2 * Math.cos(yaw)));
             for (Entity other : ProjectileSupport.around(level, self.position().add(0, 2, 0), 2)) {
-                if (!ProjectileSupport.friendly(self, other) && !(other instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"))) {
+                if (!ProjectileSupport.friendly(self, other) && !(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                     other.setDeltaMovement(new Vec3((self.getX() - other.getX()) * 0.4, 0.5, (self.getZ() - other.getZ()) * 0.4));
                 }
             }

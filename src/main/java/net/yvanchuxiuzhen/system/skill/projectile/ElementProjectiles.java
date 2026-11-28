@@ -305,8 +305,8 @@ public final class ElementProjectiles {
     private static void freeze(SkillProjectile projectile, Entity target, Entity owner, int ticks) {
         if (hostile(owner, target)) {
             ProjectileSupport.burst(projectile, "smallexplosionskyblue");
-            if (target instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08")) {
-                StatusEffects.remove(living, "skilleffect_08");
+            if (target instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR)) {
+                StatusEffects.remove(living, StatusEffects.SUPER_ARMOR);
             }
             ProjectileSupport.deal((ServerLevel) projectile.level(), target, owner, "冰", projectile.mana(), projectile.multiplier());
             target.setTicksFrozen(target.getTicksFrozen() + ticks);

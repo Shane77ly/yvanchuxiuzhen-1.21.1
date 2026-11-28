@@ -143,10 +143,10 @@ final class GuchongFluteCheck extends SystemCheck {
         return switch (step) {
             case 0 -> action(local, 8, this::prepare);
             case 1 -> action(local, 4, player -> {
-                StatusEffects.addHidden(player, "effect_002", 200, 0);
+                StatusEffects.addHidden(player, StatusEffects.SILENCE, 200, 0);
                 use(player, false);
                 expectTrue("沉默阻断普通右键开菜单", player.containerMenu == player.inventoryMenu);
-                StatusEffects.remove(player, "effect_002");
+                StatusEffects.remove(player, StatusEffects.SILENCE);
             });
             case 2 -> action(local, 4, player -> use(player, false));
             case 3 -> firstPage(local);
@@ -167,7 +167,7 @@ final class GuchongFluteCheck extends SystemCheck {
                         && data.getDouble("health_Num0") == 6.5 && data.getDouble("experience0") == 15
                         && data.getDouble("health_Num3") == 8.5 && data.getDouble("experience3") == 25);
                 expect("收回展示同步真实罐", data, GuchongJarData.read(menu(player).getSlot(0).getItem()));
-                StatusEffects.addHidden(player, "effect_002", 200, 0);
+                StatusEffects.addHidden(player, StatusEffects.SILENCE, 200, 0);
             });
             case 15 -> click(local, 2);
             case 16 -> action(local, 6, player -> {
@@ -181,7 +181,7 @@ final class GuchongFluteCheck extends SystemCheck {
                 use(player, true);
                 expectTrue("沉默阻断潜行收回且不修改真实计数", active.stream().noneMatch(GuchongEntity::isRemoved)
                         && GuchongJarData.read(player.getInventory().getItem(22)).getDouble("shifangnum") == 2);
-                StatusEffects.remove(player, "effect_002");
+                StatusEffects.remove(player, StatusEffects.SILENCE);
             });
             case 18 -> action(local, 4, player -> {
                 use(player, true);
@@ -709,7 +709,7 @@ final class GuchongFluteCheck extends SystemCheck {
         }
         if (combatTarget != null && !combatTarget.isRemoved()) combatTarget.discard();
         discardSpecimens();
-        StatusEffects.remove(player, "effect_002");
+        StatusEffects.remove(player, StatusEffects.SILENCE);
         player.getInventory().clearContent();
         for (int index = 0; index < inventory.size(); index++) player.getInventory().setItem(index, inventory.get(index));
         player.getInventory().selected = selected;

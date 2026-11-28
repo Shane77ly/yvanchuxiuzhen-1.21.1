@@ -39,7 +39,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 8, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 8, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 8, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -77,7 +77,7 @@ public final class NpcMeleeSkills {
                             }
                         }
                         if (entityiterator instanceof LivingEntity _entity)
-                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_033"), 100, 0));
+                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STIFF), 100, 0));
                         entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
                     }
                 }
@@ -98,7 +98,7 @@ public final class NpcMeleeSkills {
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 28, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 28, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 20, (false), (false)));
             CreatureData.state(entity).setPhase("蓄力");
@@ -135,7 +135,7 @@ public final class NpcMeleeSkills {
                 for (Entity entityiterator : _entfound) {
                     if (!Relations.isFriendly(entity, entityiterator)) {
                         entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3(((entityiterator.getX() - entity.getX()) * 0.7), 0.3, ((entityiterator.getZ() - entity.getZ()) * 0.7)));
                         }
                     }
@@ -157,7 +157,7 @@ public final class NpcMeleeSkills {
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 48, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 48, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 48, 20, (false), (false)));
             CreatureData.state(entity).setPhase("蓄力");
@@ -218,7 +218,7 @@ public final class NpcMeleeSkills {
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 8, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 8, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 8, 20, (false), (false)));
             CreatureData.state(entity).setPhase("蓄力");
@@ -257,7 +257,7 @@ public final class NpcMeleeSkills {
                                 }
                             }
                             if (entityiterator instanceof LivingEntity _entity)
-                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_033"), 20, 0));
+                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STIFF), 20, 0));
                             entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
                         }
                     }
@@ -280,7 +280,7 @@ public final class NpcMeleeSkills {
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 56, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 56, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 56, 20, (false), (false)));
             CreatureData.state(entity).setPhase("蓄力");
@@ -352,7 +352,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 32, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 32, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 32, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -390,7 +390,7 @@ public final class NpcMeleeSkills {
                             }
                         }
                         if (entityiterator instanceof LivingEntity _entity)
-                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_001"), 100, 0));
+                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STUN), 100, 0));
                         if (entityiterator instanceof LivingEntity _entity)
                             _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 20));
                         entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
@@ -412,7 +412,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -450,9 +450,9 @@ public final class NpcMeleeSkills {
                             }
                         }
                         if (entityiterator instanceof LivingEntity _entity)
-                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_003"), 100, 0));
+                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.PAIN), 100, 0));
                         entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3(((entityiterator.getX() - entity.getX()) * 1), 0.3, ((entityiterator.getZ() - entity.getZ()) * 1)));
                         }
                     }
@@ -473,7 +473,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -513,14 +513,14 @@ public final class NpcMeleeSkills {
                             }
                         }
                         entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
-                        if (entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_007")) : false) {
+                        if (entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.HEAVY_WOUND)) : false) {
                             if (entityiterator instanceof LivingEntity _entity)
-                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_007"), 3600,
-                                        (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_007")) ? _livEnt.getEffect(StatusEffects.holder("effect_007")).getAmplifier() : 0)
+                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.HEAVY_WOUND), 3600,
+                                        (int) ((entityiterator instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.HEAVY_WOUND)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.HEAVY_WOUND)).getAmplifier() : 0)
                                                 + 1)));
                         } else {
                             if (entityiterator instanceof LivingEntity _entity)
-                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_007"), 3600, 0));
+                                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.HEAVY_WOUND), 3600, 0));
                         }
                     }
                 }
@@ -540,7 +540,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 56, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 56, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 56, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -580,7 +580,7 @@ public final class NpcMeleeSkills {
                             }
                         }
                         if (entityiterator instanceof LivingEntity _entity)
-                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_033"), 100, 0));
+                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STIFF), 100, 0));
                         entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
                     }
                 }
@@ -600,7 +600,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 36, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 36, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 36, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -638,7 +638,7 @@ public final class NpcMeleeSkills {
                             }
                         }
                         entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3(((entityiterator.getX() - entity.getX()) * 0.1), 1.1, ((entityiterator.getZ() - entity.getZ()) * 0.1)));
                         }
                     }
@@ -659,7 +659,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 32, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 32, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 32, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -697,7 +697,7 @@ public final class NpcMeleeSkills {
                             }
                         }
                         entityiterator.hurt((entity.damageSources().source(DamageTypes.PLAYER_ATTACK, entity)), (float) attack_Num);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3(((entityiterator.getX() - entity.getX()) * 0.1), (-1), ((entityiterator.getZ() - entity.getZ()) * 0.1)));
                         }
                     }
@@ -718,7 +718,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 28, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 28, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -775,7 +775,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 28, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 28, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -837,7 +837,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 28, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 28, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -906,7 +906,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 28, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 28, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -951,7 +951,7 @@ public final class NpcMeleeSkills {
                             }
                         }
                         if (entityiterator instanceof LivingEntity _entity)
-                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_023"), 200, 0));
+                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.YANG_SCORCH), 200, 0));
                         SpellDamage.deal(entityiterator, DamageCategory.FIRE, entity, false, 2, 1.5);
                     }
                 }
@@ -974,7 +974,7 @@ public final class NpcMeleeSkills {
         Entity linshientity = Xiuzhe0101Support.target(world, entity);
         if ((CreatureData.state(entity).phase()).equals("开始")) {
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 28, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 28, 1, (false), (false)));
             if (entity instanceof LivingEntity _entity)
                 _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 28, 20, (false), (false)));
             entity.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3((linshientity.getX()), (linshientity.getY()), (linshientity.getZ())));
@@ -1013,12 +1013,12 @@ public final class NpcMeleeSkills {
                             }
                         }
                         if (entityiterator instanceof LivingEntity _entity)
-                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_033"), 100, 0));
+                            _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STIFF), 100, 0));
                         if (world instanceof ServerLevel _level)
                             _level.sendParticles(Particles.type("smallexplosiondeeporange"), (entityiterator.getX()), (entityiterator.getY() + entityiterator.getBbHeight() / 2), (entityiterator.getZ()), 1, 0,
                                     0, 0, 0);
                         SpellDamage.deal(entityiterator, DamageCategory.SOIL, entity, false, 1, 1.5);
-                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                        if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                             entityiterator.setDeltaMovement(new Vec3(((entityiterator.getX() - entity.getX()) * 1), 0.3, ((entityiterator.getZ() - entity.getZ()) * 1)));
                         }
                     }

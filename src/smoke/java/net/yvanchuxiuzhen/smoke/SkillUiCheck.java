@@ -510,9 +510,9 @@ final class SkillUiCheck extends SystemCheck {
                     fireYang = fireCow(firePos.offset(4, 0, 0));
                     fireYin = fireCow(firePos.offset(4, 0, 4));
                     fireMissingSource = fireCow(firePos.offset(-4, 0, 4));
-                    burn(fireYang, "effect_023", 1, "yanghuotick", p.getStringUUID());
-                    burn(fireYin, "effect_024", 0, "yinhuotick", p.getStringUUID());
-                    burn(fireMissingSource, "effect_023", 0, "yanghuotick", "");
+                    burn(fireYang, StatusEffects.YANG_SCORCH, 1, "yanghuotick", p.getStringUUID());
+                    burn(fireYin, StatusEffects.YIN_BURN, 0, "yinhuotick", p.getStringUUID());
+                    burn(fireMissingSource, StatusEffects.YANG_SCORCH, 0, "yanghuotick", "");
                 }),
                 new Action(4, p -> {
                     double yangDamage = 500 - fireYang.getHealth();
@@ -522,8 +522,8 @@ final class SkillUiCheck extends SystemCheck {
                                     + "，无敌时间=" + fireYang.invulnerableTime + "/" + fireYin.invulnerableTime,
                             yangDamage == 16 && yinDamage == 8 && missingDamage == 0 && fireYang.invulnerableTime == 0 && fireYin.invulnerableTime > 0);
                     for (Cow target : fireTargets) {
-                        StatusEffects.remove(target, "effect_023");
-                        StatusEffects.remove(target, "effect_024");
+                        StatusEffects.remove(target, StatusEffects.YANG_SCORCH);
+                        StatusEffects.remove(target, StatusEffects.YIN_BURN);
                         target.setHealth(500);
                         target.invulnerableTime = 0;
                         target.setDeltaMovement(Vec3.ZERO);
@@ -532,14 +532,14 @@ final class SkillUiCheck extends SystemCheck {
                     fireYin.setPos(fireYang.position().add(1, 0, 0));
                     Relations.setTeam(fireYin, "smoke_fire_neighbor");
                     Relations.addFriendlyTeam(fireYang, "smoke_fire_neighbor");
-                    StatusEffects.add(fireYang, "effect_024", 200, 2);
+                    StatusEffects.add(fireYang, StatusEffects.YIN_BURN, 200, 2);
                     Yihuo.setYinTick(fireYang, 0);
-                    burn(fireYang, "effect_023", 1, "yanghuotick", fireMissingSource.getStringUUID());
+                    burn(fireYang, StatusEffects.YANG_SCORCH, 1, "yanghuotick", fireMissingSource.getStringUUID());
                 }),
                 new Action(8, p -> {
                     double yangDamage = 500 - fireYang.getHealth();
                     double neighborDamage = 500 - fireYin.getHealth();
-                    boolean removed = !StatusEffects.has(fireYang, "effect_023") && !StatusEffects.has(fireYang, "effect_024");
+                    boolean removed = !StatusEffects.has(fireYang, StatusEffects.YANG_SCORCH) && !StatusEffects.has(fireYang, StatusEffects.YIN_BURN);
                     expectTrue("阴阳爆燃波及受燃者友方Mob并移除双效果 实际生命差=" + yangDamage + "/" + neighborDamage + "，双效果已移除=" + removed,
                             yangDamage == 50 && neighborDamage == 50 && removed);
                     clearFireScene(p);

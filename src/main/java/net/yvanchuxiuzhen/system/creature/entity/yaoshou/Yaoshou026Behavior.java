@@ -86,7 +86,7 @@ final class Yaoshou026Behavior {
         int count = 0;
         if (entity.isPassenger()) {
             candidate(data, ++count, "挣脱", 10, 100);
-        } else if (!StatusEffects.has(entity, "effect_002") && !StatusEffects.has(entity, "effect_033")) {
+        } else if (!StatusEffects.has(entity, StatusEffects.SILENCE) && !StatusEffects.has(entity, StatusEffects.STIFF)) {
             if (distance > 6) {
                 candidate(data, ++count, "飞扑", 10, 50);
                 candidate(data, ++count, "靠近", 5, 30);
@@ -94,8 +94,8 @@ final class Yaoshou026Behavior {
             } else {
                 candidate(data, ++count, "火焰喷射", 20, 70);
                 candidate(data, ++count, "普攻", 10, 40);
-                int hopWeight = StatusEffects.has(entity, "effect_034")
-                        ? 10 + 10 * StatusEffects.amplifier(entity, "effect_034") : 10;
+                int hopWeight = StatusEffects.has(entity, StatusEffects.FLEE)
+                        ? 10 + 10 * StatusEffects.amplifier(entity, StatusEffects.FLEE) : 10;
                 candidate(data, ++count, "向后跳", 5, hopWeight);
                 candidate(data, ++count, "向左跳", 5, hopWeight);
                 candidate(data, ++count, "向右跳", 5, hopWeight);
@@ -103,12 +103,12 @@ final class Yaoshou026Behavior {
                 candidate(data, ++count, "虎啸", 20, 50);
                 candidate(data, ++count, "扑咬", 10, 50);
                 candidate(data, ++count, "火焰掌", 5, 50);
-                if (StatusEffects.has(entity, "effect_034") && StatusEffects.amplifier(entity, "effect_034") >= 3) {
-                    candidate(data, ++count, "爆气", 5, 10 + 10 * StatusEffects.amplifier(entity, "effect_034"));
+                if (StatusEffects.has(entity, StatusEffects.FLEE) && StatusEffects.amplifier(entity, StatusEffects.FLEE) >= 3) {
+                    candidate(data, ++count, "爆气", 5, 10 + 10 * StatusEffects.amplifier(entity, StatusEffects.FLEE));
                 }
             }
         }
-        if (!StatusEffects.has(entity, "effect_033") && distance < 3) candidate(data, ++count, "普攻", 10, 30);
+        if (!StatusEffects.has(entity, StatusEffects.STIFF) && distance < 3) candidate(data, ++count, "普攻", 10, 30);
         choose(data, count);
     }
 
@@ -419,7 +419,7 @@ final class Yaoshou026Behavior {
     }
 
     private static boolean hasSuperArmor(Entity entity) {
-        return entity instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08");
+        return entity instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR);
     }
 
     private static Vec3 clip(YaoshouEntity entity, double distance) {

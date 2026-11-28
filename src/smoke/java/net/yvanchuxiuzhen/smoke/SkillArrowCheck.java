@@ -88,7 +88,7 @@ final class SkillArrowCheck extends ActionCheck {
                     shot(p, 5, false, false, p.position().add(1, 1, 0), new Vec3(1, 0, 0), .1);
                 }),
                 new Action(12, p -> {
-                    expectTrue("火箭沿真实弹道命中并附加燃烧状态", target.getHealth() < 100 && StatusEffects.has(target, "effect_023"));
+                    expectTrue("火箭沿真实弹道命中并附加燃烧状态", target.getHealth() < 100 && StatusEffects.has(target, StatusEffects.YANG_SCORCH));
                     clear(p);
                     target(p);
                     arrow = shot(p, 1, false, false, p.position().add(1, 1, 0), new Vec3(1, 0, 0), 1);

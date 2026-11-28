@@ -8,10 +8,10 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** 两来源匾额菜单及牌位菜单均不带库存，编辑请求只写绑定位置的文字装饰。 */
+/** 牌匾菜单与牌位菜单均不带库存，编辑请求只写绑定位置的文字装饰。 */
 public final class InscribedDecorMenu extends AbstractContainerMenu {
     public enum Kind {
-        PLAQUE("plaque_gui"), LEGACY_PLAQUE("plaque_gui_xitong"), MEMORIAL("paiwei_gui");
+        PLAQUE("plaque_gui"), MEMORIAL("paiwei_gui");
         private final String id;
         Kind(String id) { this.id = id; }
         public String id() { return id; }
@@ -42,7 +42,7 @@ public final class InscribedDecorMenu extends AbstractContainerMenu {
                 player.closeContainer();
             }
         } else {
-            if (button == 0 && kind == Kind.PLAQUE) InscribedDecor.setPlaque(block, player, InscribedDecor.sourceText(serialized));
+            if (button == 0) InscribedDecor.setPlaque(block, player, InscribedDecor.sourceText(serialized));
             if (button == 1) InscribedDecor.cycleAngle(block);
             if (button == 2) InscribedDecor.toggleHalf(block);
         }

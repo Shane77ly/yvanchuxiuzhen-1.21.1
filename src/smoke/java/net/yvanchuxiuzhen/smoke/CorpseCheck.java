@@ -94,7 +94,7 @@ final class CorpseCheck extends ActionCheck {
                 new Action(26, player -> {
                     clearArea(player);
                     Corpse corpse = spawnCorpse(player, 0);
-                    StatusEffects.add(corpse, "effect_002", 600, 0);
+                    StatusEffects.add(corpse, StatusEffects.SILENCE, 600, 0);
                     golem = placeGolem(player, 1.2);
                     corpse.setTempAttackerUuid(golem.getStringUUID());
                 }),
@@ -106,9 +106,9 @@ final class CorpseCheck extends ActionCheck {
                     stiffen(corpse);
                     start(corpse, "喷射粘液");
                 }),
-                new Action(52, player -> expectTrue("喷射粘液：自身霸体", StatusEffects.has(corpses(player).get(0), "skilleffect_08"))),
+                new Action(52, player -> expectTrue("喷射粘液：自身霸体", StatusEffects.has(corpses(player).get(0), StatusEffects.SUPER_ARMOR))),
                 new Action(50, player -> {
-                    expectTrue("喷射粘液：目标中毒", StatusEffects.has(golem, "duyao_20"));
+                    expectTrue("喷射粘液：目标中毒", StatusEffects.has(golem, StatusEffects.POISON_SHIDU));
                     expectTrue("喷射粘液：目标受伤", golem.getHealth() < HEALTH);
                     expect("喷射粘液：阶段", "结束", corpses(player).get(0).phase());
                 }),
@@ -244,7 +244,7 @@ final class CorpseCheck extends ActionCheck {
 
     /** 僵直（{@code effect_033}）中没有可选技能：技能结束复位后不会立刻选出下一个。 */
     private static void stiffen(Corpse corpse) {
-        StatusEffects.add(corpse, "effect_033", 2000, 0);
+        StatusEffects.add(corpse, StatusEffects.STIFF, 2000, 0);
     }
 
     /** 直接让尸体以 {@code golem} 为目标开始一个技能（跳过随机选择）。 */

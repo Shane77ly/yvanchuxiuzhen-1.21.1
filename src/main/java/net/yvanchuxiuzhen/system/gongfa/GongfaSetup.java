@@ -85,7 +85,7 @@ public final class GongfaSetup {
             default -> -1;
         };
         if (amplifier >= 0) {
-            StatusEffects.add(player, "effect_013", 2400, amplifier);
+            StatusEffects.add(player, StatusEffects.MANA_BOOST, 2400, amplifier);
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 2400, amplifier));
         }
     }

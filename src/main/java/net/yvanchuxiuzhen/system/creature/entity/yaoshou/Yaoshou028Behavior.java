@@ -68,7 +68,7 @@ final class Yaoshou028Behavior {
         if (entity.isPassenger()) {
             candidate(data, ++count, "挣脱", 10, 100);
         } else {
-            if (!StatusEffects.has(entity, "effect_002") && !StatusEffects.has(entity, "effect_033")) {
+            if (!StatusEffects.has(entity, StatusEffects.SILENCE) && !StatusEffects.has(entity, StatusEffects.STIFF)) {
                 if (distance > 7) {
                     candidate(data, ++count, "靠近", 5, 30);
                     candidate(data, ++count, "喷水加速", 10, 30);
@@ -81,7 +81,7 @@ final class Yaoshou028Behavior {
                     candidate(data, ++count, "水流", 40, 30);
                 }
             }
-            if (!StatusEffects.has(entity, "effect_033") && distance < 3) candidate(data, ++count, "普攻", 10, 20);
+            if (!StatusEffects.has(entity, StatusEffects.STIFF) && distance < 3) candidate(data, ++count, "普攻", 10, 20);
         }
         choose(data, count);
     }

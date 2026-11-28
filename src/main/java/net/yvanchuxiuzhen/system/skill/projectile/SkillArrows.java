@@ -236,7 +236,7 @@ public final class SkillArrows {
                 }
                 case 8 -> {
                     if (enemy) {
-                        if (target instanceof LivingEntity living) StatusEffects.add(living, "duyao_11", 600, 1);
+                        if (target instanceof LivingEntity living) StatusEffects.add(living, StatusEffects.POISON_QINGTENG, 600, 1);
                         ProjectileSupport.burst(arrow, "smallexplosionblack");
                         damage(arrow, target, owner, "暗", multiplier);
                     }
@@ -319,8 +319,8 @@ public final class SkillArrows {
 
         private static void burn(Entity target) {
             if (target instanceof LivingEntity living) {
-                int amplifier = StatusEffects.has(living, "effect_023") ? Math.min(2, StatusEffects.amplifier(living, "effect_023") + 1) : 0;
-                StatusEffects.add(living, "effect_023", 400, amplifier);
+                int amplifier = StatusEffects.has(living, StatusEffects.YANG_SCORCH) ? Math.min(2, StatusEffects.amplifier(living, StatusEffects.YANG_SCORCH) + 1) : 0;
+                StatusEffects.add(living, StatusEffects.YANG_SCORCH, 400, amplifier);
             }
         }
 

@@ -21,9 +21,9 @@ public final class SkillEffects {
     }
 
     public static void register(ContentTables tables) {
-        tables.effectBehavior("skilleffect_08", new Unyielding());
-        tables.effectBehavior("skilleffect_09", new Casting());
-        tables.effectBehavior("effect_035", new NoFlight());
+        tables.effectBehavior(StatusEffects.SUPER_ARMOR, new Unyielding());
+        tables.effectBehavior(StatusEffects.SEAL, new Casting());
+        tables.effectBehavior(StatusEffects.NO_FLY, new NoFlight());
         tables.effectFactory("skill_arrow_0601", InnerExplosion::new);
         InnerExplosion.install();
     }
@@ -41,7 +41,7 @@ public final class SkillEffects {
         @Override
         public void started(LivingEntity entity, int amplifier) {
             entity.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(entity.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue() + SHIFT);
-            MobEffectInstance own = entity.getEffect(StatusEffects.holder("skilleffect_08"));
+            MobEffectInstance own = entity.getEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR));
             entity.addEffect(new MobEffectInstance(MobEffects.GLOWING, own == null ? 0 : own.getDuration(), 0, false, false));
         }
 

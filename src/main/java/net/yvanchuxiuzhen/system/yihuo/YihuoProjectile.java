@@ -150,7 +150,7 @@ public final class YihuoProjectile extends AbstractArrow implements ItemSupplier
         }
         int grade = material % 10 - 1;
         SpellDamage.dealSaved(level, living, DamageCategory.FIRE, attacker, false, 3 * (grade + 1), 1.5);
-        String effect = material < 230 ? "effect_023" : "effect_024";
+        String effect = material < 230 ? StatusEffects.YANG_SCORCH : StatusEffects.YIN_BURN;
         MobEffectInstance previous = living.getEffect(StatusEffects.holder(effect));
         int duration = previous == null ? 200 : previous.getDuration() + 200;
         living.addEffect(new MobEffectInstance(StatusEffects.holder(effect), duration, grade, true, true));

@@ -77,13 +77,13 @@ public final class Yaoshou002Behavior {
         int count = 0;
         if (entity.isPassenger()) Yaoshou001Behavior.candidate(data, ++count, "挣脱", 10, 100);
         else {
-            if (!entity.hasEffect(StatusEffects.holder("effect_002")) && !entity.hasEffect(StatusEffects.holder("effect_033"))) {
+            if (!entity.hasEffect(StatusEffects.holder(StatusEffects.SILENCE)) && !entity.hasEffect(StatusEffects.holder(StatusEffects.STIFF))) {
                 if (distance > 3) {
                     Yaoshou001Behavior.candidate(data, ++count, "靠近", 5, 20);
                     Yaoshou001Behavior.candidate(data, ++count, "冲刺", 20, 30);
                     Yaoshou001Behavior.candidate(data, ++count, "风飘鞭挞", 10, Math.round(distance * 15));
                     if (entity.getHealth() < entity.getMaxHealth() / 2) Yaoshou001Behavior.candidate(data, ++count, "扎根", 20, 20);
-                    if (!entity.hasEffect(StatusEffects.holder("effect_013"))) Yaoshou001Behavior.candidate(data, ++count, "增幅法攻", 40, 30);
+                    if (!entity.hasEffect(StatusEffects.holder(StatusEffects.MANA_BOOST))) Yaoshou001Behavior.candidate(data, ++count, "增幅法攻", 40, 30);
                 }
                 if (distance < 3) {
                     Yaoshou001Behavior.candidate(data, ++count, "鞭挞", 20, 30);
@@ -92,7 +92,7 @@ public final class Yaoshou002Behavior {
                 }
                 if (distance < 6) Yaoshou001Behavior.candidate(data, ++count, "花粉散播", 40, 30);
             }
-            if (distance < 3 && !entity.hasEffect(StatusEffects.holder("effect_033"))) Yaoshou001Behavior.candidate(data, ++count, "普攻", 20, 30);
+            if (distance < 3 && !entity.hasEffect(StatusEffects.holder(StatusEffects.STIFF))) Yaoshou001Behavior.candidate(data, ++count, "普攻", 20, 30);
         }
         Yaoshou001Behavior.choose(data, count);
     }
@@ -130,7 +130,7 @@ public final class Yaoshou002Behavior {
                 Yaoshou001Behavior.particles(entity, "stripblue", 10, entity.getBbWidth(), 0, entity.getBbWidth(), 0, 0);
                 Yaoshou001Behavior.particles(entity, "starlightblue", 8, entity.getBbWidth(), entity.getBbHeight(), entity.getBbWidth(), 0, entity.getBbHeight() / 2);
             });
-            entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_013"), 400, (int) Math.floor(EntityAttributes.level(entity) / 10)));
+            entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.MANA_BOOST), 400, (int) Math.floor(EntityAttributes.level(entity) / 10)));
             data.setPhase("结束");
         } else if (phase.equals("结束") && data.tick() >= 40) YaoshouShared.finishSkill(entity);
     }

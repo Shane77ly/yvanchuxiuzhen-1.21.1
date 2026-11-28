@@ -63,7 +63,7 @@ final class Xiuzhe0101Behavior {
                                 CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 10);
                                 CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 30);
                             } else {
-                                if ((entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_034")) ? _livEnt.getEffect(StatusEffects.holder("effect_034")).getAmplifier() : 0) >= 4) {
+                                if ((entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.FLEE)).getAmplifier() : 0) >= 4) {
                                     shunxvjishu = shunxvjishu + 1;
                                     CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "后空翻");
                                     CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 10);

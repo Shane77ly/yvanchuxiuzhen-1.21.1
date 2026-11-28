@@ -46,7 +46,7 @@ public final class FireBlock extends ContentBlock implements EntityBlock {
         material = Integer.parseInt(traits.row().id().substring(8, 11));
         grade = material % 10 - 1;
         unit = 1 << grade;
-        effect = material < 230 ? "effect_023" : "effect_024";
+        effect = material < 230 ? StatusEffects.YANG_SCORCH : StatusEffects.YIN_BURN;
     }
 
     @Override

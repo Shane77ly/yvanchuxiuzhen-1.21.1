@@ -34,7 +34,7 @@ public final class Fabao012Item extends ContentSword {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer
-                && !StatusEffects.has(serverPlayer, "effect_002")) {
+                && !StatusEffects.has(serverPlayer, StatusEffects.SILENCE)) {
             BlockPos block = serverLevel.clip(new ClipContext(serverPlayer.getEyePosition(1),
                     serverPlayer.getEyePosition(1).add(serverPlayer.getViewVector(1).scale(4)), ClipContext.Block.OUTLINE,
                     ClipContext.Fluid.NONE, serverPlayer)).getBlockPos();
@@ -69,7 +69,7 @@ public final class Fabao012Item extends ContentSword {
     private static void affectIllusion(ServerLevel level, ServerPlayer player, Vec3 center) {
         for (Entity target : targets(level, center)) {
             if (!Relations.isFriendly(player, target) && target instanceof LivingEntity living) {
-                StatusEffects.add(living, "effect_032", 1200, 0);
+                StatusEffects.add(living, StatusEffects.ILLUSION_SOUND, 1200, 0);
             }
         }
     }

@@ -144,7 +144,7 @@ public final class SkillEntities {
 
     /** 没有霸体状态的实体才会被技能的抛起、牵引、击飞改变速度；非生物（掉落物等）总会被改变。 */
     public static boolean movable(Entity entity) {
-        return !(entity instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"));
+        return !(entity instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR));
     }
 
     /** 设置朝向并同步身体、头部与上一刻的朝向，使转向不被插值抹平（来源的“转向”样板）。 */

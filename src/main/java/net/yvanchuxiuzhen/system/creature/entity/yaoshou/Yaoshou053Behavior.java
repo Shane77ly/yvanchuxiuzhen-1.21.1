@@ -78,8 +78,8 @@ final class Yaoshou053Behavior {
                                 CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 100);
                             }
                             if (!entity.isPassenger()) {
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_002")) : false)
-                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false)) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SILENCE)) : false)
+                                        && !(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false)) {
                                     if (jvli2 < 8) {
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "冰脊");
@@ -104,7 +104,7 @@ final class Yaoshou053Behavior {
                                         CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 3);
                                         CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 30);
                                         if (entity instanceof LivingEntity _entity)
-                                            _entity.removeEffect(StatusEffects.holder("effect_034"));
+                                            _entity.removeEffect(StatusEffects.holder(StatusEffects.FLEE));
                                     }
                                     if (jvli2 > 3) {
                                         shunxvjishu = shunxvjishu + 1;
@@ -127,27 +127,27 @@ final class Yaoshou053Behavior {
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "向后跳");
                                         CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 3);
-                                        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_034")) : false) {
+                                        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE)) : false) {
                                             CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), (10 + 10
-                                                    * (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_034")) ? _livEnt.getEffect(StatusEffects.holder("effect_034")).getAmplifier() : 0)));
+                                                    * (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.FLEE)).getAmplifier() : 0)));
                                         } else {
                                             CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 10);
                                         }
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "向左跳");
                                         CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 3);
-                                        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_034")) : false) {
+                                        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE)) : false) {
                                             CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), (10 + 10
-                                                    * (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_034")) ? _livEnt.getEffect(StatusEffects.holder("effect_034")).getAmplifier() : 0)));
+                                                    * (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.FLEE)).getAmplifier() : 0)));
                                         } else {
                                             CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 10);
                                         }
                                         shunxvjishu = shunxvjishu + 1;
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "向右跳");
                                         CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 3);
-                                        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_034")) : false) {
+                                        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE)) : false) {
                                             CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), (10 + 10
-                                                    * (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_034")) ? _livEnt.getEffect(StatusEffects.holder("effect_034")).getAmplifier() : 0)));
+                                                    * (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.FLEE)).getAmplifier() : 0)));
                                         } else {
                                             CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 10);
                                         }
@@ -155,21 +155,21 @@ final class Yaoshou053Behavior {
                                         CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "走位");
                                         CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 3);
                                         CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), 20);
-                                        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_034")) : false) {
-                                            if ((entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_034")) ? _livEnt.getEffect(StatusEffects.holder("effect_034")).getAmplifier() : 0) >= 3) {
+                                        if (entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE)) : false) {
+                                            if ((entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE)) ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.FLEE)).getAmplifier() : 0) >= 3) {
                                                 shunxvjishu = shunxvjishu + 1;
                                                 CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "爆气");
                                                 CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 1);
-                                                CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), (10 + 10 * (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder("effect_034"))
-                                                                ? _livEnt.getEffect(StatusEffects.holder("effect_034")).getAmplifier()
+                                                CreatureData.state(entity).setCandidateWeight((int) (shunxvjishu), (10 + 10 * (entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(StatusEffects.holder(StatusEffects.FLEE))
+                                                                ? _livEnt.getEffect(StatusEffects.holder(StatusEffects.FLEE)).getAmplifier()
                                                                 : 0)));
                                                 if (entity instanceof LivingEntity _entity)
-                                                    _entity.removeEffect(StatusEffects.holder("effect_034"));
+                                                    _entity.removeEffect(StatusEffects.holder(StatusEffects.FLEE));
                                             }
                                         }
                                     }
                                 }
-                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("effect_033")) : false) && jvli2 < 3) {
+                                if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) : false) && jvli2 < 3) {
                                     shunxvjishu = shunxvjishu + 1;
                                     CreatureData.state(entity).setCandidateSkill((int) (shunxvjishu), "普攻");
                                     CreatureData.state(entity).setCandidateTimer((int) (shunxvjishu), 10);
@@ -599,7 +599,7 @@ final class Yaoshou053Behavior {
             if (entity instanceof LivingEntity _entity)
                 _entity.setHealth((float) ((entity instanceof LivingEntity _livEnt ? _livEnt.getHealth() : -1) + Math.round(EntityAttributes.level(entity) * 0.3)));
             if (entity instanceof LivingEntity _entity)
-                _entity.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 102, 1, (false), (false)));
+                _entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 102, 1, (false), (false)));
             CreatureData.state(entity).setPhase("冰封");
             if (!entity.level().isClientSide) {
                 if (Yaoshou037054Support.isKind(entity, "yaoshou_053")) {

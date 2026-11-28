@@ -98,7 +98,7 @@ final class TaomujingBehavior {
                                 for (Entity entityiterator : _entfound) {
                                     if (!(entity == entityiterator)) {
                                         if (!Relations.isFriendly(entity, entityiterator)) {
-                                            if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                                            if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                                                 entityiterator.setDeltaMovement(new Vec3(0, 1, 0));
                                             }
                                             if (world instanceof ServerLevel _level)
@@ -132,7 +132,7 @@ final class TaomujingBehavior {
                                     for (Entity entityiterator : _entfound) {
                                         if (!(entity == entityiterator)) {
                                             if (!Relations.isFriendly(entity, entityiterator)) {
-                                                if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+                                                if (!(entityiterator instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                                                     entityiterator.setDeltaMovement(new Vec3(((entityiterator.getX() - entity.getX()) * 0.5), 0.3, ((entityiterator.getZ() - entity.getZ()) * 0.5)));
                                                 }
                                                 if (world instanceof ServerLevel _level)
@@ -232,7 +232,7 @@ final class TaomujingBehavior {
         if (sourceentity == null) return;
         if (entity.isAlive()) {
             CompoundTag state = entity.aiState();
-            if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder("skilleffect_08")) : false)) {
+            if (!(entity instanceof LivingEntity _livEnt ? _livEnt.hasEffect(StatusEffects.holder(StatusEffects.SUPER_ARMOR)) : false)) {
                 if (!(state.getString("jineng")).equals("")) {
                     entity.setAnimation("empty");
                     state.putString("jineng", "");

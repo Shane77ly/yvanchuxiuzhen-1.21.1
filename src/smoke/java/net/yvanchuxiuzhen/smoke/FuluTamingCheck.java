@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
+import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.fulu.api.Fulu;
 import net.yvanchuxiuzhen.system.fulu.api.TalismanInstance;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
@@ -272,14 +273,14 @@ final class FuluTamingCheck extends SystemCheck {
         victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 1200, 10));
         expect("缓慢十一级分支加21", 41, TamingProbe.chance(victim, shooter, 2));
         victim.removeAllEffects();
-        victim.addEffect(new MobEffectInstance(effect("effect_023"), 1200, 9));
-        victim.addEffect(new MobEffectInstance(effect("effect_024"), 1200, 7));
+        victim.addEffect(new MobEffectInstance(effect(StatusEffects.YANG_SCORCH), 1200, 9));
+        victim.addEffect(new MobEffectInstance(effect(StatusEffects.YIN_BURN), 1200, 7));
         expect("023和024缺032时各加1", 22, TamingProbe.chance(victim, shooter, 2));
-        victim.addEffect(new MobEffectInstance(effect("effect_032"), 1200, 4));
+        victim.addEffect(new MobEffectInstance(effect(StatusEffects.ILLUSION_SOUND), 1200, 4));
         expect("023和024连同032共读取三次五级", 35, TamingProbe.chance(victim, shooter, 2));
         victim.removeAllEffects();
-        victim.addEffect(new MobEffectInstance(effect("duyao_01"), 1200, 2));
-        victim.addEffect(new MobEffectInstance(effect("duyao_18"), 1200, 3));
+        victim.addEffect(new MobEffectInstance(effect(StatusEffects.POISON_DUANCHANG), 1200, 2));
+        victim.addEffect(new MobEffectInstance(effect(StatusEffects.POISON_JIANXUEFENGHOU), 1200, 3));
         victim.addEffect(new MobEffectInstance(MobEffects.WITHER, 1200, 1));
         shooter.addEffect(new MobEffectInstance(MobEffects.LUCK, 1200, 2));
         shooter.addEffect(new MobEffectInstance(MobEffects.UNLUCK, 1200, 1));
@@ -337,7 +338,7 @@ final class FuluTamingCheck extends SystemCheck {
         expectTrue("驯服替换旧好友表并交接施放者团队", Relations.friendlyTeams(beast).isEmpty()
                 && Relations.team(beast).equals(Relations.team(player)));
         expectTrue("成功清全效果再给002及033各100刻", beast.getActiveEffects().size() == 2
-                && beast.getEffect(effect("effect_002")).getDuration() == 100 && beast.getEffect(effect("effect_033")).getDuration() == 100);
+                && beast.getEffect(effect(StatusEffects.SILENCE)).getDuration() == 100 && beast.getEffect(effect(StatusEffects.STIFF)).getDuration() == 100);
         expectTrue("成功清两个仇恨UUID", CreatureData.state(beast).attackerUuid().isEmpty()
                 && CreatureData.state(beast).tempAttackerUuid().isEmpty());
         CompoundTag saved = beast.saveWithoutId(new CompoundTag());
@@ -346,7 +347,7 @@ final class FuluTamingCheck extends SystemCheck {
         created.add(restored);
         expectTrue("驯服主人阵营效果保存重读", restored.isTame() && player.getUUID().equals(restored.getOwnerUUID())
                 && Relations.team(restored).equals(Relations.team(player)) && Relations.friendlyTeams(restored).isEmpty()
-                && restored.hasEffect(effect("effect_033")));
+                && restored.hasEffect(effect(StatusEffects.STIFF)));
         TalismanControl.hit(player.serverLevel(), probe, beast, player, 0);
         expectTrue("已驯服妖兽不重新清理状态", beast.isTame() && beast.getActiveEffects().size() == 2);
     }

@@ -46,7 +46,7 @@ final class Yaoshou033Behavior {
 
     static void tick(YaoshouEntity entity) {
         if (!entity.isAlive()) return;
-        entity.removeEffect(StatusEffects.holder("duyao_17"));
+        entity.removeEffect(StatusEffects.holder(StatusEffects.POISON_BAOZI));
         CreatureState data = CreatureData.state(entity);
         data.setTick(data.tick() + 1);
         if (data.skill().isEmpty() && !data.attackerUuid().equals(data.tempAttackerUuid())) {
@@ -91,7 +91,7 @@ final class Yaoshou033Behavior {
         if (entity.isPassenger()) {
             candidate(data, ++count, "挣脱", 10, 100);
         } else {
-            if (!StatusEffects.has(entity, "effect_002") && !StatusEffects.has(entity, "effect_033")) {
+            if (!StatusEffects.has(entity, StatusEffects.SILENCE) && !StatusEffects.has(entity, StatusEffects.STIFF)) {
                 candidate(data, ++count, "逃跑", 10, 20);
                 if (distance < 8) {
                     candidate(data, ++count, "放毒逃跑", 10, 40);
@@ -99,7 +99,7 @@ final class Yaoshou033Behavior {
                     candidate(data, ++count, "混乱毒雾", 10, 40);
                 }
             }
-            if (!StatusEffects.has(entity, "effect_033") && distance < 3) candidate(data, ++count, "普攻", 10, 30);
+            if (!StatusEffects.has(entity, StatusEffects.STIFF) && distance < 3) candidate(data, ++count, "普攻", 10, 30);
         }
         choose(data, count);
     }
@@ -212,7 +212,7 @@ final class Yaoshou033Behavior {
                     cloud.setDuration(60);
                     cloud.setRadius(3);
                     cloud.setRadiusOnUse(-0.01F);
-                    cloud.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_17"), 200, 0));
+                    cloud.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_BAOZI), 200, 0));
                     cloud.setParticle(Particles.type("yaoshou_033skill_01"));
                     level.addFreshEntity(cloud);
                 }
@@ -247,7 +247,7 @@ final class Yaoshou033Behavior {
             for (Entity victim : entity.level().getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(3.5), candidate -> true)
                     .stream().sorted(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(center))).toList()) {
                 if (!Relations.isFriendly(entity, victim) && victim instanceof LivingEntity living) {
-                    living.addEffect(new MobEffectInstance(StatusEffects.holder(confusion ? "effect_001" : "duyao_17"), confusion ? 60 : 400, 0));
+                    living.addEffect(new MobEffectInstance(StatusEffects.holder(confusion ? StatusEffects.STUN : StatusEffects.POISON_BAOZI), confusion ? 60 : 400, 0));
                 }
             }
         } else if (phase.equals("结束") && data.tick() >= 50) {

@@ -86,7 +86,7 @@ final class Yaoshou032Behavior {
         if (entity.isPassenger()) {
             candidate(data, ++count, "挣脱", 10, 100);
         } else {
-            if (!StatusEffects.has(entity, "effect_002") && !StatusEffects.has(entity, "effect_033")) {
+            if (!StatusEffects.has(entity, StatusEffects.SILENCE) && !StatusEffects.has(entity, StatusEffects.STIFF)) {
                 if (distance > 6) {
                     candidate(data, ++count, "野蛮冲撞", 20, 50);
                     candidate(data, ++count, "靠近", 10, 30);
@@ -99,7 +99,7 @@ final class Yaoshou032Behavior {
                     candidate(data, ++count, "靠近", 10, 50);
                 }
             }
-            if (distance < 3 && !StatusEffects.has(entity, "effect_033")) candidate(data, ++count, "普攻", 10, 30);
+            if (distance < 3 && !StatusEffects.has(entity, StatusEffects.STIFF)) candidate(data, ++count, "普攻", 10, 30);
         }
         choose(data, count);
     }

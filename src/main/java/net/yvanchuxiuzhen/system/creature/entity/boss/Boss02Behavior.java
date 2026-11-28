@@ -127,7 +127,7 @@ final class Boss02Behavior {
             BlockPos at = boss.level().clip(new ClipContext(boss.getEyePosition(), boss.getEyePosition().add(boss.getViewVector(1).scale(2.5)), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, boss)).getBlockPos();
             for (Entity hit : nearby(boss, new Vec3(at.getX(), at.getY(), at.getZ()), 2)) if (!Relations.isFriendly(boss, hit)) {
                 damage(boss, hit, 1.3);
-                if (hit instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08")) hit.setDeltaMovement((hit.getX() - boss.getX()) * .5, .4, (hit.getZ() - boss.getZ()) * .5);
+                if (hit instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR)) hit.setDeltaMovement((hit.getX() - boss.getX()) * .5, .4, (hit.getZ() - boss.getZ()) * .5);
             }
             boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 20, false, false));
             d.setAnimated(true);
@@ -159,8 +159,8 @@ final class Boss02Behavior {
                         (float) (EntityAttributes.stat(boss, Stat.ATTACK) * 1.5));
                 if (boss.level() instanceof ServerLevel server)
                     server.sendParticles(ParticleTypes.FLAME, hit.getX(), hit.getY() + 1, hit.getZ(), 5, .2, .5, .2, .1);
-                if (hit instanceof LivingEntity living && boss.getRandom().nextDouble() < .4) StatusEffects.add(living, "effect_004", 600, 3);
-                if (hit instanceof LivingEntity living && boss.getRandom().nextDouble() < .2) StatusEffects.add(living, "effect_007", 1200, 3);
+                if (hit instanceof LivingEntity living && boss.getRandom().nextDouble() < .4) StatusEffects.add(living, StatusEffects.BLEED, 600, 3);
+                if (hit instanceof LivingEntity living && boss.getRandom().nextDouble() < .2) StatusEffects.add(living, StatusEffects.HEAVY_WOUND, 1200, 3);
             }
         } else if (tick(boss) >= 40 && d.phase().equals("收招")) {
             finish(boss);
@@ -221,7 +221,7 @@ final class Boss02Behavior {
             }
             for (Entity hit : nearby(boss, center, 2)) if (!Relations.isFriendly(boss, hit)) {
                 damage(boss, hit, 2);
-                if (!(hit instanceof LivingEntity living) || !StatusEffects.has(living, "skilleffect_08")) hit.setDeltaMovement((hit.getX() - boss.getX()) * .1, .2, (hit.getZ() - boss.getZ()) * .1);
+                if (!(hit instanceof LivingEntity living) || !StatusEffects.has(living, StatusEffects.SUPER_ARMOR)) hit.setDeltaMovement((hit.getX() - boss.getX()) * .1, .2, (hit.getZ() - boss.getZ()) * .1);
             }
             d.setPhase("劈砍");
         }
@@ -381,7 +381,7 @@ final class Boss02Behavior {
     private static void chargeEffects(Boss02Entity boss, int duration) {
         boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 20, false, false));
         boss.addEffect(new MobEffectInstance(MobEffects.GLOWING, duration, 0, false, false));
-        StatusEffects.add(boss, "skilleffect_08", duration, 10);
+        StatusEffects.add(boss, StatusEffects.SUPER_ARMOR, duration, 10);
     }
 
     private static void slow(Boss02Entity boss, int duration) { boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 20, false, false)); }

@@ -176,10 +176,10 @@ final class Fabao017Check extends ActionCheck {
         tool.getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
         expectTrue("零品阶潜行施法被拒绝且不计冷却", !player.getCooldowns().isOnCooldown(tool.getItem()) && nets(player) == 0);
         player.setShiftKeyDown(false);
-        StatusEffects.add(player, "effect_002", 200, 0);
+        StatusEffects.add(player, StatusEffects.SILENCE, 200, 0);
         tool.getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
         expectTrue("沉默拒绝普通施法且不计冷却", !player.getCooldowns().isOnCooldown(tool.getItem()) && nets(player) == 0);
-        StatusEffects.remove(player, "effect_002");
+        StatusEffects.remove(player, StatusEffects.SILENCE);
         Equipment.updateRootField(tool, "item_level_num", DoubleTag.valueOf(1));
         player.setShiftKeyDown(true);
         tool.getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
@@ -230,7 +230,7 @@ final class Fabao017Check extends ActionCheck {
         List<Fabao01701Entity> found = player.serverLevel().getEntitiesOfClass(Fabao01701Entity.class, player.getBoundingBox().inflate(8));
         if (found.size() != 1) throw new IllegalStateException("摄虫网生成前置未满足：附近实体=" + found.size()
                 + "，手持=" + player.getMainHandItem() + "，物品类型=" + player.getMainHandItem().getItem().getClass().getSimpleName()
-                + "，沉默=" + StatusEffects.has(player, "effect_002") + "，位置=" + player.position());
+                + "，沉默=" + StatusEffects.has(player, StatusEffects.SILENCE) + "，位置=" + player.position());
         return found.getFirst();
     }
 
@@ -252,7 +252,7 @@ final class Fabao017Check extends ActionCheck {
         player.getInventory().clearContent();
         player.getCooldowns().removeCooldown(tool.getItem());
         player.setShiftKeyDown(false);
-        StatusEffects.remove(player, "effect_002");
+        StatusEffects.remove(player, StatusEffects.SILENCE);
         for (Entity entity : List.of(wild, owned, net, spider, cow)) if (!entity.isRemoved()) entity.discard();
         player.level().setBlock(floor, oldFloor, 3);
         player.connection.teleport(originalPosition.x, originalPosition.y, originalPosition.z, originalYaw, originalPitch);

@@ -43,9 +43,9 @@ final class AttackStage {
 
     /** 毒药附魔与它施加的毒药效果：概率 等级 × 1%，时长 已有剩余刻数 × 20 + 600，等级为附魔等级 − 1。 */
     private static final List<String[]> POISONS = List.of(
-            new String[] {"beepoison", "duyao_10"}, new String[] {"firepoison", "duyao_16"}, new String[] {"redrefining", "duyao_13"},
-            new String[] {"spore", "duyao_17"}, new String[] {"sinomeninevine", "duyao_11"}, new String[] {"coldtoxin", "duyao_12"},
-            new String[] {"cautery", "duyao_14"}, new String[] {"snakevenom", "duyao_15"});
+            new String[] {"beepoison", StatusEffects.POISON_FENGDU}, new String[] {"firepoison", StatusEffects.POISON_HUODU}, new String[] {"redrefining", StatusEffects.POISON_CHILIAN},
+            new String[] {"spore", StatusEffects.POISON_BAOZI}, new String[] {"sinomeninevine", StatusEffects.POISON_QINGTENG}, new String[] {"coldtoxin", StatusEffects.POISON_HANDU},
+            new String[] {"cautery", StatusEffects.POISON_LAODU}, new String[] {"snakevenom", StatusEffects.POISON_SHEWEN});
 
     private AttackStage() {
     }
@@ -55,8 +55,8 @@ final class AttackStage {
     }
 
     static void run(LivingEntity victim, Entity attacker, double amount) {
-        if (StatusEffects.has(victim, "duyao_19")) {
-            victim.setHealth((float) (victim.getHealth() - (StatusEffects.amplifier(victim, "duyao_19") + 1)));
+        if (StatusEffects.has(victim, StatusEffects.POISON_DUEDAN)) {
+            victim.setHealth((float) (victim.getHealth() - (StatusEffects.amplifier(victim, StatusEffects.POISON_DUEDAN) + 1)));
             if (victim.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY() + victim.getBbHeight() / 2, victim.getZ(), 10, 0, 0, 0, 1);
             }
@@ -71,14 +71,14 @@ final class AttackStage {
         boolean heavy = amount >= victim.getMaxHealth() / 16;
         NeoForge.EVENT_BUS.post(new HitEvent(victim, attacker, amount, heavy));
         if (heavy) {
-            victim.addEffect(new MobEffectInstance(StatusEffects.holder("effect_033"), 10, 0, false, false));
+            victim.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STIFF), 10, 0, false, false));
             if (victim.getType().is(YAOSHOU)) {
                 NeoForge.EVENT_BUS.post(new HeavyHitEvent(victim, attacker));
             }
         }
         if (victim.getType().is(YAOSHOU) || victim.getType().is(XIUZHE)) {
-            int stacks = StatusEffects.has(victim, "effect_034") ? StatusEffects.amplifier(victim, "effect_034") + 1 : 0;
-            victim.addEffect(new MobEffectInstance(StatusEffects.holder("effect_034"), 20, stacks, false, false));
+            int stacks = StatusEffects.has(victim, StatusEffects.FLEE) ? StatusEffects.amplifier(victim, StatusEffects.FLEE) + 1 : 0;
+            victim.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.FLEE), 20, stacks, false, false));
         }
         if (attacker instanceof Player player) {
             directPets(player, victim);
@@ -104,7 +104,7 @@ final class AttackStage {
         }
         int longDignified = Enchants.mainHand(attacker, Enchants.key("longdignified"));
         if (longDignified != 0 && Math.random() < longDignified * 0.01) {
-            victim.addEffect(new MobEffectInstance(StatusEffects.holder("effect_007"), 100, longDignified));
+            victim.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.HEAVY_WOUND), 100, longDignified));
         }
         int tigerDignified = Enchants.mainHand(attacker, Enchants.key("tigerdignified"));
         if (tigerDignified != 0 && Math.random() < tigerDignified * 0.01) {
@@ -112,7 +112,7 @@ final class AttackStage {
         }
         int sawtooth = Enchants.mainHand(attacker, Enchants.key("sawtooth"));
         if (!victim.getType().is(EntityTypeTags.UNDEAD) && sawtooth != 0 && Math.random() < sawtooth * 0.1) {
-            victim.addEffect(new MobEffectInstance(StatusEffects.holder("effect_004"), extended(victim, StatusEffects.holder("effect_004")), sawtooth - 1));
+            victim.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.BLEED), extended(victim, StatusEffects.holder(StatusEffects.BLEED)), sawtooth - 1));
             enchantmentParticles(victim, particleY);
         }
         int fluorescence = Enchants.mainHand(attacker, Enchants.key("fluorescence"));

@@ -43,7 +43,7 @@ final class Boss01Behavior {
     static void hurt(Boss01Entity boss) {
         if (boss.level().isClientSide || !boss.isAlive()) return;
         CreatureState state = CreatureData.state(boss);
-        if (!StatusEffects.has(boss, "skilleffect_08")) {
+        if (!StatusEffects.has(boss, StatusEffects.SUPER_ARMOR)) {
             if (!state.skill().isEmpty()) {
                 boss.setAnimation("empty");
                 state.setTick(0);
@@ -193,7 +193,7 @@ final class Boss01Behavior {
             boss.setAnimation("animation.ycxzboss_01.skill06");
             boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 20, false, false));
             boss.addEffect(new MobEffectInstance(MobEffects.GLOWING, 80, 0, false, false));
-            boss.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 80, 10, false, false));
+            boss.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 80, 10, false, false));
             state.setAnimated(true);
         }
         if (tick(boss) >= 80 && state.phase().equals("第三组")) {
@@ -238,7 +238,7 @@ final class Boss01Behavior {
             Skills.showDamageArea(boss, boss.position(), "animation.shanghaifanwei.bage2", "惊蛰闻雷", 40, 0);
             boss.setAnimation("animation.ycxzboss_01.skill08");
             boss.addEffect(new MobEffectInstance(MobEffects.GLOWING, 56, 0, false, false));
-            boss.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 56, 0, false, false));
+            boss.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 56, 0, false, false));
             boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 56, 20, false, false));
             state.setAnimated(true);
         }
@@ -268,7 +268,7 @@ final class Boss01Behavior {
                     || animation.equals("animation.ycxzboss_01.skill06")) {
                 boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 20, false, false));
                 boss.addEffect(new MobEffectInstance(MobEffects.GLOWING, duration, 0, false, false));
-                boss.addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), duration, 10, false, false));
+                boss.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), duration, 10, false, false));
             } else if (animation.equals("animation.ycxzboss_01.skill04")) {
                 boss.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 20, false, false));
             }

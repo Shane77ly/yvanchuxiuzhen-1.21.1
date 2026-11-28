@@ -90,7 +90,7 @@ public final class Yaoshou001Behavior {
         int count = 0;
         if (entity.isPassenger()) candidate(data, ++count, "挣脱", 10, 100);
         else {
-            if (!entity.hasEffect(StatusEffects.holder("effect_002")) && !entity.hasEffect(StatusEffects.holder("effect_033"))) {
+            if (!entity.hasEffect(StatusEffects.holder(StatusEffects.SILENCE)) && !entity.hasEffect(StatusEffects.holder(StatusEffects.STIFF))) {
                 if (distance > 8) {
                     candidate(data, ++count, "增幅法攻", 40, 30);
                     candidate(data, ++count, "冲刺", 20, 60);
@@ -103,7 +103,7 @@ public final class Yaoshou001Behavior {
                     candidate(data, ++count, "鞭挞", 20, 40);
                 }
             }
-            if (!entity.hasEffect(StatusEffects.holder("effect_033")) && distance < 2) candidate(data, ++count, "普攻", 20, 30);
+            if (!entity.hasEffect(StatusEffects.holder(StatusEffects.STIFF)) && distance < 2) candidate(data, ++count, "普攻", 20, 30);
         }
         choose(data, count);
     }
@@ -187,7 +187,7 @@ public final class Yaoshou001Behavior {
                 particles(entity, "stripblue", 10, entity.getBbWidth(), 0, entity.getBbWidth(), 0, 0);
                 particles(entity, "starlightblue", 8, entity.getBbWidth(), entity.getBbHeight(), entity.getBbWidth(), 0, entity.getBbHeight() / 2);
             });
-            entity.addEffect(new MobEffectInstance(StatusEffects.holder("effect_013"), 400, (int) Math.floor(EntityAttributes.level(entity) / 10)));
+            entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.MANA_BOOST), 400, (int) Math.floor(EntityAttributes.level(entity) / 10)));
             data.setPhase("结束");
         } else if (phase.equals("结束") && data.tick() >= 28) YaoshouShared.finishSkill(entity);
     }
@@ -236,7 +236,7 @@ public final class Yaoshou001Behavior {
             Vec3 center = entity.position();
             for (Entity victim : entity.level().getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(5), candidate -> true)
                     .stream().sorted(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(center))).toList()) {
-                if (!YaoshouShared.isFriendly(entity, victim) && victim instanceof LivingEntity living) living.addEffect(new MobEffectInstance(StatusEffects.holder("duyao_01"), 200, 0));
+                if (!YaoshouShared.isFriendly(entity, victim) && victim instanceof LivingEntity living) living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_DUANCHANG), 200, 0));
             }
             data.setPhase("结束");
         } else if (phase.equals("结束") && data.tick() >= 28) YaoshouShared.finishSkill(entity);

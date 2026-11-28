@@ -38,9 +38,9 @@ public final class YaoshouGrowth {
         double gain = victimLevel >= 1
                 ? Math.pow(victimLevel, 2.4) + victimLevel * 4 + 5 + bonus
                 : victim instanceof Mob ? victim.getMaxHealth() / 5 : 0;
-        if (killer instanceof LivingEntity living && StatusEffects.has(living, "effect_037")) {
+        if (killer instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.CREATURE_LEVEL_UP)) {
             // 来源先对效果等级执行整数除法，再将所得倍率乘入经验。
-            gain *= (StatusEffects.amplifier(living, "effect_037") + 1) / 5 + 1;
+            gain *= (StatusEffects.amplifier(living, StatusEffects.CREATURE_LEVEL_UP) + 1) / 5 + 1;
         }
         double experience = EntityAttributes.experience(killer) + gain;
         double maximum = EntityAttributes.experienceMax(killer);

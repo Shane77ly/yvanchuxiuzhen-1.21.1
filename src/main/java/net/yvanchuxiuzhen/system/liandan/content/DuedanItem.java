@@ -17,9 +17,9 @@ public final class DuedanItem extends ContentItem {
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
-        StatusEffects.add(entity, "effect_003", 2400, 2);
-        StatusEffects.add(entity, "effect_006", 2400, 2);
-        StatusEffects.add(entity, "effect_005", 2400, 2);
+        StatusEffects.add(entity, StatusEffects.PAIN, 2400, 2);
+        StatusEffects.add(entity, StatusEffects.TREMOR, 2400, 2);
+        StatusEffects.add(entity, StatusEffects.WEAKNESS, 2400, 2);
         return result;
     }
 }

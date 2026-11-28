@@ -219,13 +219,13 @@ final class SpellShieldCheck extends SystemCheck {
         float absorptionBefore = defender.getAbsorptionAmount();
         int chestWearBefore = defender.getItemBySlot(EquipmentSlot.CHEST).getDamageValue();
         if (!front) {
-            defender.addEffect(new MobEffectInstance(StatusEffects.holder("effect_036"), 40));
+            defender.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.MERCY), 40));
             boolean equipped = defender.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE);
             float cap = defender.getMaxAbsorption();
             int armor = defender.getArmorValue();
             int wards = defender.getInventory().countItem(ward);
             boolean ready = cap >= DAMAGE && absorptionBefore == DAMAGE && equipped && armor >= 6 && chestWearBefore == 0
-                    && wards == 2 && defender.getHealth() == 2 && defender.hasEffect(StatusEffects.holder("effect_036"));
+                    && wards == 2 && defender.getHealth() == 2 && defender.hasEffect(StatusEffects.holder(StatusEffects.MERCY));
             expectTrue("WARD_BACK 攻击前：吸收=" + absorptionBefore + "/" + cap + "，铁胸甲=" + equipped
                     + "，护甲值=" + armor + "，胸甲损耗=" + chestWearBefore + "，符数=" + wards + "，生命=" + defender.getHealth(), ready);
             if (!ready) return false;

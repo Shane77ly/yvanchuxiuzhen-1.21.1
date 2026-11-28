@@ -87,13 +87,13 @@ final class Fabao013Check extends ActionCheck {
                 }),
                 new Action(2, player -> {
                     player.getCooldowns().removeCooldown(tool.getItem());
-                    StatusEffects.add(player, "effect_002", 600, 0);
+                    StatusEffects.add(player, StatusEffects.SILENCE, 600, 0);
                     player.connection.teleport(2.5, 80, 2.5, 0, 0);
                     use(player);
                     expectTrue("沉默时右键不传送也不计冷却",
                             player.level().dimension() == RENJIAN
                                     && !player.getCooldowns().isOnCooldown(tool.getItem()));
-                    StatusEffects.remove(player, "effect_002");
+                    StatusEffects.remove(player, StatusEffects.SILENCE);
                 }),
                 new Action(2, player -> {
                     Cultivation.setTizhiBoolean(player, "kaqiangpanding", true);

@@ -104,7 +104,7 @@ public final class Yaoshou020Behavior {
             candidate(data, ++count, "挣脱", 10, 100);
         } else {
             boolean accelerated = entity.hasEffect(MobEffects.MOVEMENT_SPEED);
-            if (!StatusEffects.has(entity, "effect_002") && !StatusEffects.has(entity, "effect_033")) {
+            if (!StatusEffects.has(entity, StatusEffects.SILENCE) && !StatusEffects.has(entity, StatusEffects.STIFF)) {
                 if (!accelerated) candidate(data, ++count, "分身", 10, 20);
                 if (distance > 3) {
                     candidate(data, ++count, "逃跑", 5, 30);
@@ -114,7 +114,7 @@ public final class Yaoshou020Behavior {
                     candidate(data, ++count, "逃跑", 5, 30);
                 }
             }
-            if (!StatusEffects.has(entity, "effect_033") && distance < 3 && !accelerated) {
+            if (!StatusEffects.has(entity, StatusEffects.STIFF) && distance < 3 && !accelerated) {
                 candidate(data, ++count, "普攻", 10, 10);
             }
         }

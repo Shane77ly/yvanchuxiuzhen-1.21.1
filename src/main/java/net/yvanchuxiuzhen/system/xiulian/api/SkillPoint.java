@@ -11,7 +11,7 @@ public enum SkillPoint {
     POWER_MAX(Stat.POWER_MAX, 40, "PowerAddSkillCorrect", CultivationValue.SKILL_POINTS_POWER_MAX),
     SOUL_MAX(Stat.SOUL_MAX, 40, "JingliAddSkillCorrect", CultivationValue.SKILL_POINTS_SOUL_MAX),
     ATTACK(Stat.ATTACK, 1, "AttackAddSkillCorrect", CultivationValue.SKILL_POINTS_ATTACK),
-    MANA(Stat.MANA_ATT, 1, "ManaattAddSkillCorrect", CultivationValue.SKILL_POINTS_MANA),
+    MANA(Stat.MANA_ATT, 1, "ManaAttAddSkillCorrect", CultivationValue.SKILL_POINTS_MANA),
     SOUL(Stat.SOUL_ATT, 1, "SoulattAddSkillCorrect", CultivationValue.SKILL_POINTS_SOUL);
 
     private final Stat stat;

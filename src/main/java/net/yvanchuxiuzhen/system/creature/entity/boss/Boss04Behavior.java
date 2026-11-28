@@ -52,7 +52,7 @@ final class Boss04Behavior {
         if (attacker == null || boss.level().isClientSide) return;
         CompoundTag state = boss.aiState();
         if (boss.isAlive()) {
-            if (!StatusEffects.has(boss, "skilleffect_08")) {
+            if (!StatusEffects.has(boss, StatusEffects.SUPER_ARMOR)) {
                 boss.setAnimation("empty");
                 if (!state.getString("jineng").isEmpty()) {
                     state.putString("jineng", "");
@@ -177,7 +177,7 @@ final class Boss04Behavior {
     private static void skill03(Boss04Entity boss, CompoundTag state) {
         int tick = increment(state); String phase = state.getString("jinengjinxing");
         if (phase.isEmpty()) {
-            StatusEffects.add(boss, "skilleffect_08", 40, 0);
+            StatusEffects.add(boss, StatusEffects.SUPER_ARMOR, 40, 0);
             Skills.showEntityDamageArea(boss, boss.position(), "animation.shanghaifanwei.shiliuge1", 20);
             boss.setAnimation("animation.ycxzboss_04.skill01"); state.putString("jinengjinxing", "撼地"); return;
         }
@@ -195,7 +195,7 @@ final class Boss04Behavior {
 
     private static void skill04(Boss04Entity boss, CompoundTag state) {
         int tick = increment(state); String phase = state.getString("jinengjinxing");
-        if (phase.isEmpty()) { StatusEffects.add(boss, "skilleffect_08", 50, 0); boss.setAnimation("animation.ycxzboss_04.skill05"); state.putString("jinengjinxing", "连打"); return; }
+        if (phase.isEmpty()) { StatusEffects.add(boss, StatusEffects.SUPER_ARMOR, 50, 0); boss.setAnimation("animation.ycxzboss_04.skill05"); state.putString("jinengjinxing", "连打"); return; }
         if (phase.equals("连打") && tick > 4) {
             if (tick >= 48) state.putString("jinengjinxing", "结束");
             else if (state.getDouble("entitytick2") + 1 >= 3) {
@@ -209,7 +209,7 @@ final class Boss04Behavior {
     private static void skill05(Boss04Entity boss, CompoundTag state) {
         int tick = increment(state); String phase = state.getString("jinengjinxing"); String skill = state.getString("jineng");
         if (phase.isEmpty()) {
-            StatusEffects.add(boss, "skilleffect_08", 10, 0); boss.setAnimation("animation.ycxzboss_04.skill06"); state.putString("jinengjinxing", "打");
+            StatusEffects.add(boss, StatusEffects.SUPER_ARMOR, 10, 0); boss.setAnimation("animation.ycxzboss_04.skill06"); state.putString("jinengjinxing", "打");
             String particle = skill.equals("蓄力重拳") ? "whirlwindlightgray" : skill.equals("地脉拳") ? "whirlwinddeeporange" : "whirlwindgolden";
             particle(boss, forwardParticlePosition(boss, 2), Particles.type(particle), 1, 0); return;
         }
@@ -258,7 +258,7 @@ final class Boss04Behavior {
 
     private static void skill08(Boss04Entity boss, CompoundTag state) {
         int tick = increment(state); String phase = state.getString("jinengjinxing");
-        if (phase.isEmpty()) { StatusEffects.add(boss, "skilleffect_08", 10, 0); boss.setAnimation("animation.ycxzboss_04.skill10"); state.putString("jinengjinxing", "打一"); return; }
+        if (phase.isEmpty()) { StatusEffects.add(boss, StatusEffects.SUPER_ARMOR, 10, 0); boss.setAnimation("animation.ycxzboss_04.skill10"); state.putString("jinengjinxing", "打一"); return; }
         if (tick > 20 && phase.equals("打一")) {
             for (Entity victim : forwardTargets(boss, 3, 2)) if (victim != boss && !Relations.isFriendly(boss, victim)) damage(boss, victim, EntityAttributes.stat(boss, Stat.ATTACK) * 1.5);
             state.putString("jinengjinxing", "打二");
@@ -273,7 +273,7 @@ final class Boss04Behavior {
 
     private static void skill09(Boss04Entity boss, Entity target, CompoundTag state) {
         int tick = increment(state); String phase = state.getString("jinengjinxing");
-        if (phase.isEmpty()) { StatusEffects.add(boss, "skilleffect_08", 40, 0); boss.setAnimation("animation.ycxzboss_04.skill01"); state.putString("jinengjinxing", "蓄力"); return; }
+        if (phase.isEmpty()) { StatusEffects.add(boss, StatusEffects.SUPER_ARMOR, 40, 0); boss.setAnimation("animation.ycxzboss_04.skill01"); state.putString("jinengjinxing", "蓄力"); return; }
         if (tick >= 12 && phase.equals("蓄力")) { state.putString("jinengjinxing", "跳跃"); boss.setDeltaMovement(new Vec3(0, 1.5, 0)); }
         else if (tick >= 16 && phase.equals("跳跃")) {
             state.putString("jinengjinxing", "瞄准计算"); state.putDouble("xzengliang", (target.getX() - boss.getX()) / 4); state.putDouble("yzengliang", (target.getY() - boss.getY()) / 2); state.putDouble("zzengliang", (target.getZ() - boss.getZ()) / 4);
@@ -292,7 +292,7 @@ final class Boss04Behavior {
 
     private static void skill10(Boss04Entity boss, CompoundTag state) {
         int tick = increment(state); String phase = state.getString("jinengjinxing");
-        if (phase.isEmpty()) { StatusEffects.add(boss, "skilleffect_08", 40, 0); boss.setAnimation("animation.ycxzboss_04.skill06"); state.putString("jinengjinxing", "冲刺"); return; }
+        if (phase.isEmpty()) { StatusEffects.add(boss, StatusEffects.SUPER_ARMOR, 40, 0); boss.setAnimation("animation.ycxzboss_04.skill06"); state.putString("jinengjinxing", "冲刺"); return; }
         if (tick > 20 && phase.equals("冲刺")) {
             boss.setDeltaMovement(new Vec3(boss.getLookAngle().x * .4, 0, boss.getLookAngle().z * .4));
             int next = (int) state.getDouble("entitytick2") + 1;
@@ -310,7 +310,7 @@ final class Boss04Behavior {
 
     private static void skill11(Boss04Entity boss, Entity target, CompoundTag state) {
         int tick = increment(state); String phase = state.getString("jinengjinxing");
-        if (phase.isEmpty()) { StatusEffects.add(boss, "skilleffect_08", 40, 0); boss.setAnimation("animation.ycxzboss_04.skill04"); state.putString("jinengjinxing", "蓄力"); return; }
+        if (phase.isEmpty()) { StatusEffects.add(boss, StatusEffects.SUPER_ARMOR, 40, 0); boss.setAnimation("animation.ycxzboss_04.skill04"); state.putString("jinengjinxing", "蓄力"); return; }
         if (tick >= 16 && phase.equals("蓄力")) { state.putString("jinengjinxing", "跳跃"); boss.setDeltaMovement(new Vec3(0, 1.5, 0)); }
         else if (tick >= 24 && phase.equals("跳跃")) {
             state.putString("jinengjinxing", "瞄准计算"); state.putDouble("xzengliang", (target.getX() - boss.getX()) / 4); state.putDouble("yzengliang", (target.getY() - boss.getY()) / 4); state.putDouble("zzengliang", (target.getZ() - boss.getZ()) / 4);
@@ -321,7 +321,7 @@ final class Boss04Behavior {
             ring(boss, 2, 60, .5);
             for (Entity victim : forwardTargets(boss, 3, 3)) if (victim != boss && !Relations.isFriendly(boss, victim)) {
                 damage(boss, victim, EntityAttributes.stat(boss, Stat.ATTACK) * 1.5);
-                if (victim instanceof LivingEntity living) StatusEffects.add(living, "effect_001", 40, 0);
+                if (victim instanceof LivingEntity living) StatusEffects.add(living, StatusEffects.STUN, 40, 0);
                 if (victim instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 20));
             }
             state.putString("jinengjinxing", "结束");
@@ -359,7 +359,7 @@ final class Boss04Behavior {
 
     private static void skill15(Boss04Entity boss, CompoundTag state) {
         int tick = increment(state); String phase = state.getString("jinengjinxing");
-        if (phase.isEmpty()) { StatusEffects.add(boss, "skilleffect_08", 40, 0); boss.setAnimation("animation.ycxzboss_04.skill09"); state.putString("jinengjinxing", "起跳"); }
+        if (phase.isEmpty()) { StatusEffects.add(boss, StatusEffects.SUPER_ARMOR, 40, 0); boss.setAnimation("animation.ycxzboss_04.skill09"); state.putString("jinengjinxing", "起跳"); }
         else if (tick > 12 && phase.equals("起跳")) { boss.setDeltaMovement(new Vec3(-boss.getLookAngle().x, .5, -boss.getLookAngle().z)); state.putString("jinengjinxing", "结束"); }
         else if (tick >= 21 && phase.equals("结束")) finish(state, false);
     }
@@ -424,7 +424,7 @@ final class Boss04Behavior {
     }
 
     private static boolean hasSkillGuard(Entity entity) {
-        return entity instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08");
+        return entity instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR);
     }
 
     private static void moveNear(Boss04Entity boss, Entity target) {

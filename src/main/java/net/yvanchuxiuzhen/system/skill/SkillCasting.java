@@ -62,7 +62,7 @@ public final class SkillCasting {
         }
         if (weaponTooHeavy(player, held) || !weaponFits(held, selected.get()) || !selected.get().ownedBy(player.getUUID())) return;
         SkillBook book = selected.get();
-        if (StatusEffects.has(player, "effect_002")) {
+        if (StatusEffects.has(player, StatusEffects.SILENCE)) {
             bar(player, "message.yvanchuxiuzhen.skill.casting.silenced");
             return;
         }
@@ -75,12 +75,12 @@ public final class SkillCasting {
             bar(player, "message.yvanchuxiuzhen.skill.casting.cooldown");
             return;
         }
-        if (StatusEffects.has(player, "skilleffect_09")) {
+        if (StatusEffects.has(player, StatusEffects.SEAL)) {
             bar(player, "message.yvanchuxiuzhen.skill.casting.sealed");
             return;
         }
         if (book.seal() > 0) {
-            StatusEffects.addHidden(player, "skilleffect_09", (int) book.seal(), 0);
+            StatusEffects.addHidden(player, StatusEffects.SEAL, (int) book.seal(), 0);
         }
         SkillReleases.dispatch(player, book);
         Skills.book(Skills.selected(player)).ifPresent(current -> accumulateCooldowns(player, current));

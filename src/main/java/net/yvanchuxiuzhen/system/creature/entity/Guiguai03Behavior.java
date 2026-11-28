@@ -115,7 +115,7 @@ final class Guiguai03Behavior {
         if (entity.isPassenger()) {
             candidate(state, ++count, "挣脱", 10, 100);
         } else {
-            if (!has(entity, "effect_002") && !has(entity, "effect_033")) {
+            if (!has(entity, StatusEffects.SILENCE) && !has(entity, StatusEffects.STIFF)) {
                 if (distance > 3) {
                     candidate(state, ++count, "靠近", 5, 30);
                     candidate(state, ++count, "冲刺", 5, 30);
@@ -127,11 +127,11 @@ final class Guiguai03Behavior {
                     candidate(state, ++count, "力劈", 5, 30);
                     candidate(state, ++count, "熊抱", 5, 30);
                     candidate(state, ++count, "横扫", 5, 30);
-                    int amplifier = has(entity, "effect_034") ? ((LivingEntity) entity).getEffect(StatusEffects.holder("effect_034")).getAmplifier() : 0;
+                    int amplifier = has(entity, StatusEffects.FLEE) ? ((LivingEntity) entity).getEffect(StatusEffects.holder(StatusEffects.FLEE)).getAmplifier() : 0;
                     candidate(state, ++count, "爆气", 10, 10 + 10 * amplifier);
                 }
             }
-            if (!has(entity, "effect_033") && distance < 3) candidate(state, ++count, "普攻", 10, 20);
+            if (!has(entity, StatusEffects.STIFF) && distance < 3) candidate(state, ++count, "普攻", 10, 20);
         }
         int total = 0;
         for (int i = 1; i <= count; i++) total += (int) state.candidateWeight(i);
@@ -218,7 +218,7 @@ final class Guiguai03Behavior {
 
     private static void charged(LevelAccessor world, Entity entity, Entity target, boolean hug) {
         if (phase(entity).isEmpty()) {
-            if (hug) ((LivingEntity) entity).addEffect(new MobEffectInstance(StatusEffects.holder("skilleffect_08"), 20, 10, false, false));
+            if (hug) ((LivingEntity) entity).addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.SUPER_ARMOR), 20, 10, false, false));
             face(entity, target);
             Skills.showDamageArea(entity, ahead(entity, hug ? 1.5 : 2), "animation.shanghaifanwei.sige1", "", 20, 0);
             CreatureData.state(entity).setPhase(hug ? "准备" : "序");
@@ -233,7 +233,7 @@ final class Guiguai03Behavior {
                 damage(entity, hit, hug ? .8 : 1.5);
                 if (hug) {
                     if (hit instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 20));
-                } else if (!has(hit, "skilleffect_08")) hit.setDeltaMovement((hit.getX() - entity.getX()) * 1.3, .5, (hit.getZ() - entity.getZ()) * 1.3);
+                } else if (!has(hit, StatusEffects.SUPER_ARMOR)) hit.setDeltaMovement((hit.getX() - entity.getX()) * 1.3, .5, (hit.getZ() - entity.getZ()) * 1.3);
             }
             CreatureData.state(entity).setPhase("结束");
         } else if (phase(entity).equals("结束") && tick(entity) >= (hug ? 28 : 26)) YaoshouShared.finishSkill(entity);
@@ -319,7 +319,7 @@ final class Guiguai03Behavior {
                     level.sendParticles(Particles.type("brokenlightgray"), hit.getX(), hit.getY(), hit.getZ(), 16, 0, 0, 0, 1);
                     hit.discard();
                 }
-            } else if (!has(hit, "skilleffect_08")) hit.setDeltaMovement(hit.getX() - entity.getX(), .5, hit.getZ() - entity.getZ());
+            } else if (!has(hit, StatusEffects.SUPER_ARMOR)) hit.setDeltaMovement(hit.getX() - entity.getX(), .5, hit.getZ() - entity.getZ());
         }
         if (world instanceof ServerLevel level) {
             for (int i = 0; i < 20; i++) {
@@ -333,8 +333,8 @@ final class Guiguai03Behavior {
 
     private static void bleed(Entity hit, int duration, int increment) {
         if (!(hit instanceof LivingEntity living)) return;
-        MobEffectInstance previous = living.getEffect(StatusEffects.holder("effect_004"));
-        living.addEffect(new MobEffectInstance(StatusEffects.holder("effect_004"), duration + (previous == null ? 0 : previous.getDuration()), previous == null ? 0 : previous.getAmplifier() + increment));
+        MobEffectInstance previous = living.getEffect(StatusEffects.holder(StatusEffects.BLEED));
+        living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.BLEED), duration + (previous == null ? 0 : previous.getDuration()), previous == null ? 0 : previous.getAmplifier() + increment));
     }
 
     private static List<Entity> enemies(LevelAccessor world, Entity entity, Vec3 center, AABB box) {

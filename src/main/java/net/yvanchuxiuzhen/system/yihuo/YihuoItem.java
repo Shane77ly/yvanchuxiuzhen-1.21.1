@@ -89,7 +89,7 @@ public final class YihuoItem extends ContentItem {
     }
 
     private boolean canRelease(ServerPlayer player) {
-        if (StatusEffects.has(player, "effect_002")) {
+        if (StatusEffects.has(player, StatusEffects.SILENCE)) {
             return false;
         }
         if (player.isCreative()) {

@@ -84,7 +84,7 @@ final class WaterEntities {
                 Vec3 center = Vec3.atLowerCornerOf(ProjectileSupport.lookBlock(caster, reach));
                 for (Entity other : ProjectileSupport.around(level, center, 2.5)) {
                     if (!ProjectileSupport.friendly(caster, other)) {
-                        if (!(other instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"))) {
+                        if (!(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                             other.setDeltaMovement(new Vec3(caster.getLookAngle().x * 2, 0.7, caster.getLookAngle().z * 2));
                             if (reach == 5 && !(other instanceof ItemEntity)) {
                                 Cultivation.setTizhiString(caster, "mubiaouid", other.getStringUUID());
@@ -131,10 +131,10 @@ final class WaterEntities {
                     ProjectileSupport.burst(other, "smallexplosionblue", other.getBbHeight() / 2);
                 }
                 if (stun && other instanceof LivingEntity living) {
-                    living.addEffect(new MobEffectInstance(StatusEffects.holder("effect_001"), 100, 0));
+                    living.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.STUN), 100, 0));
                 }
                 SkillEntities.strike(self, other);
-                if (knock && !(other instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"))) {
+                if (knock && !(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                     other.setDeltaMovement(new Vec3((other.getX() - self.getX()) * horizontal, vertical, (other.getZ() - self.getZ()) * horizontal));
                 }
             }
@@ -270,7 +270,7 @@ final class WaterEntities {
                 for (Entity other : ProjectileSupport.around((ServerLevel) self.level(), self.position().add(0, self.getBbHeight() / 2, 0), 3.5)) {
                     if (!ProjectileSupport.friendly(self, other)) {
                         SkillEntities.strike(self, other);
-                        if (!(other instanceof LivingEntity living && StatusEffects.has(living, "skilleffect_08"))) {
+                        if (!(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                             other.setDeltaMovement(new Vec3(0, 0.5, 0));
                         }
                     }
