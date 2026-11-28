@@ -7,7 +7,23 @@ updated: 2026-11-28
 
 # 交接说明
 
-## 当前交接（2026-11-28 架构终极收尾、阶段 4 全量清理与黄金基线本地 `main` 合入完成）
+## 当前交接（2026-11-28 阶段 7：去 MCreator 隐蔽痕迹与 1.21.1 原生标准化五批次任务单）
+
+1. **当前基线**：
+   - 主工作树：`D:/yuanchuxiuzhen-1.21.1-port/yuanchuxiuzhen-rebuild-1.21.1`（当前位于本地与远端同步的 `main` 分支）。
+   - 保护边界：`D:/yuanchuxiuzhen-1.21.1-port/worktrees/rebuild-terrain-generation-research`（`port/20261124-terrain-generation-research`）按负责人指令原样保留，禁止删除或改动；阶段 2C（妖兽 AI 选技能规则拆分）继续保持暂缓。
+2. **负责人最新决定（2026-11-28）**：
+   - 针对代码库中虽未命名 `legacy` 但仍保留 1.18.2 / MCreator 制作器套路的 **5 大类隐蔽问题**，负责人确认：
+     - **编号注册 ID（`effect_001`、`cailiao_001`、`itemfulu_01`、`yaoshou_001` 等）保留不变**，改为提取生成《全模组编号 ID 与中文语义速查总表》（`docs/reference/id-dictionary.md`），并在 Java 中补充带中文注释的语义常量；
+     - **其余 4 大类隐蔽问题全部按 1.21.1 原生标准彻底优化**：① 26 个 `blocks.json` 废除 1.18.2 `"material"` 字段、1,079 个方块 `"fallback_drop"` 全部转为标准 1.21.1 `data/yvanchuxiuzhen/loot_table/blocks/*.json`；② 全仓 35 个 `Legacy*`/`Source*` 类、方法与世界生成注册名全部正名为 1.21.1 正式版名称，并将 `CreatureSourceStats`（正名为 `CreatureStats`）中的 53 种妖兽默认等级与 13 项资质表抽入 JSON；③ 彻底拆解 `GuchongState`、`SpiritBeastBagData`、`EquipmentRefinement`、`SkillBook`、`ConstitutionState` 中的“换马甲万能 `Map<String, ...>`”与 `.toTag()` 中转，升级 `ArchitectureTest` 规则 7；④ 将全部玩法配置与配方 JSON 接入 1.21.1 `PreparableReloadListener`（`AddReloadListenerEvent`），支持游戏内 `/reload` 实时热重载与外部数据包扩展。
+3. **立即执行的五大子批次（从 `main` 依次检出 `refactor/p7<a..e>-*` 分支，详见[当前调度：阶段 7 去 MCreator 隐蔽痕迹与 1.21.1 原生标准化五批次方案](remaining-work.md#2026-11-28-阶段-7去-mcreator-隐蔽痕迹与-1211-原生标准化五批次方案编号速查建表原生-loottableblock-属性去-legacysource-命名拆万能-map支持-reload-热重载)）**：
+   - **子批 1（`refactor/p7a-id-dictionary-and-dead-menus`）**：编写 `tools/docs/build_id_dictionary.py` 生成 `docs/reference/id-dictionary.md`（覆盖 77 效果/毒药、225 材料、51 符箓、17 法宝、53 妖兽、草药、功法、副本、商店 ID 对照）；在 `StatusEffects.java` 补充语义常量；修正 `ExercisesHeath`/`ExercisesSouDef`/`ManaattAttCorrectPercentage` 等内部拼写错误；移除 `LEGACY_PLAQUE`（Q210）与 Q20/Q135/Q151 孤立废菜单分支。
+   - **子批 2（`refactor/p7b-native-1211-blocks-items-loottables`）**：将 26 个 `content/*/blocks.json` 的 `"material"` 升级为 1.21.1 原生属性字段，将 1,079 处 `"fallback_drop"` 批量生成为标准 1.21.1 `data/yvanchuxiuzhen/loot_table/blocks/*.json` 并删除 `BlockRow.Drop` 与 `getDrops()` 回退；将 `LegacyTables`/`LegacyTier`/`LegacyContainerMove` 正名为 `BlockPropertyTables`/`ToolTierDefinition`/`FilteredContainerMove`。
+   - **子批 3（`refactor/p7c-rename-legacy-source-classes`）**：将世界生成 29 个 `Legacy*`/`Source*` 类及 `data/yvanchuxiuzhen/` 中的 `legacy_*` 注册 ID/标签全部正名为 1.21.1 正式名（如 `XiuzhenDimensionChunkGenerator`、`WorldTreeFeature`、`xiuzhen_dimension`、`world_tree`）；将 `CreatureSourceStats`、`SourceFollowOwnerGoal`、`SourcePlantSoilBlock` 正名为 `CreatureStats`（同时把妖兽等级/13 项资质表抽入 JSON）、`CompanionFollowOwnerGoal`、`SpiritSoilBlock`。
+   - **子批 4（`refactor/p7d-unbox-string-maps`）**：删除 `GuchongState` 与 `SpiritBeastBagData` 的 `toTag()`/`fromTag(CompoundTag)` 及万能 `Map`，将其与 `EquipmentRefinement`、`SkillBook`、`ConstitutionState`、`FuluCasterState`、`CombatEntityState` 中的 `Map<String, ...>` 全部拆为明确的强类型字段；升级 `ArchitectureTest` 规则 7 封禁 `.toTag()` 与多 Map 万能键值袋。
+   - **子批 5（`refactor/p7e-datapack-reloadable-registries`）**：将全部玩法配方与配置 JSON（宝箱、副本、阵法、烹饪、工艺、画符、缝纫、功法、草药、材料、妖兽资质、商店、估价、对话）接入 NeoForge 1.21.1 `AddReloadListenerEvent`（`PreparableReloadListener`），支持 `/reload` 热重载与数据包覆盖，全部门禁通过后以 `git merge --no-ff` 合入本地 `main`。
+
+## 历史交接（2026-11-28 架构终极收尾、阶段 4 全量清理与黄金基线本地 `main` 合入完成）
 
 1. **当前基线**：
    - 主工作树：`D:/yuanchuxiuzhen-1.21.1-port/yuanchuxiuzhen-rebuild-1.21.1`。
