@@ -41,7 +41,7 @@ public final class GuchongJarRuntime {
     private GuchongJarRuntime() { }
 
     private static TagKey<Block> material(String name) {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "legacy_material_" + name));
+        return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "xiuzhen_material_" + name));
     }
 
     public static void interact(ServerLevel level, BlockPos pos, Player player) {

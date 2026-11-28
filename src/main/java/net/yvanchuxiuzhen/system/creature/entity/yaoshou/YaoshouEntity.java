@@ -28,7 +28,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.yvanchuxiuzhen.platform.content.entity.AnimatedLook;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
-import net.yvanchuxiuzhen.system.creature.entity.SourceFollowOwnerGoal;
+import net.yvanchuxiuzhen.system.creature.entity.CompanionFollowOwnerGoal;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
@@ -73,7 +73,7 @@ public abstract class YaoshouEntity extends TamableAnimal implements GeoEntity, 
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(1, new SourceFollowOwnerGoal(this, 1, 10, 2, false));
+        goalSelector.addGoal(1, new CompanionFollowOwnerGoal(this, 1, 10, 2, false));
         goalSelector.addGoal(2, new FloatGoal(this));
     }
 

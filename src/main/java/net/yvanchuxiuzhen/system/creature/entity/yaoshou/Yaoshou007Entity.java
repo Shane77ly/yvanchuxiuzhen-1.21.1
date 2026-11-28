@@ -41,7 +41,7 @@ public final class Yaoshou007Entity extends YaoshouEntity {
     @Override
     protected void sourceSpawn(ServerLevelAccessor level) {
         if (EntityAttributes.realmName(this).isEmpty() && EntityAttributes.level(this) < 1) EntityAttributes.setLevel(this, Yaoshou037054Support.randomInt(8, 9));
-        YaoshouShared.initialize(this, 8, "平庸", "勉强", "勉强", "贫弱", "勉强", "贫弱", "强劲", "平庸", "平庸", "平庸", "勉强", "平庸", "强劲");
+        YaoshouShared.initialize(this);
     }
 
     @Override

@@ -29,7 +29,7 @@ public final class Yaoshou051Entity extends YaoshouEntity {
     }
 
     @Override protected void sourceSpawn(ServerLevelAccessor level) {
-        YaoshouShared.initialize(this, 25, "绝佳", "平庸", "强劲", "平庸", "勉强", "贫弱", "平庸", "强劲", "强劲", "平庸", "勉强", "勉强", "平庸");
+        YaoshouShared.initialize(this);
     }
     @Override protected void sourceTick() { Yaoshou051Behavior.tick(level(), this); }
     @Override protected void sourceHurt(DamageSource source, float amount) { Yaoshou037054Support.hurt(this, source, "animation.yaoshou051.attacked"); }

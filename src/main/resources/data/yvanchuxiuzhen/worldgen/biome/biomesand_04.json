@@ -20,13 +20,13 @@
   "features": [
     [],
     [
-      "yvanchuxiuzhen:legacy_vanilla/lake_lava_underground",
-      "yvanchuxiuzhen:legacy_vanilla/lake_lava_surface"
+      "yvanchuxiuzhen:xiuzhen_biome/lake_lava_underground",
+      "yvanchuxiuzhen:xiuzhen_biome/lake_lava_surface"
     ],
     [],
     [
-      "yvanchuxiuzhen:legacy_vanilla/fossil_upper",
-      "yvanchuxiuzhen:legacy_vanilla/fossil_lower",
+      "yvanchuxiuzhen:xiuzhen_biome/fossil_upper",
+      "yvanchuxiuzhen:xiuzhen_biome/fossil_lower",
       "yvanchuxiuzhen:suijijiegou_05",
       "yvanchuxiuzhen:suijijiegou_06"
     ],

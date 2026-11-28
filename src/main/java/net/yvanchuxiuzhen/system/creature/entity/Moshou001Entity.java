@@ -32,8 +32,7 @@ public final class Moshou001Entity extends MoshouEntity {
     @Override public SoundEvent getAmbientSound() { return SoundEvents.SPIDER_STEP; }
     @Override protected void playStepSound(BlockPos pos, BlockState state) { playSound(SoundEvents.SPIDER_AMBIENT, 0.15F, 1); }
     @Override protected void initializeSourceData() {
-        CreatureSourceStats.initialize(this, 30, false,
-                "强劲", "平庸", "平庸", "勉强", "贫弱", "贫弱", "勉强", "强劲", "勉强", "强劲", "贫弱", "平庸", "贫弱");
+        CreatureStats.initialize(this);
     }
     @Override protected void sourceTick() {
         if (isAlive() && getTarget() != null) {

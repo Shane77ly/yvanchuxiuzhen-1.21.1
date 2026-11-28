@@ -107,8 +107,7 @@ public final class TaomujingEntity extends Monster implements GeoEntity, Animate
         double level = EntityAttributes.level(this) < 1 ? 11 + random.nextInt(5) : EntityAttributes.level(this);
         EntityAttributes.setLevel(this, level);
         getAttribute(YaoshouAttributes.SIZE).setBaseValue((random.nextInt(31) + 70) * .01 + level / 4 * .1);
-        CreatureSourceStats.initialize(this, 11, true, false,
-                "平庸", "绝佳", "勉强", "勉强", "贫弱", "贫弱", "平庸", "强劲", "贫弱", "平庸", "贫弱", "贫弱", "贫弱");
+        CreatureStats.initialize(this);
     }
 
     @Override public void baseTick() {

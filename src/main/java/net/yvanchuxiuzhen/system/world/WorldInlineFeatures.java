@@ -11,7 +11,7 @@ public final class WorldInlineFeatures {
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, ModId.VALUE);
 
     static {
-        FEATURES.register("legacy_biome_disk", LegacyBiomeDiskFeature::new);
+        FEATURES.register("biome_disk", BiomeDiskFeature::new);
     }
 
     private WorldInlineFeatures() {

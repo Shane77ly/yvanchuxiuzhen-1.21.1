@@ -42,8 +42,7 @@ final class Guiguai03Behavior {
     private Guiguai03Behavior() { }
 
     static void initialize(Entity entity) {
-        CreatureSourceStats.initialize((Mob) entity, 21, false, false,
-                "强劲", "强劲", "贫弱", "贫弱", "贫弱", "贫弱", "强劲", "平庸", "勉强", "平庸", "贫弱", "贫弱", "贫弱");
+        CreatureStats.initialize((Mob) entity);
     }
 
     static void hurt(Entity entity, Entity attacker) {

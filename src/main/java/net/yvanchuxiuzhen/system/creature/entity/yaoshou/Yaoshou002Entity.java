@@ -28,8 +28,7 @@ public final class Yaoshou002Entity extends YaoshouEntity {
 
     @Override
     protected void sourceSpawn(ServerLevelAccessor level) {
-        if (!YaoshouShared.initialize(this, 3, "贫弱", "强劲", "平庸", "强劲", "勉强", "贫弱",
-                "贫弱", "贫弱", "强劲", "贫弱", "贫弱", "贫弱", "贫弱")) return;
+        if (!YaoshouShared.initialize(this)) return;
         int variant = new Random().nextInt(5) + 1;
         getAttribute(YaoshouAttributes.SKIN).setBaseValue(variant);
         setTexture(variant == 5 ? "yaoshou00205" : "yaoshou0020" + variant);

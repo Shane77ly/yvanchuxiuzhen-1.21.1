@@ -38,7 +38,7 @@ import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.equipment.content.Fabao01701Entity;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
 import net.yvanchuxiuzhen.system.guchong.entity.Guchong03Entity;
-import net.yvanchuxiuzhen.system.world.terrain.LegacyDimensionChunkGenerator;
+import net.yvanchuxiuzhen.system.world.terrain.XiuzhenDimensionChunkGenerator;
 import net.yvanchuxiuzhen.system.xiulian.XiulianRules;
 
 /** 只采样既有风系站点，核对同一自然入场飞蝗被玩家投网收纳。 */
@@ -104,7 +104,7 @@ final class RenjianLocustNaturalCheck extends SystemCheck {
         var players = player.server.getPlayerList();
         if (!player.level().dimension().equals(Level.OVERWORLD) || !FROZEN_PLAYER.equals(player.getUUID())
                 || player.serverLevel().getSeed() != WORLD_SEED || destination == null
-                || !(destination.getChunkSource().getGenerator() instanceof LegacyDimensionChunkGenerator generator)
+                || !(destination.getChunkSource().getGenerator() instanceof XiuzhenDimensionChunkGenerator generator)
                 || generator.terrainSeed() != TERRAIN_SEED || player.serverLevel().getDifficulty() != Difficulty.NORMAL
                 || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL
                 || !rules.getBoolean(GameRules.RULE_DOMOBSPAWNING) || !rules.getBoolean(GameRules.RULE_DOMOBLOOT)

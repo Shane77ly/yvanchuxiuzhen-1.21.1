@@ -27,7 +27,7 @@ public final class NativeWorldFeatures {
     private static final Set<ResourceLocation> DILING = Set.of(id("dimensiondiling"));
     private static final Set<ResourceLocation> WUGUI = Set.of(id("dimensionwugui"));
     private static final Set<ResourceLocation> UNRESTRICTED = Set.of();
-    private static final Feature<BlockStateConfiguration> SOURCE_BLOB = new SourceBlockBlobFeature();
+    private static final Feature<BlockStateConfiguration> SOURCE_BLOB = new XiuzhenBlockBlobFeature();
 
     static {
         add("barrenstonestingshengcheng", Feature.BLOCK_PILE, BlockPileConfiguration.CODEC, RENJIAN);
@@ -37,7 +37,7 @@ public final class NativeWorldFeatures {
         add("gucidici", Feature.BLOCK_COLUMN, BlockColumnConfiguration.CODEC, DILING);
         add("hotoilshengcheng", Feature.DELTA_FEATURE, DeltaFeatureConfiguration.CODEC, DILING);
         add("huaguangjiegou", Feature.BLOCK_COLUMN, BlockColumnConfiguration.CODEC, UNRESTRICTED);
-        add("icelakeshengcheng", new SourceLakeFeature(), LakeFeature.Configuration.CODEC, RENJIAN);
+        add("icelakeshengcheng", new XiuzhenLakeFeature(), LakeFeature.Configuration.CODEC, RENJIAN);
         add("icerock_02", Feature.BLOCK_COLUMN, BlockColumnConfiguration.CODEC, RENJIAN);
         add("icerock", SOURCE_BLOB, BlockStateConfiguration.CODEC, RENJIAN);
         add("ironropeshengcheng", Feature.BLOCK_COLUMN, BlockColumnConfiguration.CODEC, WUGUI);
@@ -61,7 +61,7 @@ public final class NativeWorldFeatures {
         add("stonetree_05", Feature.REPLACE_BLOBS, ReplaceSphereConfiguration.CODEC, UNRESTRICTED);
         add("swampsiltdiwu", Feature.REPLACE_BLOBS, ReplaceSphereConfiguration.CODEC, DILING);
         add("tudibankuai_01", Feature.REPLACE_BLOBS, ReplaceSphereConfiguration.CODEC, DILING);
-        add("wenqvandiwu", new SourceLakeFeature(), LakeFeature.Configuration.CODEC, YAOHUN);
+        add("wenqvandiwu", new XiuzhenLakeFeature(), LakeFeature.Configuration.CODEC, YAOHUN);
         add("witheredshrubshengcheng", Feature.SIMPLE_BLOCK, SimpleBlockConfiguration.CODEC, RENJIAN);
         add("zishuijing", Feature.RANDOM_PATCH, RandomPatchConfiguration.CODEC, YAOHUN);
         add("zishuijingzhu", Feature.BLOCK_COLUMN, BlockColumnConfiguration.CODEC, YAOHUN);

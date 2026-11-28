@@ -28,7 +28,7 @@ public final class Yaoshou015Entity extends YaoshouEntity {
     }
 
     public static AttributeSupplier.Builder attributes(EntityModelRow row) { return YaoshouEntity.attributes(row); }
-    @Override protected void sourceSpawn(ServerLevelAccessor level) { YaoshouShared.initialize(this, 3, "贫弱", "贫弱", "勉强", "贫弱", "贫弱", "贫弱", "强劲", "平庸", "贫弱", "平庸", "贫弱", "贫弱", "勉强"); }
+    @Override protected void sourceSpawn(ServerLevelAccessor level) { YaoshouShared.initialize(this); }
     @Override protected void sourceTick() { Yaoshou015Behavior.tick(level(), this); }
     @Override protected void sourceHurt(DamageSource source, float amount) { Yaoshou037054Support.hurt(this, source, "animation.yaoshou015.attacked"); }
     @Override public void die(DamageSource source) { super.die(source); SpiritBeastBags.onCreatureDeath(this); }

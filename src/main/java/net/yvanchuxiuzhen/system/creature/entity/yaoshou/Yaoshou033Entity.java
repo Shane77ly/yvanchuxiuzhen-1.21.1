@@ -22,7 +22,7 @@ public final class Yaoshou033Entity extends YaoshouEntity {
     }
 
     @Override protected void sourceSpawn(ServerLevelAccessor level) {
-        YaoshouShared.initialize(this, 7, "平庸", "强劲", "平庸", "平庸", "贫弱", "贫弱", "贫弱", "勉强", "平庸", "勉强", "贫弱", "贫弱", "勉强");
+        YaoshouShared.initialize(this);
     }
 
     @Override protected void sourceTick() { Yaoshou033Behavior.tick(this); }

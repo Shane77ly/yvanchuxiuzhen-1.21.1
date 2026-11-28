@@ -12,33 +12,29 @@ import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
 import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.creature.data.CreatureData;
 import net.yvanchuxiuzhen.system.creature.data.CreatureState;
+import net.yvanchuxiuzhen.system.creature.entity.CreatureStats;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
 
 /** 妖兽来源共用等级、资质、尺寸、性格与团队真值。 */
 public final class YaoshouShared {
-    private static final List<Stat> STATS = List.of(
-            Stat.HEALTH_MAX, Stat.HEALTH_REC, Stat.POWER_MAX, Stat.POWER_REC, Stat.SOUL_MAX, Stat.SOUL_REC,
-            Stat.ATTACK, Stat.ATTACK_DEF, Stat.MANA_ATT, Stat.MANA_DEF, Stat.SOUL_ATT, Stat.SOUL_DEF, Stat.MOVE_SPEED);
     private static final List<Stat> COMBAT_STATS = List.of(
             Stat.ATTACK, Stat.ATTACK_DEF, Stat.MANA_ATT, Stat.MANA_DEF, Stat.SOUL_ATT, Stat.SOUL_DEF);
 
     private YaoshouShared() { }
 
-    public static boolean initialize(YaoshouEntity entity, int defaultLevel, String... ratings) {
-        return initialize(entity, defaultLevel, true, ratings);
+    public static boolean initialize(YaoshouEntity entity) {
+        return initializeMob(entity);
     }
 
-    public static boolean initializeWithoutExperience(YaoshouEntity entity, int defaultLevel, String... ratings) {
-        return initialize(entity, defaultLevel, false, ratings);
-    }
-
-    private static boolean initialize(YaoshouEntity entity, int defaultLevel, boolean experience, String... ratings) {
+    public static boolean initializeMob(LivingEntity entity) {
         if (!EntityAttributes.realmName(entity).isEmpty()) return false;
-        double level = EntityAttributes.level(entity) < 1 ? defaultLevel : EntityAttributes.level(entity);
+        CreatureStats.Definition def = CreatureStats.definition(entity);
+        List<String> ratings = def.ratings();
+        double level = EntityAttributes.level(entity) < 1 ? def.defaultLevel() : EntityAttributes.level(entity);
         int sizeBase = entity instanceof Yaoshou040Entity ? new Random().nextInt(101) + 300 : new Random().nextInt(31) + 70;
         entity.getAttribute(YaoshouAttributes.SIZE).setBaseValue(sizeBase * 0.01 + (level / 4) * 0.1);
         double maxExp = EntityAttributes.experienceMax(entity);
-        if (experience && level <= 40 && maxExp < 1) {
+        if (def.experience() && level <= 40 && maxExp < 1) {
             maxExp = 100;
             for (int n = 1; n <= (int) level; n++) maxExp += n * n * 10 + 10;
         }
@@ -46,13 +42,15 @@ public final class YaoshouShared {
         String realmName = formatLevelName(level);
         EntityAttributes.update(entity, current -> {
             EntityStats updated = current.withLevel(level).withRealmName(realmName).withExperienceMax(finalMaxExp);
-            for (int i = 0; i < STATS.size(); i++) {
-                updated = updated.withRating(STATS.get(i), ratings[i]);
+            for (int i = 0; i < CreatureStats.STATS.size(); i++) {
+                updated = updated.withRating(CreatureStats.STATS.get(i), ratings.get(i));
             }
             return updated;
         });
         calculateAttributes(entity, level);
-        initializeCharacter(entity, CreatureData.state(entity));
+        if (def.personality()) {
+            CreatureStats.initializeCharacter(CreatureData.state(entity));
+        }
         String team = entity.getType().builtInRegistryHolder().key().location().toString().replace(':', '_');
         Relations.setTeam(entity, team);
         Relations.addFriendlyTeam(entity, team);
@@ -116,23 +114,6 @@ public final class YaoshouShared {
                 + "阶" + new String[]{"初级", "低级", "中级", "高级", "圆满"}[step - 1];
     }
 
-    public static void initializeCharacter(Mob entity, CreatureState state) {
-        String character;
-        if (Math.random() < 0.2) character = "慵懒";
-        else if (Math.random() < 0.25) character = "谨慎";
-        else if (Math.random() < 0.333) character = "急躁";
-        else if (Math.random() < 0.5) character = "狡诈";
-        else character = "平和";
-        state.setCharacter(character);
-        switch (character) {
-            case "慵懒" -> setCharacter(state, 0.5, 0.5, 2, 0.5);
-            case "谨慎" -> setCharacter(state, 1.5, 0.5, 1.5, 1.3);
-            case "急躁" -> setCharacter(state, 0.2, 1.8, 0.5, 2);
-            case "狡诈" -> setCharacter(state, 1, 1, 0.7, 1.6);
-            default -> setCharacter(state, 1, 1, 1, 1);
-        }
-    }
-
     public static boolean isFriendly(Entity judge, Entity other) {
         return Relations.isFriendly(judge, other);
     }
@@ -177,12 +158,5 @@ public final class YaoshouShared {
             case "勉强" -> weak;
             default -> stat == Stat.HEALTH_REC ? 10 : 8;
         };
-    }
-
-    private static void setCharacter(CreatureState state, double defense, double attack, double interval, double resist) {
-        state.setCharacterDef(defense);
-        state.setCharacterAtt(attack);
-        state.setCharacterInterval(interval);
-        state.setCharacterResist(resist);
     }
 }

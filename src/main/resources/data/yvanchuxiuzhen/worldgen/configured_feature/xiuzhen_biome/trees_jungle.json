@@ -1,0 +1,20 @@
+{
+  "config": {
+    "features": [
+      {
+        "feature": "yvanchuxiuzhen:xiuzhen_biome/fancy_oak_checked",
+        "chance": 0.1
+      },
+      {
+        "feature": "yvanchuxiuzhen:xiuzhen_biome/jungle_bush",
+        "chance": 0.5
+      },
+      {
+        "feature": "yvanchuxiuzhen:xiuzhen_biome/mega_jungle_tree_checked",
+        "chance": 0.33333334
+      }
+    ],
+    "default": "yvanchuxiuzhen:xiuzhen_biome/jungle_tree"
+  },
+  "type": "minecraft:random_selector"
+}

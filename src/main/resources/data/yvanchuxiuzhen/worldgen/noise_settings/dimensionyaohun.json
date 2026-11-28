@@ -1577,7 +1577,7 @@
     "continents": "minecraft:overworld/continents",
     "ridges": "minecraft:overworld/ridges",
     "erosion": "minecraft:overworld/erosion",
-    "depth": "yvanchuxiuzhen:legacy/dimensionyaohun/depth",
+    "depth": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/depth",
     "initial_density_without_jaggedness": {
       "type": "minecraft:mul",
       "argument1": 4,
@@ -1585,10 +1585,10 @@
         "type": "minecraft:quarter_negative",
         "argument": {
           "type": "minecraft:mul",
-          "argument1": "yvanchuxiuzhen:legacy/dimensionyaohun/depth",
+          "argument1": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/depth",
           "argument2": {
             "type": "minecraft:cache_2d",
-            "argument": "yvanchuxiuzhen:legacy/dimensionyaohun/factor"
+            "argument": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/factor"
           }
         }
       }
@@ -1634,12 +1634,12 @@
                               "argument1": 0.078125,
                               "argument2": {
                                 "type": "minecraft:range_choice",
-                                "input": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                                "input": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                                 "min_inclusive": -1000000,
                                 "max_exclusive": 1.5625,
                                 "when_in_range": {
                                   "type": "minecraft:min",
-                                  "argument1": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                                  "argument1": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                                   "argument2": {
                                     "type": "minecraft:mul",
                                     "argument1": 5,
@@ -1692,7 +1692,7 @@
                                               "argument2": {
                                                 "type": "minecraft:mul",
                                                 "argument1": -0.64,
-                                                "argument2": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese"
+                                                "argument2": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese"
                                               }
                                             },
                                             "min": 0,
@@ -1729,12 +1729,12 @@
                           "when_in_range": -0.078125,
                           "when_out_of_range": {
                             "type": "minecraft:range_choice",
-                            "input": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                            "input": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                             "min_inclusive": -1000000,
                             "max_exclusive": 1.5625,
                             "when_in_range": {
                               "type": "minecraft:min",
-                              "argument1": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                              "argument1": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                               "argument2": {
                                 "type": "minecraft:mul",
                                 "argument1": 5,
@@ -1787,7 +1787,7 @@
                                           "argument2": {
                                             "type": "minecraft:mul",
                                             "argument1": -0.64,
-                                            "argument2": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese"
+                                            "argument2": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese"
                                           }
                                         },
                                         "min": 0,
@@ -1848,12 +1848,12 @@
                                 "argument1": 0.078125,
                                 "argument2": {
                                   "type": "minecraft:range_choice",
-                                  "input": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                                  "input": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                                   "min_inclusive": -1000000,
                                   "max_exclusive": 1.5625,
                                   "when_in_range": {
                                     "type": "minecraft:min",
-                                    "argument1": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                                    "argument1": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                                     "argument2": {
                                       "type": "minecraft:mul",
                                       "argument1": 5,
@@ -1906,7 +1906,7 @@
                                                 "argument2": {
                                                   "type": "minecraft:mul",
                                                   "argument1": -0.64,
-                                                  "argument2": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese"
+                                                  "argument2": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese"
                                                 }
                                               },
                                               "min": 0,
@@ -1943,12 +1943,12 @@
                             "when_in_range": -0.078125,
                             "when_out_of_range": {
                               "type": "minecraft:range_choice",
-                              "input": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                              "input": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                               "min_inclusive": -1000000,
                               "max_exclusive": 1.5625,
                               "when_in_range": {
                                 "type": "minecraft:min",
-                                "argument1": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                                "argument1": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                                 "argument2": {
                                   "type": "minecraft:mul",
                                   "argument1": 5,
@@ -2001,7 +2001,7 @@
                                             "argument2": {
                                               "type": "minecraft:mul",
                                               "argument1": -0.64,
-                                              "argument2": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese"
+                                              "argument2": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese"
                                             }
                                           },
                                           "min": 0,
@@ -2053,12 +2053,12 @@
                             "argument1": 0.078125,
                             "argument2": {
                               "type": "minecraft:range_choice",
-                              "input": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                              "input": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                               "min_inclusive": -1000000,
                               "max_exclusive": 1.5625,
                               "when_in_range": {
                                 "type": "minecraft:min",
-                                "argument1": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                                "argument1": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                                 "argument2": {
                                   "type": "minecraft:mul",
                                   "argument1": 5,
@@ -2111,7 +2111,7 @@
                                             "argument2": {
                                               "type": "minecraft:mul",
                                               "argument1": -0.64,
-                                              "argument2": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese"
+                                              "argument2": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese"
                                             }
                                           },
                                           "min": 0,
@@ -2148,12 +2148,12 @@
                         "when_in_range": -0.078125,
                         "when_out_of_range": {
                           "type": "minecraft:range_choice",
-                          "input": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                          "input": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                           "min_inclusive": -1000000,
                           "max_exclusive": 1.5625,
                           "when_in_range": {
                             "type": "minecraft:min",
-                            "argument1": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese",
+                            "argument1": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese",
                             "argument2": {
                               "type": "minecraft:mul",
                               "argument1": 5,
@@ -2206,7 +2206,7 @@
                                         "argument2": {
                                           "type": "minecraft:mul",
                                           "argument1": -0.64,
-                                          "argument2": "yvanchuxiuzhen:legacy/dimensionyaohun/sloped_cheese"
+                                          "argument2": "yvanchuxiuzhen:xiuzhen/dimensionyaohun/sloped_cheese"
                                         }
                                       },
                                       "min": 0,

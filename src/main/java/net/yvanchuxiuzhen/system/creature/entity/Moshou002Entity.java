@@ -94,8 +94,7 @@ public final class Moshou002Entity extends MoshouEntity {
     @Override
     protected void initializeSourceData() {
         if (EntityAttributes.realmName(this).isEmpty()) {
-            CreatureSourceStats.initialize(this, 20, false,
-                    "强劲", "平庸", "平庸", "勉强", "贫弱", "贫弱", "勉强", "强劲", "勉强", "强劲", "贫弱", "平庸", "绝佳");
+            CreatureStats.initialize(this);
             getAttribute(Attributes.FLYING_SPEED).setBaseValue(EntityAttributes.stat(this, Stat.MOVE_SPEED) * 3);
         }
     }

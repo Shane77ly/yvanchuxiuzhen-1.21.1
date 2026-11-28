@@ -71,7 +71,7 @@ public final class Guiguai03Entity extends TamableAnimal implements GeoEntity, A
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        goalSelector.addGoal(1, new SourceFollowOwnerGoal(this, 1, 10, 2, false));
+        goalSelector.addGoal(1, new CompanionFollowOwnerGoal(this, 1, 10, 2, false));
     }
 
     @Override

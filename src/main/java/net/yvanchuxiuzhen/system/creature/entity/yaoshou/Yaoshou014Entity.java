@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 import net.yvanchuxiuzhen.system.creature.api.SpiritBeastBags;
-import net.yvanchuxiuzhen.system.creature.entity.SourceFollowOwnerGoal;
+import net.yvanchuxiuzhen.system.creature.entity.CompanionFollowOwnerGoal;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.Animation;
 import software.bernie.geckolib.animation.PlayState;
@@ -33,7 +33,7 @@ public final class Yaoshou014Entity extends YaoshouEntity {
 
     @Override
     protected void sourceSpawn(ServerLevelAccessor level) {
-        YaoshouShared.initialize(this, 8, "勉强", "勉强", "贫弱", "贫弱", "强劲", "平庸", "强劲", "勉强", "勉强", "勉强", "平庸", "平庸", "强劲");
+        YaoshouShared.initialize(this);
     }
 
     @Override protected void sourceTick() { Yaoshou014Behavior.tick(level(), this); }
@@ -88,7 +88,7 @@ public final class Yaoshou014Entity extends YaoshouEntity {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(1, new SourceFollowOwnerGoal(this, 1, 10, 2, false));
+        goalSelector.addGoal(1, new CompanionFollowOwnerGoal(this, 1, 10, 2, false));
     }
 
     @Override

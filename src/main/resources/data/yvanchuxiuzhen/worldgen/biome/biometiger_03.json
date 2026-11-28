@@ -15,8 +15,8 @@
     [],
     [],
     [
-      "yvanchuxiuzhen:legacy_vanilla/amethyst_geode",
-      "yvanchuxiuzhen:legacy_vanilla/forest_rock"
+      "yvanchuxiuzhen:xiuzhen_biome/amethyst_geode",
+      "yvanchuxiuzhen:xiuzhen_biome/forest_rock"
     ],
     [
       "yvanchuxiuzhen:suijijiegou_05",
@@ -92,11 +92,11 @@
       "minecraft:patch_grass_taiga_2",
       "minecraft:brown_mushroom_taiga",
       "minecraft:red_mushroom_taiga",
-      "yvanchuxiuzhen:legacy_vanilla/lush_caves_ceiling_vegetation",
+      "yvanchuxiuzhen:xiuzhen_biome/lush_caves_ceiling_vegetation",
       "minecraft:cave_vines",
-      "yvanchuxiuzhen:legacy_vanilla/lush_caves_clay",
-      "yvanchuxiuzhen:legacy_vanilla/lush_caves_vegetation",
-      "yvanchuxiuzhen:legacy_vanilla/rooted_azalea_tree",
+      "yvanchuxiuzhen:xiuzhen_biome/lush_caves_clay",
+      "yvanchuxiuzhen:xiuzhen_biome/lush_caves_vegetation",
+      "yvanchuxiuzhen:xiuzhen_biome/rooted_azalea_tree",
       "minecraft:spore_blossom",
       "minecraft:classic_vines_cave_feature",
       "minecraft:patch_sugar_cane",

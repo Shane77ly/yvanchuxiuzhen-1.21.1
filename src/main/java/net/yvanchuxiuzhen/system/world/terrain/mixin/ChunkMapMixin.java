@@ -20,7 +20,7 @@ import net.minecraft.world.level.levelgen.blending.BlendingData;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.yvanchuxiuzhen.system.world.DifuStructureNotifications;
 import net.yvanchuxiuzhen.system.world.terrain.LazySectionProtoChunk;
-import net.yvanchuxiuzhen.system.world.terrain.LegacyDimensionChunkGenerator;
+import net.yvanchuxiuzhen.system.world.terrain.XiuzhenDimensionChunkGenerator;
 import net.yvanchuxiuzhen.system.world.diagnostic.WorldStopRequeueDiagnostics;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -47,7 +47,7 @@ public abstract class ChunkMapMixin {
     private ProtoChunk yvanchuxiuzhen$createEmptyChunk(ChunkPos pos, UpgradeData upgrade, LevelHeightAccessor height,
             Registry<Biome> biomes, BlendingData blending, Operation<ProtoChunk> original) {
         if (((DifuStructureNotifications) level).yvanchuxiuzhen$difuPlacementActive()
-                || level.getChunkSource().getGenerator() instanceof LegacyDimensionChunkGenerator) {
+                || level.getChunkSource().getGenerator() instanceof XiuzhenDimensionChunkGenerator) {
             return new LazySectionProtoChunk(pos, upgrade, height, biomes, blending);
         }
         return original.call(pos, upgrade, height, biomes, blending);
@@ -62,7 +62,7 @@ public abstract class ChunkMapMixin {
             "Lnet/minecraft/world/level/chunk/ChunkGenerator;createState(Lnet/minecraft/core/HolderLookup;Lnet/minecraft/world/level/levelgen/RandomState;J)Lnet/minecraft/world/level/chunk/ChunkGeneratorStructureState;"), require = 1)
     private ChunkGeneratorStructureState yvanchuxiuzhen$createSeededState(ChunkGenerator generator,
             HolderLookup<StructureSet> structureSets, RandomState original, long worldSeed) {
-        if (generator instanceof LegacyDimensionChunkGenerator legacy) {
+        if (generator instanceof XiuzhenDimensionChunkGenerator legacy) {
             randomState = RandomState.create(legacy.generatorSettings().value(),
                     level.registryAccess().lookupOrThrow(Registries.NOISE), legacy.terrainSeed());
             return generator.createState(structureSets, randomState, worldSeed);

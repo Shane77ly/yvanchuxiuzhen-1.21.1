@@ -22,8 +22,7 @@ final class Guiguai02Behavior {
     private Guiguai02Behavior() { }
 
     static void initialize(Guiguai02Entity entity) {
-        CreatureSourceStats.initialize(entity, 1, false, false,
-                "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "强筋");
+        CreatureStats.initialize(entity);
     }
 
     static void touch(Guiguai02Entity entity, Player player) {

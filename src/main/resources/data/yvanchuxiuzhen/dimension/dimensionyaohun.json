@@ -1,7 +1,7 @@
 {
   "type": "yvanchuxiuzhen:dimensionyaohun",
   "generator": {
-    "type": "yvanchuxiuzhen:legacy_dimension",
+    "type": "yvanchuxiuzhen:xiuzhen_dimension",
     "seed": 6901069156277239836,
     "biome_source": {
       "type": "minecraft:multi_noise",

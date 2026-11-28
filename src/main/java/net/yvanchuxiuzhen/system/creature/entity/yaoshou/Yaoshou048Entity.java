@@ -13,7 +13,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 import net.yvanchuxiuzhen.system.creature.api.SpiritBeastBags;
-import net.yvanchuxiuzhen.system.creature.entity.SourceFollowOwnerGoal;
+import net.yvanchuxiuzhen.system.creature.entity.CompanionFollowOwnerGoal;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.Animation;
 import software.bernie.geckolib.animation.PlayState;
@@ -30,7 +30,7 @@ public final class Yaoshou048Entity extends YaoshouEntity {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(1, new SourceFollowOwnerGoal(this, 1, 10, 2, false));
+        goalSelector.addGoal(1, new CompanionFollowOwnerGoal(this, 1, 10, 2, false));
     }
 
     public static AttributeSupplier.Builder attributes(EntityModelRow row) {
@@ -38,7 +38,7 @@ public final class Yaoshou048Entity extends YaoshouEntity {
     }
 
     @Override protected void sourceSpawn(ServerLevelAccessor level) {
-        YaoshouShared.initialize(this, 24, "平庸", "平庸", "平庸", "勉强", "贫弱", "贫弱", "勉强", "绝佳", "勉强", "绝佳", "贫弱", "贫弱", "贫弱");
+        YaoshouShared.initialize(this);
     }
     @Override protected void sourceTick() { Yaoshou048Behavior.tick(level(), this); }
     @Override protected void sourceHurt(DamageSource source, float amount) { Yaoshou037054Support.hurt(this, source, "animation.yaoshou048.attacked"); }

@@ -20,8 +20,8 @@
   "features": [
     [],
     [
-      "yvanchuxiuzhen:legacy_vanilla/lake_lava_underground",
-      "yvanchuxiuzhen:legacy_vanilla/lake_lava_surface"
+      "yvanchuxiuzhen:xiuzhen_biome/lake_lava_underground",
+      "yvanchuxiuzhen:xiuzhen_biome/lake_lava_surface"
     ],
     [],
     [
@@ -29,7 +29,7 @@
       "yvanchuxiuzhen:suijijiegou_06"
     ],
     [
-      "yvanchuxiuzhen:legacy_vanilla/desert_well",
+      "yvanchuxiuzhen:xiuzhen_biome/desert_well",
       "yvanchuxiuzhen:evilspirittree_01",
       "yvanchuxiuzhen:evilspirittree_02",
       "yvanchuxiuzhen:evilspirittree_03",

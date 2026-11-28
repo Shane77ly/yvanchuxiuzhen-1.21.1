@@ -20,11 +20,11 @@
   "features": [
     [],
     [
-      "yvanchuxiuzhen:legacy_vanilla/lake_lava_underground",
-      "yvanchuxiuzhen:legacy_vanilla/lake_lava_surface"
+      "yvanchuxiuzhen:xiuzhen_biome/lake_lava_underground",
+      "yvanchuxiuzhen:xiuzhen_biome/lake_lava_surface"
     ],
     [
-      "yvanchuxiuzhen:legacy_vanilla/large_dripstone"
+      "yvanchuxiuzhen:xiuzhen_biome/large_dripstone"
     ],
     [
       "yvanchuxiuzhen:suijijiegou_05",
@@ -97,8 +97,8 @@
       "yvanchuxiuzhen:seagrass_biomelong_03",
       "yvanchuxiuzhen:flower_biomelong_03",
       "yvanchuxiuzhen:patch_sugar_cane_biomelong_03",
-      "yvanchuxiuzhen:legacy_vanilla/bamboo",
-      "yvanchuxiuzhen:legacy_vanilla/bamboo_vegetation",
+      "yvanchuxiuzhen:xiuzhen_biome/bamboo",
+      "yvanchuxiuzhen:xiuzhen_biome/bamboo_vegetation",
       "yvanchuxiuzhen:nichanggrass_06"
     ],
     [

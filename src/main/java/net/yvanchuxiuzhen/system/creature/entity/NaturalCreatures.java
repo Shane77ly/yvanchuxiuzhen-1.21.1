@@ -23,7 +23,7 @@ import net.yvanchuxiuzhen.system.creature.entity.xiuzhe.Xiuzhe0101Entity;
 /** 魔兽、桃木精与修者的工厂、来源刷怪蛋和生成位置规则。 */
 public final class NaturalCreatures {
     private static final TagKey<Block> GRASS_MATERIAL = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "legacy_grass_material"));
+            ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "xiuzhen_grass_material"));
     private NaturalCreatures() { }
 
     public static List<EntityModelRow> models() {

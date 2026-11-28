@@ -20,8 +20,8 @@
   "features": [
     [],
     [
-      "yvanchuxiuzhen:legacy_vanilla/lake_lava_underground",
-      "yvanchuxiuzhen:legacy_vanilla/lake_lava_surface"
+      "yvanchuxiuzhen:xiuzhen_biome/lake_lava_underground",
+      "yvanchuxiuzhen:xiuzhen_biome/lake_lava_surface"
     ],
     [],
     [
@@ -92,7 +92,7 @@
       "yvanchuxiuzhen:seagrass_biometiger_04",
       "yvanchuxiuzhen:flower_biometiger_04",
       "yvanchuxiuzhen:patch_sugar_cane_biometiger_04",
-      "yvanchuxiuzhen:legacy_vanilla/trees_jungle",
+      "yvanchuxiuzhen:xiuzhen_biome/trees_jungle",
       "minecraft:patch_grass_jungle",
       "yvanchuxiuzhen:nichanggrass_06"
     ],

@@ -98,7 +98,7 @@ public final class ButterflyEntity extends TamableAnimal implements GeoEntity, A
         goalSelector.addGoal(2, new RandomLookAroundGoal(this));
         targetSelector.addGoal(3, new OwnerHurtTargetGoal(this));
         goalSelector.addGoal(4, new OwnerHurtByTargetGoal(this));
-        goalSelector.addGoal(5, new SourceFollowOwnerGoal(this, 1, 10, 2, false));
+        goalSelector.addGoal(5, new CompanionFollowOwnerGoal(this, 1, 10, 2, false));
         targetSelector.addGoal(6, new HurtByTargetGoal(this).setAlertOthers());
         goalSelector.addGoal(7, new ContactAttack());
         goalSelector.addGoal(8, new TemptGoal(this, 1.5, Ingredient.of(Items.HONEY_BOTTLE), false));
