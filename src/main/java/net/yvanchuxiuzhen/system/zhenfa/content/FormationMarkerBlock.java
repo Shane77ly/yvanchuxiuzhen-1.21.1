@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.system.zhenfa.content;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -27,7 +26,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
@@ -68,9 +66,6 @@ public final class FormationMarkerBlock extends ContentBlock implements EntityBl
         }
         if (!marker.compass() && !player.isShiftKeyDown()) marker.animation(1);
         return InteractionResult.SUCCESS;
-    }
-    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        return kind.endsWith("luopan") ? List.of(new ItemStack(this)) : List.of();
     }
     @Override protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int parameter) {
         super.triggerEvent(state, level, pos, id, parameter);

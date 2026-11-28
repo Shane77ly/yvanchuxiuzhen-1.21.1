@@ -213,7 +213,7 @@ public final class ContentTables {
     /** 来源的 SwordItem(tier, 攻击, 攻速) 等价于 1.21.1 的属性组件；耐久为 0 的工具不可损坏。 */
     private static Item tool(ItemRow row, List<Component> tooltip) {
         ItemRow.Tool tool = row.tool().orElseThrow();
-        LegacyTier tier = LegacyTier.of(tool.tier());
+        ToolTierDefinition tier = ToolTierDefinition.of(tool.tier());
         Item.Properties properties = properties(row);
         if (tier.uses() == 0) {
             properties.component(DataComponents.UNBREAKABLE, new Unbreakable(false));
@@ -243,7 +243,7 @@ public final class ContentTables {
         byType.put(ArmorItem.Type.CHESTPLATE, defense.get(2));
         byType.put(ArmorItem.Type.HELMET, defense.get(3));
         return new ArmorMaterial(byType, row.enchantability(), BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY),
-                () -> LegacyTier.ingredient(row.repair().orElse(List.of())),
+                () -> ToolTierDefinition.ingredient(row.repair().orElse(List.of())),
                 row.animated() ? List.of() : List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, row.texture()))),
                 row.toughness(), row.knockback());
     }

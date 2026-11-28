@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.collection.decor;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
@@ -34,10 +32,6 @@ public class UtilityFurnitureBlock extends ContentBlock implements EntityBlock {
 
     public UtilityFurnitureBlock(BlockTraits traits, UtilityFurnitureVariant variant) { super(traits); this.variant = variant; }
     @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new UtilityFurnitureBlockEntity(variant, pos, state); }
-    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(new ItemStack(this)) : drops;
-    }
 
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);

@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.system.liandan.content;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Containers;
@@ -20,7 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
@@ -47,12 +45,6 @@ public class MedicineContainerBlock extends ContentBlock implements EntityBlock 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new MedicineContainerBlockEntity(pos, state);
-    }
-
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(ItemStack.EMPTY) : drops;
     }
 
     @Override

@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.yvanchuxiuzhen.platform.content.LegacyContainerMove;
+import net.yvanchuxiuzhen.platform.content.FilteredContainerMove;
 import net.yvanchuxiuzhen.platform.content.SeamlessMenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -100,7 +100,7 @@ public final class HerbAnalysisMenu extends AbstractContainerMenu {
 
     @Override
     protected boolean moveItemStackTo(ItemStack stack, int start, int end, boolean reverse) {
-        return LegacyContainerMove.moveItemStackTo(slots, stack, start, end, reverse);
+        return FilteredContainerMove.moveItemStackTo(slots, stack, start, end, reverse);
     }
 
     @Override

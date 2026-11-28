@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.system.plant;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -13,7 +12,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.WaterloggedContentBlock;
@@ -27,13 +25,6 @@ public class LegumeSupportBlock extends WaterloggedContentBlock {
         super(traits);
         this.crop = crop;
         this.stage = stage;
-    }
-
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        ItemStack fallback = crop.drop(stage);
-        return drops.isEmpty() && !fallback.isEmpty() ? List.of(fallback) : drops;
     }
 
     public static final class Growing extends LegumeSupportBlock implements BonemealableBlock {

@@ -1,9 +1,5 @@
 package net.yvanchuxiuzhen.system.plant;
 
-import java.util.List;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentFlower;
 
@@ -18,9 +14,4 @@ abstract class GrainBlock extends ContentFlower {
         this.mature = mature;
     }
 
-    @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(crop.drop(mature)) : drops;
-    }
 }

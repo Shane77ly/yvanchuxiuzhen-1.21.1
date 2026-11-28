@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.system.npc.content;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
@@ -16,7 +15,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
@@ -41,7 +39,6 @@ public final class QiankunmentuBlock extends ContentBlock implements EntityBlock
         if (level.getBlockEntity(pos) instanceof QiankunmentuBlockEntity entity) entity.interact(player);
         return ItemInteractionResult.SUCCESS;
     }
-    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) { return List.of(); }
     @Override protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int parameter) {
         super.triggerEvent(state, level, pos, id, parameter);
         BlockEntity entity = level.getBlockEntity(pos);

@@ -20,7 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.yvanchuxiuzhen.platform.content.ContentSword;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.system.combat.api.DamageCategory;
 import net.yvanchuxiuzhen.system.combat.api.SpellDamage;
 import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
@@ -28,7 +28,7 @@ import net.yvanchuxiuzhen.system.relation.api.Relations;
 
 /** 覆风法宝的范围伤害、击退与冷却；敌友和法术伤害分别交给关系、战斗系统结算。 */
 public final class Fabao011Item extends ContentSword {
-    public Fabao011Item(LegacyTier tier, Properties properties, List<Component> tooltip) {
+    public Fabao011Item(ToolTierDefinition tier, Properties properties, List<Component> tooltip) {
         super(tier, properties, tooltip, false);
     }
 

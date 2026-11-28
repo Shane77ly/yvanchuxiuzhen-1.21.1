@@ -53,7 +53,7 @@ final class ContentBlocks {
             case "double_plant" -> new ContentDoublePlant(traits);
             case "button" -> new ContentButton(traits, setType(row, "button", BlockSetType.OAK));
             case "pressure_plate" -> new ContentPressurePlate(traits, setType(row, "plate",
-                    row.identity().material().equals("WOOD") ? BlockSetType.OAK : BlockSetType.STONE));
+                    row.identity().ignitedByLava().orElse(false) ? BlockSetType.OAK : BlockSetType.STONE));
             case "door" -> new ContentDoor(traits, setType(row, "door", metalOr(row)));
             case "trapdoor" -> new ContentTrapDoor(traits, setType(row, "trapdoor", metalOr(row)));
             default -> {
@@ -67,7 +67,7 @@ final class ContentBlocks {
     }
 
     private static BlockSetType metalOr(BlockRow row) {
-        return row.identity().material().equals("METAL") ? BlockSetType.IRON : BlockSetType.OAK;
+        return "METAL".equals(row.identity().mapColor()) ? BlockSetType.IRON : BlockSetType.OAK;
     }
 
     /**
@@ -78,8 +78,8 @@ final class ContentBlocks {
         String soundName = row.identity().sound().left()
                 .orElseThrow(() -> new IllegalArgumentException("模板方块不支持自定义音效：" + row.id()));
         String name = "yvanchuxiuzhen_" + use + "_" + base.name() + "_" + soundName.toLowerCase();
-        SoundType sound = LegacyTables.SOUND_TYPES.get(soundName);
-        return SET_TYPES.computeIfAbsent(name, key -> LegacyTables.setType(key, base, sound,
+        SoundType sound = BlockPropertyTables.SOUND_TYPES.get(soundName);
+        return SET_TYPES.computeIfAbsent(name, key -> BlockPropertyTables.setType(key, base, sound,
                 use.equals("plate") ? BlockSetType.PressurePlateSensitivity.EVERYTHING : base.pressurePlateSensitivity()));
     }
 }

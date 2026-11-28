@@ -66,21 +66,21 @@ public final class BlockTraits {
         return row.state().states().contains("AXIS");
     }
 
-    /** 由构造器的 Properties 链还原 1.21.1 的 Properties。 */
+    /** 由内容表声明的 1.21.1 原生字段构造 BlockBehaviour.Properties。 */
     public BlockBehaviour.Properties properties() {
         BlockRow.Physics physics = row.physics();
-        LegacyTables.MaterialRule material = LegacyTables.MATERIALS.get(row.identity().material());
-        if (material == null) {
-            throw new IllegalArgumentException("未知材质 " + row.identity().material() + "：" + row.id());
+        MapColor color = BlockPropertyTables.MAP_COLORS.get(row.identity().mapColor());
+        if (color == null) {
+            throw new IllegalArgumentException("未知地图颜色 " + row.identity().mapColor() + "：" + row.id());
         }
-        MapColor color = row.identity().mapColor().map(name -> LegacyTables.MAP_COLORS.get(name)).orElse(material.color());
-        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(color).pushReaction(material.pushReaction());
-        if (material.ignitedByLava()) {
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(color);
+        if (row.identity().ignitedByLava().orElse(false)) {
             properties.ignitedByLava();
         }
-        if (material.replaceable()) {
+        if (row.identity().replaceable().orElse(false)) {
             properties.replaceable();
         }
+        row.state().pushReaction().map(PushReaction::valueOf).ifPresent(properties::pushReaction);
         properties.sound(sound());
         physics.strength().ifPresent(strength -> properties.strength(strength.get(0), strength.get(1)));
         if (physics.instabreak().orElse(false)) {
@@ -124,13 +124,13 @@ public final class BlockTraits {
     public SoundType sound() {
         return row.identity().sound().map(
                 name -> {
-                    SoundType type = LegacyTables.SOUND_TYPES.get(name);
+                    SoundType type = BlockPropertyTables.SOUND_TYPES.get(name);
                     if (type == null) {
                         throw new IllegalArgumentException("未知音效 " + name + "：" + row.id());
                     }
                     return type;
                 },
-                LegacyTables::customSound);
+                BlockPropertyTables::customSound);
     }
 
     public void addStates(StateDefinition.Builder<Block, BlockState> builder) {
@@ -279,7 +279,7 @@ public final class BlockTraits {
                 case "TieredItem" -> held.getItem() instanceof TieredItem;
                 default -> throw new IllegalArgumentException("未知挖掘工具类 " + rule.tool() + "：" + row.id());
             };
-            return matches && LegacyTables.toolLevel(((TieredItem) held.getItem()).getTier()) >= rule.level();
+            return matches && BlockPropertyTables.toolLevel(((TieredItem) held.getItem()).getTier()) >= rule.level();
         }).orElse(null);
     }
 }

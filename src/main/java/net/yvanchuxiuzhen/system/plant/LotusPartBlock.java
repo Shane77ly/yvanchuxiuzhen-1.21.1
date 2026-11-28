@@ -1,13 +1,9 @@
 package net.yvanchuxiuzhen.system.plant;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
 import net.yvanchuxiuzhen.platform.content.block.WaterloggedContentBlock;
@@ -25,12 +21,6 @@ public final class LotusPartBlock extends ContentBlock {
         LotusGrowth.checkSupport(level, pos);
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(LotusGrowth.item("shicai_00801", 4)) : drops;
-    }
-
     public static final class Waterlogged extends WaterloggedContentBlock {
         private final boolean leaf;
 
@@ -46,11 +36,5 @@ public final class LotusPartBlock extends ContentBlock {
             LotusGrowth.checkSupport(level, pos);
         }
 
-        @Override
-        protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-            List<ItemStack> drops = super.getDrops(state, params);
-            if (!drops.isEmpty()) return drops;
-            return leaf ? List.of(new ItemStack(Blocks.LILY_PAD)) : List.of(ItemStack.EMPTY);
-        }
     }
 }
