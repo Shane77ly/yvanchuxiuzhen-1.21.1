@@ -161,7 +161,7 @@ final class TianqveWorldgenCheck extends SystemCheck {
                 level.setBlock(position, Blocks.WATER.defaultBlockState(), 18);
             }
             ConfiguredFeature<?, ?> feature = configured.getOptional(id("tree_biometianqve_04")).orElseThrow();
-            expect("内联树使用来源生成类型", id("legacy_tree"), BuiltInRegistries.FEATURE.getKey(feature.feature()));
+            expect("内联树使用来源生成类型", id("world_tree"), BuiltInRegistries.FEATURE.getKey(feature.feature()));
             expectTrue("来源内联树在受控水体中实际生成", feature.place(level, generator, RandomSource.create(0L), ORIGIN));
             expectTrue("来源树干实际替换水体", level.getBlockState(ORIGIN).is(Blocks.OAK_LOG));
             expectTrue("来源树干将草方块转成泥土", level.getBlockState(ORIGIN.below()).is(Blocks.DIRT));

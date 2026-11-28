@@ -28,7 +28,7 @@ import net.yvanchuxiuzhen.system.creature.item.Yaoshou014Skill03Item;
 public final class YaoshouCreatures {
     private static final Set<String> INTEGRATED = Set.of("yaoshou_001", "yaoshou_002", "yaoshou_003", "yaoshou_004", "yaoshou_005", "yaoshou_006", "yaoshou_007", "yaoshou_008", "yaoshou_009", "yaoshou_010", "yaoshou_011", "yaoshou_012", "yaoshou_013", "yaoshou_014", "yaoshou_015", "yaoshou_016", "yaoshou_017", "yaoshou_018", "yaoshou_019", "yaoshou_020", "yaoshou_021", "yaoshou_022", "yaoshou_023", "yaoshou_024", "yaoshou_025", "yaoshou_026", "yaoshou_027", "yaoshou_028", "yaoshou_029", "yaoshou_030", "yaoshou_031", "yaoshou_032", "yaoshou_033", "yaoshou_035", "yaoshou_036", "yaoshou_037", "yaoshou_038", "yaoshou_039", "yaoshou_040", "yaoshou_041", "yaoshou_042", "yaoshou_043", "yaoshou_045", "yaoshou_046", "yaoshou_047", "yaoshou_048", "yaoshou_049", "yaoshou_050", "yaoshou_051", "yaoshou_052", "yaoshou_053", "yaoshou_054");
     private static final TagKey<Block> GRASS_MATERIAL = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "legacy_grass_material"));
+            ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "xiuzhen_grass_material"));
 
     private YaoshouCreatures() { }
 

@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 来源规则检查树干下方空气，随后在当前树干位置写入默认方块。 */
-final class TrunkReplacementTreeDecorator extends SourceTreeDecorator {
+final class TrunkReplacementTreeDecorator extends XiuzhenTreeDecorator {
     TrunkReplacementTreeDecorator(Supplier<BlockState> state) {
         super(state);
     }

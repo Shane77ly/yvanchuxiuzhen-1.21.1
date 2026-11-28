@@ -35,7 +35,7 @@ public final class LegumePlanting {
                 BlockState state = crop.block(1).defaultBlockState();
                 context.getLevel().setBlock(plantPos, state, Block.UPDATE_ALL);
                 context.getLevel().setBlock(plantPos, state.setValue(BlockStateProperties.HORIZONTAL_FACING,
-                        randomLegacyFacing()), Block.UPDATE_ALL);
+                        randomHorizontalFacing()), Block.UPDATE_ALL);
                 context.getItemInHand().shrink(1);
             }
             return InteractionResult.SUCCESS;
@@ -48,7 +48,7 @@ public final class LegumePlanting {
         return InteractionResult.SUCCESS;
     }
 
-    private static Direction randomLegacyFacing() {
+    private static Direction randomHorizontalFacing() {
         if (Math.random() < 0.25) return Direction.NORTH;
         if (Math.random() < 0.333) return Direction.SOUTH;
         if (Math.random() < 0.5) return Direction.WEST;

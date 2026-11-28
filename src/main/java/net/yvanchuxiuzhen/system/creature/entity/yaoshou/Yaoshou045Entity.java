@@ -28,7 +28,7 @@ public final class Yaoshou045Entity extends YaoshouEntity {
 
     @Override
     protected void sourceSpawn(ServerLevelAccessor level) {
-        YaoshouShared.initialize(this, 7, "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "贫弱", "强劲", "勉强", "贫弱", "勉强", "贫弱", "贫弱", "勉强");
+        YaoshouShared.initialize(this);
     }
 
     @Override

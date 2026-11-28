@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 逐叶以四分之一概率向下生成最多五格来源默认方块。 */
-final class HangingTreeDecorator extends SourceTreeDecorator {
+final class HangingTreeDecorator extends XiuzhenTreeDecorator {
     HangingTreeDecorator(Supplier<BlockState> state) {
         super(state);
     }

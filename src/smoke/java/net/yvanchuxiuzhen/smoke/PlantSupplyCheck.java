@@ -35,7 +35,7 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.storage.LevelResource;
 import net.yvanchuxiuzhen.platform.ModId;
-import net.yvanchuxiuzhen.system.world.terrain.LegacyDimensionChunkGenerator;
+import net.yvanchuxiuzhen.system.world.terrain.XiuzhenDimensionChunkGenerator;
 
 /** 在有界新区块中分开核对地表、原生装饰与可交给生存采收的方块。 */
 final class PlantSupplyCheck extends SystemCheck {
@@ -156,7 +156,7 @@ final class PlantSupplyCheck extends SystemCheck {
             finish();
             return;
         }
-        LegacyDimensionChunkGenerator generator = (LegacyDimensionChunkGenerator) level.getChunkSource().getGenerator();
+        XiuzhenDimensionChunkGenerator generator = (XiuzhenDimensionChunkGenerator) level.getChunkSource().getGenerator();
         if (peach != null && (level.getSeed() != REPLAY_SEED || generator.terrainSeed() != RENJIAN_TERRAIN_SEED)) {
             fail("固定桃林要求世界种子 " + REPLAY_SEED + " 和人间地形种子 " + RENJIAN_TERRAIN_SEED);
             finish();
@@ -182,7 +182,7 @@ final class PlantSupplyCheck extends SystemCheck {
     }
 
     private void locateReplayPeach(ServerLevel level) {
-        LegacyDimensionChunkGenerator generator = (LegacyDimensionChunkGenerator) level.getChunkSource().getGenerator();
+        XiuzhenDimensionChunkGenerator generator = (XiuzhenDimensionChunkGenerator) level.getChunkSource().getGenerator();
         RandomState state = level.getChunkSource().randomState();
         BiomeManager predicted = level.getBiomeManager().withDifferentSource(
                 (x, y, z) -> generator.getBiomeSource().getNoiseBiome(x, y, z, state.sampler()));
@@ -217,7 +217,7 @@ final class PlantSupplyCheck extends SystemCheck {
     }
 
     private void locate(ServerLevel level, Supply supply) {
-        LegacyDimensionChunkGenerator generator = (LegacyDimensionChunkGenerator) level.getChunkSource().getGenerator();
+        XiuzhenDimensionChunkGenerator generator = (XiuzhenDimensionChunkGenerator) level.getChunkSource().getGenerator();
         RandomState state = level.getChunkSource().randomState();
         BiomeManager predictedBiomes = level.getBiomeManager().withDifferentSource(
                 (x, y, z) -> generator.getBiomeSource().getNoiseBiome(x, y, z, state.sampler()));
@@ -291,7 +291,7 @@ final class PlantSupplyCheck extends SystemCheck {
         throw new IllegalStateException("在人间道地物顺序中缺少 " + supply.feature());
     }
 
-    private static Candidate predict(ServerLevel level, LegacyDimensionChunkGenerator generator, RandomState state,
+    private static Candidate predict(ServerLevel level, XiuzhenDimensionChunkGenerator generator, RandomState state,
             BiomeManager biomes, Supply supply, FeatureSeed feature, ChunkPos chunk) {
         // 使用与原生装饰相同的独立地物随机流；只用于筛点，不读写区块或推进服务器随机流。
         WorldgenRandom random = new WorldgenRandom(new XoroshiroRandomSource(0));

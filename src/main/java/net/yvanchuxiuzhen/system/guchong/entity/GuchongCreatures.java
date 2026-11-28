@@ -17,7 +17,7 @@ import net.yvanchuxiuzhen.platform.ModId;
 /** 01、03、04号蛊虫的独立工厂、来源属性和03/04地面生成规则。 */
 public final class GuchongCreatures {
     private static final TagKey<Block> GRASS_MATERIAL = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "legacy_grass_material"));
+            ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "xiuzhen_grass_material"));
 
     private GuchongCreatures() { }
 

@@ -101,7 +101,7 @@ public final class Organism09Entity extends TamableAnimal implements GeoEntity, 
         targetSelector.addGoal(6, new HurtByTargetGoal(this));
         targetSelector.addGoal(7, new OwnerHurtTargetGoal(this));
         goalSelector.addGoal(8, new OwnerHurtByTargetGoal(this));
-        goalSelector.addGoal(9, new SourceFollowOwnerGoal(this, 1, 10, 2, false));
+        goalSelector.addGoal(9, new CompanionFollowOwnerGoal(this, 1, 10, 2, false));
     }
 
     public static AttributeSupplier.Builder attributes(EntityModelRow row) {

@@ -68,7 +68,7 @@ public final class Yaoshou029Entity extends YaoshouEntity {
 
     @Override
     protected void sourceSpawn(ServerLevelAccessor level) {
-        if (YaoshouShared.initialize(this, 14, "勉强", "勉强", "平庸", "勉强", "勉强", "贫弱", "勉强", "勉强", "强劲", "勉强", "勉强", "勉强", "平庸")) {
+        if (YaoshouShared.initialize(this)) {
             getAttribute(NeoForgeMod.SWIM_SPEED).setBaseValue(EntityAttributes.stat(this, Stat.MOVE_SPEED) * 6.5);
         }
     }

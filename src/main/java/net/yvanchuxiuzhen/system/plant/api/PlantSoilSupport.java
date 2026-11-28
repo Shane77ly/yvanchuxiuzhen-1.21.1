@@ -4,7 +4,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
-import net.yvanchuxiuzhen.system.plant.SourcePlantSoilBlock;
+import net.yvanchuxiuzhen.system.plant.SpiritSoilBlock;
 
 /** Decor保留土壤注册与资产，Plant提供来源种植规则和只读支持查询。 */
 public final class PlantSoilSupport {
@@ -12,10 +12,10 @@ public final class PlantSoilSupport {
     }
 
     public static Block create(BlockTraits traits) {
-        return ContentBlock.create(traits, SourcePlantSoilBlock::new);
+        return ContentBlock.create(traits, SpiritSoilBlock::new);
     }
 
     public static boolean supports(BlockState soil, BlockState plant) {
-        return soil.getBlock() instanceof SourcePlantSoilBlock && SourcePlantSoilBlock.supports(plant);
+        return soil.getBlock() instanceof SpiritSoilBlock && SpiritSoilBlock.supports(plant);
     }
 }

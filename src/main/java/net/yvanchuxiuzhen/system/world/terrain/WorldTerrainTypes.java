@@ -16,10 +16,10 @@ public final class WorldTerrainTypes {
             DeferredRegister.create(Registries.CHUNK_GENERATOR, ModId.VALUE);
 
     static {
-        DENSITY_TYPES.register("legacy_terrain_spline", () -> LegacyTerrainSpline.CODEC.codec());
-        DENSITY_TYPES.register("legacy_blended_noise", () -> LegacyBlendedNoise.CODEC.codec());
-        DENSITY_TYPES.register("legacy_noise_slide", () -> LegacyNoiseSlide.CODEC.codec());
-        GENERATORS.register("legacy_dimension", () -> LegacyDimensionChunkGenerator.CODEC);
+        DENSITY_TYPES.register("xiuzhen_terrain_spline", () -> XiuzhenTerrainSpline.CODEC.codec());
+        DENSITY_TYPES.register("xiuzhen_blended_noise", () -> XiuzhenBlendedNoise.CODEC.codec());
+        DENSITY_TYPES.register("xiuzhen_noise_slide", () -> XiuzhenNoiseSlide.CODEC.codec());
+        GENERATORS.register("xiuzhen_dimension", () -> XiuzhenDimensionChunkGenerator.CODEC);
     }
 
     private WorldTerrainTypes() {

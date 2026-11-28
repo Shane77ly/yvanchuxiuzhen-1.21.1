@@ -67,7 +67,7 @@ public final class WorldSetup {
         WorldTreeDecorators.register(modBus);
         WorldTemplateFeatures.register(modBus);
         NativeWorldFeatures.register(modBus);
-        LegacyBiomeFeatures.register(modBus);
+        XiuzhenBiomeFeatures.register(modBus);
         WorldTerrainTypes.register(modBus);
         SpringFluids.register(modBus);
         QuicksandFluids.register(modBus);

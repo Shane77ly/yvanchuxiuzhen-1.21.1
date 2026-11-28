@@ -78,26 +78,7 @@ public final class Yaoshou01701Entity extends Animal implements GeoEntity, Anima
     }
     @Override public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData data) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
-        if (EntityAttributes.realmName(this).isEmpty()) {
-            double number = EntityAttributes.level(this) < 1 ? 1 : EntityAttributes.level(this);
-            getAttribute(YaoshouAttributes.SIZE).setBaseValue((new Random().nextInt(31) + 70) * 0.01 + (number / 4) * 0.1);
-            Stat[] stats = {Stat.HEALTH_MAX, Stat.HEALTH_REC, Stat.POWER_MAX, Stat.POWER_REC, Stat.SOUL_MAX, Stat.SOUL_REC,
-                    Stat.ATTACK, Stat.ATTACK_DEF, Stat.MANA_ATT, Stat.MANA_DEF, Stat.SOUL_ATT, Stat.SOUL_DEF, Stat.MOVE_SPEED};
-            String[] ratings = {"勉强", "贫弱", "贫弱", "勉强", "贫弱", "贫弱", "平庸", "贫弱", "勉强", "贫弱", "强劲", "贫弱", "贫弱"};
-            double maxExp = EntityAttributes.experienceMax(this);
-            if (number <= 40 && maxExp < 1) { maxExp = 100; for (int index = 1; index <= (int) number; index++) maxExp += index * index * 10 + 10; }
-            double finalMaxExp = maxExp;
-            EntityAttributes.update(this, current -> {
-                EntityStats updated = current.withLevel(number).withExperienceMax(finalMaxExp);
-                for (int index = 0; index < stats.length; index++) updated = updated.withRating(stats[index], ratings[index]);
-                return updated;
-            });
-            YaoshouShared.updateLevelName(this, number);
-            YaoshouShared.calculateAttributes(this, number);
-            YaoshouShared.initializeCharacter(this, CreatureData.state(this));
-            String team = getType().builtInRegistryHolder().key().location().toString().replace(':', '_');
-            Relations.setTeam(this, team); Relations.addFriendlyTeam(this, team);
-        }
+        YaoshouShared.initializeMob(this);
         return result;
     }
     @Override public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob partner) { Yaoshou01701Entity result = (Yaoshou01701Entity) getType().create(level); result.finalizeSpawn(level, level.getCurrentDifficultyAt(result.blockPosition()), MobSpawnType.BREEDING, null); return result; }

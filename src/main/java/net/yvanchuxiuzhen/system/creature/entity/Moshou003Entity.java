@@ -9,7 +9,6 @@ public final class Moshou003Entity extends MoshouEntity {
     @Override protected double meleeSpeed() { return 1.6; }
     @Override protected boolean hasFloatGoal() { return false; }
     @Override protected void initializeSourceData() {
-        CreatureSourceStats.initialize(this, 7, false,
-                "强劲", "平庸", "平庸", "勉强", "贫弱", "贫弱", "勉强", "强劲", "勉强", "强劲", "贫弱", "平庸", "贫弱");
+        CreatureStats.initialize(this);
     }
 }

@@ -12,7 +12,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 import net.yvanchuxiuzhen.system.creature.api.SpiritBeastBags;
-import net.yvanchuxiuzhen.system.creature.entity.SourceFollowOwnerGoal;
+import net.yvanchuxiuzhen.system.creature.entity.CompanionFollowOwnerGoal;
 
 /** 036号妖兽的来源身份、初始化、生命周期与逐刻行为。 */
 public final class Yaoshou036Entity extends YaoshouEntity {
@@ -23,11 +23,11 @@ public final class Yaoshou036Entity extends YaoshouEntity {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(1, new SourceFollowOwnerGoal(this, 1, 10, 2, false));
+        goalSelector.addGoal(1, new CompanionFollowOwnerGoal(this, 1, 10, 2, false));
     }
 
     @Override protected void sourceSpawn(ServerLevelAccessor level) {
-        YaoshouShared.initialize(this, 20, "强劲", "贫弱", "勉强", "贫弱", "贫弱", "贫弱", "强劲", "平庸", "勉强", "平庸", "贫弱", "贫弱", "勉强");
+        YaoshouShared.initialize(this);
     }
 
     @Override protected void sourceTick() { Yaoshou036Behavior.tick(this); }

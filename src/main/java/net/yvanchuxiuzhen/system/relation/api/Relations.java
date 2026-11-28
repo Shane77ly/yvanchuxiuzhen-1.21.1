@@ -246,8 +246,8 @@ public final class Relations {
         }
     }
 
-    /** 将旧目标版本灵纹实体的独立计数迁入友表，不覆盖已有新格式字段。 */
-    public static void restoreLegacyRune(Entity entity, int count, String owner) {
+    /** 将独立灵纹实体的计数迁入友表，不覆盖已有新格式字段。 */
+    public static void restoreSpiritRune(Entity entity, int count, String owner) {
         Allegiance friends = entityAllegiance(entity);
         if (!friends.hasFriendKey("lingwennum")) {
             friends.setFriendInt("lingwennum", count);

@@ -16,7 +16,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 import net.yvanchuxiuzhen.system.creature.api.SpiritBeastBags;
-import net.yvanchuxiuzhen.system.creature.entity.SourceFollowOwnerGoal;
+import net.yvanchuxiuzhen.system.creature.entity.CompanionFollowOwnerGoal;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.animation.Animation;
 import software.bernie.geckolib.animation.PlayState;
@@ -45,7 +45,7 @@ public final class Yaoshou023Entity extends YaoshouEntity {
 
     @Override
     protected void registerGoals() {
-        goalSelector.addGoal(1, new SourceFollowOwnerGoal(this, 1, 10, 2, false));
+        goalSelector.addGoal(1, new CompanionFollowOwnerGoal(this, 1, 10, 2, false));
     }
 
     @Override
@@ -84,8 +84,7 @@ public final class Yaoshou023Entity extends YaoshouEntity {
 
     @Override
     protected void sourceSpawn(ServerLevelAccessor level) {
-        if (YaoshouShared.initialize(this, 8,
-                "勉强", "贫弱", "勉强", "平庸", "勉强", "贫弱", "勉强", "贫弱", "强劲", "平庸", "贫弱", "贫弱", "强劲")) {
+        if (YaoshouShared.initialize(this)) {
             getAttribute(Attributes.FLYING_SPEED)
                     .setBaseValue(EntityAttributes.stat(this, Stat.MOVE_SPEED) * 0.7);
         }

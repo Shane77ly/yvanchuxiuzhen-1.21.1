@@ -134,8 +134,7 @@ public final class Guiguai01Entity extends Monster implements GeoEntity, Animate
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, SpawnGroupData data) {
         SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
-        CreatureSourceStats.initialize(this, 3, false, false,
-                "勉强", "贫弱", "贫弱", "贫弱", "平庸", "平庸", "贫弱", "勉强", "勉强", "平庸", "强劲", "平庸", "勉强");
+        CreatureStats.initialize(this);
         return result;
     }
 

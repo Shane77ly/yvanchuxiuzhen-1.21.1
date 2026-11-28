@@ -24,7 +24,7 @@ import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 /** Organism09–12的独立实体工厂、刷怪蛋、属性与原生刷怪位置规则。 */
 public final class Organisms {
     private static final TagKey<Block> GRASS_MATERIAL = TagKey.create(Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "legacy_grass_material"));
+            ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "xiuzhen_grass_material"));
 
     private Organisms() { }
 

@@ -6,7 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 整树五分之一概率进入低三层树干的四向默认方块装饰。 */
-final class LowerTrunkFruitDecorator extends SourceTreeDecorator {
+final class LowerTrunkFruitDecorator extends XiuzhenTreeDecorator {
     LowerTrunkFruitDecorator(Supplier<BlockState> state) {
         super(state);
     }

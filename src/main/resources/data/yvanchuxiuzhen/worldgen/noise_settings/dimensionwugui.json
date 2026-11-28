@@ -757,7 +757,7 @@
     "ridges": "minecraft:overworld/ridges",
     "continents": "minecraft:overworld/continents",
     "erosion": "minecraft:overworld/erosion",
-    "depth": "yvanchuxiuzhen:legacy/dimensionwugui/depth",
+    "depth": "yvanchuxiuzhen:xiuzhen/dimensionwugui/depth",
     "initial_density_without_jaggedness": {
       "type": "minecraft:mul",
       "argument1": 4,
@@ -765,10 +765,10 @@
         "type": "minecraft:quarter_negative",
         "argument": {
           "type": "minecraft:mul",
-          "argument1": "yvanchuxiuzhen:legacy/dimensionwugui/depth",
+          "argument1": "yvanchuxiuzhen:xiuzhen/dimensionwugui/depth",
           "argument2": {
             "type": "minecraft:cache_2d",
-            "argument": "yvanchuxiuzhen:legacy/dimensionwugui/factor"
+            "argument": "yvanchuxiuzhen:xiuzhen/dimensionwugui/factor"
           }
         }
       }
@@ -783,8 +783,8 @@
           "argument": {
             "type": "minecraft:blend_density",
             "argument": {
-              "type": "yvanchuxiuzhen:legacy_noise_slide",
-              "input": "yvanchuxiuzhen:legacy/dimensionwugui/sloped_cheese",
+              "type": "yvanchuxiuzhen:xiuzhen_noise_slide",
+              "input": "yvanchuxiuzhen:xiuzhen/dimensionwugui/sloped_cheese",
               "cell_height": 8,
               "min_cell": 0,
               "cells": 16,

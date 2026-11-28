@@ -12,7 +12,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
-import net.yvanchuxiuzhen.system.world.terrain.LegacyDimensionChunkGenerator;
+import net.yvanchuxiuzhen.system.world.terrain.XiuzhenDimensionChunkGenerator;
 import net.yvanchuxiuzhen.system.xiulian.XiulianRules;
 
 /** 从自然摄网的落盘库存开始，核对地上蛊罐存读和原生计划刻。 */
@@ -88,7 +88,7 @@ final class RenjianCapturedJarCheck extends SystemCheck {
         ItemStack blood = inventory.getItem(2);
         if (!PLAYER.equals(player.getUUID()) || !level.dimension().location().equals(RENJIAN)
                 || level.getSeed() != -5586163949850800998L
-                || !(level.getChunkSource().getGenerator() instanceof LegacyDimensionChunkGenerator generator)
+                || !(level.getChunkSource().getGenerator() instanceof XiuzhenDimensionChunkGenerator generator)
                 || generator.terrainSeed() != -3958683526324992456L
                 || level.getDifficulty() != Difficulty.NORMAL || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL
                 || players.getViewDistance() != 2 || players.getSimulationDistance() != 5

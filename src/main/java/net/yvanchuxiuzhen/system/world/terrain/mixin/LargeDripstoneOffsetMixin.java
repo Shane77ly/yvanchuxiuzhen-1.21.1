@@ -2,7 +2,7 @@ package net.yvanchuxiuzhen.system.world.terrain.mixin;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
-import net.yvanchuxiuzhen.system.world.SourceLargeDripstoneFeature;
+import net.yvanchuxiuzhen.system.world.XiuzhenLargeDripstoneFeature;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,8 +17,8 @@ public abstract class LargeDripstoneOffsetMixin {
 
     @Redirect(method = "offset", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/core/BlockPos;offset(III)Lnet/minecraft/core/BlockPos;"))
-    private BlockPos yvanchuxiuzhen$restoreLegacyOffset(BlockPos pos, int x, int y, int z) {
-        if (!SourceLargeDripstoneFeature.usesLegacyOffset()) {
+    private BlockPos yvanchuxiuzhen$applyDripstoneOffset(BlockPos pos, int x, int y, int z) {
+        if (!XiuzhenLargeDripstoneFeature.usesCustomOffset()) {
             return pos.offset(x, y, z);
         }
         int verticalDistance = this.originY - pos.getY();

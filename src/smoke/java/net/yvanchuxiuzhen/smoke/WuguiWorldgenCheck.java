@@ -36,8 +36,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.phys.Vec3;
 import net.yvanchuxiuzhen.platform.ModId;
-import net.yvanchuxiuzhen.system.world.terrain.LegacyDimensionChunkGenerator;
-import net.yvanchuxiuzhen.system.world.terrain.LegacyNoiseSlide;
+import net.yvanchuxiuzhen.system.world.terrain.XiuzhenDimensionChunkGenerator;
+import net.yvanchuxiuzhen.system.world.terrain.XiuzhenNoiseSlide;
 
 /** 无归十群系数据、有限自然区块与地物生成的植物/模板保存消费者。 */
 final class WuguiWorldgenCheck extends SystemCheck {
@@ -116,18 +116,18 @@ final class WuguiWorldgenCheck extends SystemCheck {
         return true;
     }
 
-    private void checkSlide(LegacyDimensionChunkGenerator generator) {
-        var nodes = new ArrayList<LegacyNoiseSlide>();
+    private void checkSlide(XiuzhenDimensionChunkGenerator generator) {
+        var nodes = new ArrayList<XiuzhenNoiseSlide>();
         generator.generatorSettings().value().noiseRouter().finalDensity().mapAll(f -> {
-            if (f instanceof LegacyNoiseSlide slide) nodes.add(slide);
+            if (f instanceof XiuzhenNoiseSlide slide) nodes.add(slide);
             return f;
         });
         expect("最终密度仅包含一个紧凑滑移", 1, nodes.size());
         if (nodes.size() != 1) return;
         var node = nodes.getFirst();
         double[] inputs = {-91.75, -0.0, 0.0, Math.PI, Math.nextDown(0.9375), 31.125};
-        var samples = new ArrayList<LegacyNoiseSlide>();
-        for (double value : inputs) samples.add(new LegacyNoiseSlide(DensityFunctions.constant(value), node.cellHeight(),
+        var samples = new ArrayList<XiuzhenNoiseSlide>();
+        for (double value : inputs) samples.add(new XiuzhenNoiseSlide(DensityFunctions.constant(value), node.cellHeight(),
                 node.minCell(), node.cells(), node.top(), node.bottom()));
         var bits = ByteBuffer.allocate(385 * inputs.length * Long.BYTES);
         for (int y = -64; y <= 320; y++) {
@@ -147,7 +147,7 @@ final class WuguiWorldgenCheck extends SystemCheck {
     private void checkWorld(ServerPlayer player) {
         ServerLevel level = player.server.getLevel(WUGUI);
         if (level == null) throw new IllegalStateException("正式无归维度未加载");
-        checkSlide((LegacyDimensionChunkGenerator) level.getChunkSource().getGenerator());
+        checkSlide((XiuzhenDimensionChunkGenerator) level.getChunkSource().getGenerator());
         Set<ResourceLocation> actual = new HashSet<>();
         level.getChunkSource().getGenerator().getBiomeSource().possibleBiomes()
                 .forEach(holder -> actual.add(holder.unwrapKey().orElseThrow().location()));
