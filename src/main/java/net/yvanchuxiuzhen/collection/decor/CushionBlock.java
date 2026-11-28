@@ -1,7 +1,6 @@
 package net.yvanchuxiuzhen.collection.decor;
 
 import java.util.Comparator;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +15,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -26,11 +24,6 @@ import net.yvanchuxiuzhen.platform.content.block.WaterloggedContentBlock;
 /** 蒲团放置生成独立载具，右键乘坐，玩家破坏或爆炸后移除中心载具。 */
 public final class CushionBlock extends WaterloggedContentBlock {
     public CushionBlock(BlockTraits traits) { super(traits); }
-
-    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(new ItemStack(this)) : drops;
-    }
 
     @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);

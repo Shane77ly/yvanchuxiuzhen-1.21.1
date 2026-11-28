@@ -663,7 +663,7 @@ final class SmokeRun {
                     case "biggrass" -> List.of(new BigGrassCheck(report, levelId));
                     case "plantground" -> List.of(new PlantGroundCheck(report, levelId));
                     case "thundergrassdrops" -> List.of(new ThundergrassDropsCheck(report, levelId));
-                    case "jadeoredrops", JadeOreDropsCheck.EMPTY -> List.of(new JadeOreDropsCheck(report, levelId));
+                    case "jadeoredrops" -> List.of(new JadeOreDropsCheck(report, levelId));
                     case NaturalAlloyRepairCheck.SELECTOR -> List.of(new NaturalAlloyRepairCheck(report, levelId, this::shot));
                     case "jadecarving" -> List.of(new JadeCarvingCheck(report, levelId, this::shot));
                     case "birthsupply" -> List.of(new BirthSupplyCheck(report, levelId));

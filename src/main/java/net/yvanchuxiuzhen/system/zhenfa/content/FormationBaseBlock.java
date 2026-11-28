@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.system.zhenfa.content;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +22,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
@@ -61,10 +59,6 @@ public final class FormationBaseBlock extends ContentBlock implements EntityBloc
     }
     private static void fuel(Level level, BlockPos pos, Player player) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof FormationBaseBlockEntity base) base.fuel(player);
-    }
-    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(new ItemStack(this)) : drops;
     }
     @Override protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int parameter) {
         super.triggerEvent(state, level, pos, id, parameter);

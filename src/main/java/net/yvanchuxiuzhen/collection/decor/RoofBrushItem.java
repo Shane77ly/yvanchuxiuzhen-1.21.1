@@ -30,12 +30,12 @@ import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.content.ContentTieredItem;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.platform.input.ModifierKeys;
 
 /** 建筑笔保存玩家的两点选择及物品瓦片配置，服务端沿来源公式直接铺设屋顶。 */
 public final class RoofBrushItem extends ContentTieredItem {
-    private static final LegacyTier TIER = new LegacyTier(0, 4, 2, 1, 2, List.of());
+    private static final ToolTierDefinition TIER = new ToolTierDefinition(0, 4, 2, 1, 2, List.of());
     private static final List<String> TILES = List.of("tileimbrexblack", "tileimbrexblue", "tileimbrexgreen", "tileimbrexred", "tileimbrexgilding", "tileimbrexgrey");
 
     public RoofBrushItem(Properties properties, List<Component> tooltip) {

@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.system.npc.content;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -18,7 +17,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
@@ -51,10 +49,6 @@ public final class QiankunBlock extends ContentBlock implements EntityBlock {
     @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getBlockEntity(pos) instanceof QiankundaorenBlockEntity entity) entity.tickSmoke(level);
         level.scheduleTick(pos, this, 2);
-    }
-    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(new ItemStack(this)) : drops;
     }
     @Override protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int parameter) {
         super.triggerEvent(state, level, pos, id, parameter);

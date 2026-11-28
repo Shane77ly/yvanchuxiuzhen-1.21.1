@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.system.cooking.content;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -11,7 +10,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
@@ -44,9 +42,4 @@ public final class NaturalMonkeyWineBlock extends WaterloggedContentBlock {
         return InteractionResult.SUCCESS;
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(new ItemStack(WineRuntime.item("jiuniang_006"))) : drops;
-    }
 }

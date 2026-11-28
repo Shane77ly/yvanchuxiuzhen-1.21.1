@@ -9,9 +9,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 方块内容表的一行（{@code content/<单位>/blocks.json}），字段取自来源生成的方块类：
- * 构造器的 Properties 链、状态属性与放置规则、形状、光照、可燃、挖掘判定与回退掉落。
- * 各分组在 JSON 中平铺为同一个对象；所有字段缺省即来源未设置。
+ * 方块内容表的一行（{@code content/<单位>/blocks.json}），字段直接对应 1.21.1 的
+ * {@code BlockBehaviour.Properties}、状态属性与放置规则、形状、光照与挖掘/植物规则。
+ * 各分组在 JSON 中平铺为同一个对象；所有字段缺省即未设置。
  */
 public record BlockRow(Identity identity, Physics physics, State state, Behavior behavior) {
     public static final Codec<BlockRow> CODEC = RecordCodecBuilder.<BlockRow>mapCodec(instance -> instance.group(
@@ -25,15 +25,17 @@ public record BlockRow(Identity identity, Physics physics, State state, Behavior
         return identity.id();
     }
 
-    /** 方块身份与外观：路径、工厂类型、1.18.2 材质与地图颜色、音效。 */
-    public record Identity(String id, String factory, String material, Optional<String> mapColor,
-                           Either<String, Map<String, String>> sound) {
+    /** 方块身份与外观：路径、工厂类型、地图颜色、音效、熔岩引燃与可替换性。 */
+    public record Identity(String id, String factory, String mapColor,
+                           Either<String, Map<String, String>> sound,
+                           Optional<Boolean> ignitedByLava, Optional<Boolean> replaceable) {
         static final MapCodec<Identity> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Codec.STRING.fieldOf("id").forGetter(Identity::id),
                 Codec.STRING.fieldOf("factory").forGetter(Identity::factory),
-                Codec.STRING.fieldOf("material").forGetter(Identity::material),
-                Codec.STRING.optionalFieldOf("map_color").forGetter(Identity::mapColor),
-                Codec.either(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.STRING)).fieldOf("sound").forGetter(Identity::sound)
+                Codec.STRING.fieldOf("map_color").forGetter(Identity::mapColor),
+                Codec.either(Codec.STRING, Codec.unboundedMap(Codec.STRING, Codec.STRING)).fieldOf("sound").forGetter(Identity::sound),
+                Codec.BOOL.optionalFieldOf("ignited_by_lava").forGetter(Identity::ignitedByLava),
+                Codec.BOOL.optionalFieldOf("replaceable").forGetter(Identity::replaceable)
         ).apply(instance, Identity::new));
     }
 
@@ -92,21 +94,12 @@ public record BlockRow(Identity identity, Physics physics, State state, Behavior
         ).apply(instance, Harvest::new));
     }
 
-    /** 数据掉落表为空时的回退掉落；item 为 self 表示方块自身。 */
-    public record Drop(String item, int count) {
-        static final Codec<Drop> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.STRING.fieldOf("item").forGetter(Drop::item),
-                Codec.INT.fieldOf("count").forGetter(Drop::count)
-        ).apply(instance, Drop::new));
-    }
-
     /**
-     * 可燃、挖掘、掉落、花的炖菜效果与可种植的地面（ground 为空表示沿用 BushBlock 的泥土类判定）；
-     * plant_type 与 pending_hooks 只记录，B1 不实现。
+     * 可燃、挖掘、花的炖菜效果与可种植的地面（ground 为空表示沿用 BushBlock 的泥土类判定）；
+     * 方块掉落统一由标准 1.21.1 {@code loot_table/blocks/*.json} 控制。
      */
     public record Behavior(Optional<Integer> flammability, Optional<Integer> fireSpread, Optional<Harvest> harvest,
-                           Optional<Float> enchantPower, Optional<Drop> fallbackDrop,
-                           Optional<Boolean> doubleSlabDropsTwo, Optional<Boolean> dropLowerOnly,
+                           Optional<Float> enchantPower,
                            Optional<String> effect, Optional<Float> effectSeconds, Optional<List<String>> ground,
                            Optional<String> plantType, Optional<List<String>> pendingHooks) {
         static final MapCodec<Behavior> MAP_CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -114,9 +107,6 @@ public record BlockRow(Identity identity, Physics physics, State state, Behavior
                 Codec.INT.optionalFieldOf("fire_spread").forGetter(Behavior::fireSpread),
                 Harvest.CODEC.optionalFieldOf("harvest").forGetter(Behavior::harvest),
                 Codec.FLOAT.optionalFieldOf("enchant_power").forGetter(Behavior::enchantPower),
-                Drop.CODEC.optionalFieldOf("fallback_drop").forGetter(Behavior::fallbackDrop),
-                Codec.BOOL.optionalFieldOf("double_slab_drops_two").forGetter(Behavior::doubleSlabDropsTwo),
-                Codec.BOOL.optionalFieldOf("drop_lower_only").forGetter(Behavior::dropLowerOnly),
                 Codec.STRING.optionalFieldOf("effect").forGetter(Behavior::effect),
                 Codec.FLOAT.optionalFieldOf("effect_seconds").forGetter(Behavior::effectSeconds),
                 Codec.STRING.listOf().optionalFieldOf("ground").forGetter(Behavior::ground),

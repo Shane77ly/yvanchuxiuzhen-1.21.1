@@ -46,27 +46,27 @@ public record ItemRow(String id, String factory, int order, Optional<String> blo
         ).apply(instance, Food::new));
     }
 
-    /** 来源匿名 Tier：耐久、挖掘速度、攻击加成、1.18.2 的等级、附魔值与修复材料。 */
-    public record LegacyTierRow(int uses, float speed, float damageBonus, int level, int enchantability,
-                                Optional<List<String>> repair) {
-        static final Codec<LegacyTierRow> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.INT.fieldOf("uses").forGetter(LegacyTierRow::uses),
-                Codec.FLOAT.fieldOf("speed").forGetter(LegacyTierRow::speed),
-                Codec.FLOAT.fieldOf("damage_bonus").forGetter(LegacyTierRow::damageBonus),
-                Codec.INT.fieldOf("level").forGetter(LegacyTierRow::level),
-                Codec.INT.fieldOf("enchantability").forGetter(LegacyTierRow::enchantability),
-                Codec.STRING.listOf().optionalFieldOf("repair").forGetter(LegacyTierRow::repair)
-        ).apply(instance, LegacyTierRow::new));
+    /** 工具属性：耐久、挖掘速度、攻击加成、采掘等级、附魔值与修复材料。 */
+    public record ToolTierRow(int uses, float speed, float damageBonus, int level, int enchantability,
+                              Optional<List<String>> repair) {
+        static final Codec<ToolTierRow> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.INT.fieldOf("uses").forGetter(ToolTierRow::uses),
+                Codec.FLOAT.fieldOf("speed").forGetter(ToolTierRow::speed),
+                Codec.FLOAT.fieldOf("damage_bonus").forGetter(ToolTierRow::damageBonus),
+                Codec.INT.fieldOf("level").forGetter(ToolTierRow::level),
+                Codec.INT.fieldOf("enchantability").forGetter(ToolTierRow::enchantability),
+                Codec.STRING.listOf().optionalFieldOf("repair").forGetter(ToolTierRow::repair)
+        ).apply(instance, ToolTierRow::new));
     }
 
     /**
      * 工具：kind 为 sword、axe、pickaxe、shovel 或 tiered；damage 与 attack_speed 是来源构造器的攻击参数（tiered 没有）；
      * swing 为真表示来源覆写了 {@code onEntitySwing}，挥动时由平台发出 {@link ItemSwingEvent}。
      */
-    public record Tool(String kind, LegacyTierRow tier, Optional<Integer> damage, Optional<Float> attackSpeed, Optional<Boolean> swing) {
+    public record Tool(String kind, ToolTierRow tier, Optional<Integer> damage, Optional<Float> attackSpeed, Optional<Boolean> swing) {
         static final Codec<Tool> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("kind").forGetter(Tool::kind),
-                LegacyTierRow.CODEC.fieldOf("tier").forGetter(Tool::tier),
+                ToolTierRow.CODEC.fieldOf("tier").forGetter(Tool::tier),
                 Codec.INT.optionalFieldOf("damage").forGetter(Tool::damage),
                 Codec.FLOAT.optionalFieldOf("attack_speed").forGetter(Tool::attackSpeed),
                 Codec.BOOL.optionalFieldOf("swing").forGetter(Tool::swing)

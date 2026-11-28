@@ -19,7 +19,6 @@ import net.yvanchuxiuzhen.system.economy.content.EconomyBlockEntities;
 import net.yvanchuxiuzhen.system.economy.content.SpiritEssenceItem;
 import net.yvanchuxiuzhen.system.economy.content.SpiritStoneBundleItem;
 import net.yvanchuxiuzhen.system.economy.content.SpiritStoneItem;
-import net.yvanchuxiuzhen.system.economy.content.SpiritStoneOreBlock;
 import net.yvanchuxiuzhen.system.economy.data.BankData;
 import net.yvanchuxiuzhen.system.economy.data.CommerceData;
 
@@ -33,7 +32,6 @@ public final class EconomySetup {
             .itemFactory("economy:auction_token", AuctionTokenItem::new)
             .itemFactory("economy:cailiao_200", (properties, tooltip) -> new SpiritEssenceItem(properties, tooltip, false))
             .itemFactory("economy:cailiao_210", (properties, tooltip) -> new SpiritEssenceItem(properties, tooltip, true))
-            .blockFactory("economy:spirit_stone_ore", traits -> ContentBlock.create(traits, SpiritStoneOreBlock::new))
             .blockFactory("economy:bank", traits -> ContentBlock.create(traits, BankBlock::new))
             .itemFactory("economy:bank", (properties, tooltip) -> new BankBlockItem(
                     BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "tiandiyinhang")), properties, tooltip))

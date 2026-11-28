@@ -20,7 +20,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
-import net.yvanchuxiuzhen.platform.content.LegacyContainerMove;
+import net.yvanchuxiuzhen.platform.content.FilteredContainerMove;
 import net.yvanchuxiuzhen.system.material.api.Materials;
 import net.yvanchuxiuzhen.system.storage.api.MaterialStorage;
 import net.yvanchuxiuzhen.system.storage.api.MaterialWarehouse;
@@ -235,7 +235,7 @@ public final class MaterialBagMenu extends AbstractContainerMenu {
 
     @Override
     protected boolean moveItemStackTo(ItemStack stack, int start, int end, boolean reverse) {
-        return LegacyContainerMove.moveItemStackTo(slots, stack, start, end, reverse);
+        return FilteredContainerMove.moveItemStackTo(slots, stack, start, end, reverse);
     }
 
     private record Display(String itemId, int level) {

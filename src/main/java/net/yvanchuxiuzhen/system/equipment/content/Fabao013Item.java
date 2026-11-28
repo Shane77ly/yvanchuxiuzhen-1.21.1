@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.content.ContentSword;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.equipment.api.SpatialPocketCoords;
 import net.yvanchuxiuzhen.system.equipment.data.EquipmentData;
@@ -26,7 +26,7 @@ public final class Fabao013Item extends ContentSword {
             ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "dimensionrenjian"));
     private static final int COOLDOWN = 12000;
 
-    public Fabao013Item(LegacyTier tier, Properties properties, List<Component> tooltip) {
+    public Fabao013Item(ToolTierDefinition tier, Properties properties, List<Component> tooltip) {
         super(tier, properties, tooltip, false);
     }
 

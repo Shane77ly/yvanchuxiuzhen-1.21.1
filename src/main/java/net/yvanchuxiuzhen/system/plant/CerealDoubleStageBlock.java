@@ -1,17 +1,12 @@
 package net.yvanchuxiuzhen.system.plant;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BonemealableBlock;
-import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentDoublePlant;
 
@@ -52,10 +47,4 @@ public final class CerealDoubleStageBlock extends ContentDoublePlant implements 
         CerealGrowth.bonemeal(crop, level, pos, state);
     }
 
-    @Override
-    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        if (state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER) return List.of();
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(crop.drop(stage)) : drops;
-    }
 }

@@ -1,9 +1,5 @@
 package net.yvanchuxiuzhen.system.cooking.content;
 
-import java.util.List;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.WaterloggedContentBlock;
 
@@ -13,9 +9,4 @@ public final class IronPlateBlock extends WaterloggedContentBlock {
         super(traits);
     }
 
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(new ItemStack(this)) : drops;
-    }
 }

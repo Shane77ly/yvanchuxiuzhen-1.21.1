@@ -20,7 +20,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.yvanchuxiuzhen.platform.ModId;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.system.profession.api.Profession;
 import net.yvanchuxiuzhen.system.profession.api.Professions;
 
@@ -75,13 +75,13 @@ final class Gathering {
         }
     }
 
-    /** 1.21.1 移除了 Tier 数字等级；来源工具保留在 LegacyTier，原版等级按不能正确采掘的标签对应。 */
+    /** 1.21.1 移除了 Tier 数字等级；来源工具保留在 ToolTierDefinition，原版等级按不能正确采掘的标签对应。 */
     private static int toolLevel(ItemStack stack) {
         if (!(stack.getItem() instanceof TieredItem item)) {
             return 0;
         }
         Tier tier = item.getTier();
-        if (tier instanceof LegacyTier legacy) {
+        if (tier instanceof ToolTierDefinition legacy) {
             return legacy.level();
         }
         if (tier.getIncorrectBlocksForDrops() == BlockTags.INCORRECT_FOR_NETHERITE_TOOL) {

@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.system.plant;
 
-import java.util.List;
 import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,7 +26,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Snowball;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
@@ -36,14 +34,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.yvanchuxiuzhen.platform.ModId;
-import net.yvanchuxiuzhen.platform.content.BlockRow;
 import net.yvanchuxiuzhen.platform.content.BlockTraits;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
+import net.yvanchuxiuzhen.platform.content.block.ContentDoublePlant;
+import net.yvanchuxiuzhen.platform.content.block.ContentFlower;
 import net.yvanchuxiuzhen.platform.content.block.WaterloggedContentBlock;
 import net.yvanchuxiuzhen.system.particle.api.Particles;
 import net.yvanchuxiuzhen.system.plant.api.WildPlantCreatureEvent;
@@ -207,7 +205,7 @@ public final class ReactiveWildBlocks {
         level.addFreshEntity(entity);
     }
 
-    private static final class ReactiveFlower extends FallbackFlowerBlock {
+    private static final class ReactiveFlower extends ContentFlower {
         private final String path;
 
         private ReactiveFlower(BlockTraits traits) {
@@ -255,17 +253,6 @@ public final class ReactiveWildBlocks {
         }
 
         @Override
-        protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-            List<ItemStack> drops = super.getDrops(state, params);
-            if (!drops.isEmpty()) return drops;
-            return switch (path) {
-                case "snowdrift" -> List.of(new ItemStack(Items.SNOWBALL, 16));
-                case "barrenstonesting" -> List.of(new ItemStack(Blocks.STONE));
-                default -> drops;
-            };
-        }
-
-        @Override
         protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
             super.entityInside(state, level, pos, entity);
             contact(path, level, pos, entity);
@@ -297,7 +284,7 @@ public final class ReactiveWildBlocks {
         }
     }
 
-    private static final class ReactiveDoublePlant extends FallbackDoublePlantBlock {
+    private static final class ReactiveDoublePlant extends ContentDoublePlant {
         private final String path;
 
         private ReactiveDoublePlant(BlockTraits traits) {
@@ -328,15 +315,6 @@ public final class ReactiveWildBlocks {
         }
 
         @Override
-        protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-            List<ItemStack> drops = super.getDrops(state, params);
-            if (!drops.isEmpty()) return drops;
-            BlockRow.Drop fallback = traits().row().behavior().fallbackDrop().orElseThrow();
-            if (fallback.item().equals("self")) return List.of(new ItemStack(this, fallback.count()));
-            return List.of(new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(fallback.item())), fallback.count()));
-        }
-
-        @Override
         protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
             super.entityInside(state, level, pos, entity);
             contact(path, level, pos, entity);
@@ -358,12 +336,6 @@ public final class ReactiveWildBlocks {
     private static final class SandalwoodLeaves extends FruitTreeLeavesBlock {
         private SandalwoodLeaves(BlockTraits traits) {
             super(traits);
-        }
-
-        @Override
-        protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-            List<ItemStack> drops = super.getDrops(state, params);
-            return drops.isEmpty() ? List.of(new ItemStack(Blocks.AIR)) : drops;
         }
 
         @Override

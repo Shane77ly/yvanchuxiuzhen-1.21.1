@@ -19,14 +19,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.yvanchuxiuzhen.platform.content.ContentSword;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.particle.api.Particles;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
 
 /** 覆情法宝的动物发情与幻术范围效果；敌友筛选只用于来源潜行分支。 */
 public final class Fabao012Item extends ContentSword {
-    public Fabao012Item(LegacyTier tier, Properties properties, List<Component> tooltip) {
+    public Fabao012Item(ToolTierDefinition tier, Properties properties, List<Component> tooltip) {
         super(tier, properties, tooltip, false);
     }
 

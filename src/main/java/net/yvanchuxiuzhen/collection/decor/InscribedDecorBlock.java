@@ -1,6 +1,5 @@
 package net.yvanchuxiuzhen.collection.decor;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -15,7 +14,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.yvanchuxiuzhen.platform.ModId;
@@ -45,10 +43,6 @@ public final class InscribedDecorBlock extends ContentBlock implements EntityBlo
         return block != null && block.triggerEvent(id, value);
     }
     private ItemStack item() { return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, variant.itemId()))); }
-    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> original = super.getDrops(state, params);
-        return original.isEmpty() ? List.of(item()) : original;
-    }
     @Override public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) { return item(); }
     @Override protected boolean hasAnalogOutputSignal(BlockState state) { return variant.comparator(); }
     @Override protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) { return 0; }

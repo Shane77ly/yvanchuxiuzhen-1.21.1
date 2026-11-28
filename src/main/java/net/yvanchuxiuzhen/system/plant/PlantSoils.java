@@ -7,9 +7,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.yvanchuxiuzhen.platform.ModId;
-import net.yvanchuxiuzhen.platform.content.block.TraitedBlock;
 
-/** 播种过程使用的1.18.2泥土与草材质：原版成员显式对应，本模组读取来源内容表材质。 */
+/** 播种过程允许的土壤方块判定：原版泥土与菌丝等显式对应，本模组泥土按注册表成员列表判定。 */
 final class PlantSoils {
     private static final Set<Block> DIRT_OR_GRASS = Set.of(
             Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.PODZOL, Blocks.FARMLAND,
@@ -24,10 +23,6 @@ final class PlantSoils {
     }
 
     static boolean dirtOrGrass(BlockState soil) {
-        if (soil.getBlock() instanceof TraitedBlock content) {
-            String material = content.traits().row().identity().material();
-            return material.equals("DIRT") || material.equals("GRASS");
-        }
         return DIRT_OR_GRASS.contains(soil.getBlock())
                 || MOD_DIRT.contains(BuiltInRegistries.BLOCK.getKey(soil.getBlock()));
     }

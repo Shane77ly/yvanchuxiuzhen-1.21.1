@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.content.ContentSword;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.system.attribute.api.EntityAttributes;
 import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.equipment.api.BloodEssenceData;
@@ -29,7 +29,7 @@ import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 
 /** 血刀的命中流血与潜行采集自身精血；数值和条件沿用来源过程。 */
 public final class Fabao016Item extends ContentSword {
-    public Fabao016Item(LegacyTier tier, Properties properties, List<Component> tooltip) {
+    public Fabao016Item(ToolTierDefinition tier, Properties properties, List<Component> tooltip) {
         super(tier, properties, tooltip, false);
     }
 

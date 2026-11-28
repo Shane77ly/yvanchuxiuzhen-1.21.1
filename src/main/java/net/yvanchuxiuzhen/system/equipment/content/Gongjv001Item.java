@@ -17,12 +17,12 @@ import net.minecraft.world.level.block.VineBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.Level;
 import net.yvanchuxiuzhen.platform.content.ContentAxe;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.platform.content.block.TraitedBlock;
 
 /** 镰刀右键清理来源植物材质方块，并保留来源的范围与冷却。 */
 public final class Gongjv001Item extends ContentAxe {
-    public Gongjv001Item(LegacyTier tier, Properties properties, List<Component> tooltip) {
+    public Gongjv001Item(ToolTierDefinition tier, Properties properties, List<Component> tooltip) {
         super(tier, properties, tooltip);
     }
 
@@ -55,8 +55,13 @@ public final class Gongjv001Item extends ContentAxe {
     private static boolean isPlant(BlockState state) {
         Block block = state.getBlock();
         if (block instanceof TraitedBlock traited) {
-            String material = traited.traits().row().identity().material();
-            if (material.equals("PLANT") || material.equals("REPLACEABLE_PLANT")) {
+            String color = traited.traits().row().identity().mapColor();
+            boolean ignited = traited.traits().row().identity().ignitedByLava().orElse(false);
+            boolean replaceable = traited.traits().row().identity().replaceable().orElse(false);
+            if ("DESTROY".equals(traited.traits().row().state().pushReaction().orElse(""))
+                    && !ignited && (!replaceable || "PLANT".equals(color))
+                    && ("PLANT".equals(color) || "GRASS".equals(color) || "DIRT".equals(color)
+                    || "ICE".equals(color) || "SAND".equals(color))) {
                 return true;
             }
         }

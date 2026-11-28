@@ -16,11 +16,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.yvanchuxiuzhen.platform.content.ContentTieredItem;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 
 /** 第二至第九把拂尘的多用途工具行为；第一把保留来源的剑类型。 */
 public final class HossuItem extends ContentTieredItem {
-    public HossuItem(LegacyTier tier, Properties properties, List<Component> tooltip) {
+    public HossuItem(ToolTierDefinition tier, Properties properties, List<Component> tooltip) {
         super(tier, properties.attributes(ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 0, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -3.5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)

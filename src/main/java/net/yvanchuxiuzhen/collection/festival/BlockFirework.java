@@ -1,7 +1,6 @@
 package net.yvanchuxiuzhen.collection.festival;
 
 import com.mojang.serialization.MapCodec;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -17,7 +16,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -62,10 +60,6 @@ public class BlockFirework extends Block implements EntityBlock {
         super.triggerEvent(state, level, pos, id, parameter);
         BlockEntity firework = level.getBlockEntity(pos);
         return firework != null && firework.triggerEvent(id, parameter);
-    }
-    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        List<ItemStack> drops = super.getDrops(state, params);
-        return drops.isEmpty() ? List.of(new ItemStack(this)) : drops;
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return kind == BlockFireworkKind.BATTERY ? box(-4, 0, -4, 20, 32, 20) : box(4, 0, 4, 12, 12, 12);

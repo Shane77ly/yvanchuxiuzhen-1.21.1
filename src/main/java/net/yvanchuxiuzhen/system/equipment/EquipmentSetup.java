@@ -12,7 +12,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.yvanchuxiuzhen.platform.content.ContentFiles;
 import net.yvanchuxiuzhen.platform.content.ContentTables;
 import net.yvanchuxiuzhen.platform.content.ItemRow;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 import net.yvanchuxiuzhen.system.equipment.content.BowWeaponItem;
@@ -92,22 +92,22 @@ public final class EquipmentSetup {
         }
         for (ItemRow row : ContentFiles.read("content/equipment/items.json", ItemRow.CODEC)) {
             if (row.factory().equals("equipment:fabao_011")) {
-                LegacyTier tier = LegacyTier.of(row.tool().orElseThrow().tier());
+                ToolTierDefinition tier = ToolTierDefinition.of(row.tool().orElseThrow().tier());
                 CONTENT.itemFactory(row.factory(), (properties, tooltip) -> new Fabao011Item(tier, properties, tooltip));
             }
             if (row.factory().equals("equipment:fabao_012")) {
-                LegacyTier tier = LegacyTier.of(row.tool().orElseThrow().tier());
+                ToolTierDefinition tier = ToolTierDefinition.of(row.tool().orElseThrow().tier());
                 CONTENT.itemFactory(row.factory(), (properties, tooltip) -> new Fabao012Item(tier, properties, tooltip));
             }
             if (row.factory().equals("equipment:fabao_013")) {
-                LegacyTier tier = LegacyTier.of(row.tool().orElseThrow().tier());
+                ToolTierDefinition tier = ToolTierDefinition.of(row.tool().orElseThrow().tier());
                 CONTENT.itemFactory(row.factory(), (properties, tooltip) -> new Fabao013Item(tier, properties, tooltip));
             }
             if (row.factory().equals("equipment:fabao_014")) {
                 CONTENT.itemFactory(row.factory(), Fabao014Item::new);
             }
             if (row.factory().equals("equipment:fabao_016")) {
-                LegacyTier tier = LegacyTier.of(row.tool().orElseThrow().tier());
+                ToolTierDefinition tier = ToolTierDefinition.of(row.tool().orElseThrow().tier());
                 CONTENT.itemFactory(row.factory(), (properties, tooltip) -> new Fabao016Item(tier, properties, tooltip));
             }
             if (row.factory().equals("equipment:fabao_021")) {
@@ -117,24 +117,24 @@ public final class EquipmentSetup {
                 CONTENT.itemFactory(row.factory(), Fabao022Item::new);
             }
             if (row.factory().equals("equipment:gongjv_001")) {
-                LegacyTier tier = LegacyTier.of(row.tool().orElseThrow().tier());
+                ToolTierDefinition tier = ToolTierDefinition.of(row.tool().orElseThrow().tier());
                 CONTENT.itemFactory(row.factory(), (properties, tooltip) -> new Gongjv001Item(tier, properties, tooltip));
             }
             if (row.factory().equals("equipment:gongjv_008")) {
                 ItemRow.Tool tool = row.tool().orElseThrow();
-                LegacyTier tier = LegacyTier.of(tool.tier());
+                ToolTierDefinition tier = ToolTierDefinition.of(tool.tier());
                 CONTENT.itemFactory(row.factory(), (properties, tooltip) -> new Gongjv008Item(tier,
                         properties.attributes(ShovelItem.createAttributes(tier, tool.damage().orElseThrow(), tool.attackSpeed().orElseThrow())), tooltip));
             }
             if (row.factory().startsWith("equipment:weaponspeedbow_") || row.factory().startsWith("equipment:weaponlongbow_")) {
                 ItemRow.Tool tool = row.tool().orElseThrow();
-                LegacyTier tier = LegacyTier.of(tool.tier());
+                ToolTierDefinition tier = ToolTierDefinition.of(tool.tier());
                 CONTENT.itemFactory(row.factory(), (properties, tooltip) -> new BowWeaponItem(tier,
                         properties.attributes(SwordItem.createAttributes(tier, tool.damage().orElseThrow(), tool.attackSpeed().orElseThrow())),
                         tooltip));
             }
             if (row.factory().startsWith("equipment:weaponhossu_")) {
-                LegacyTier tier = LegacyTier.of(row.tool().orElseThrow().tier());
+                ToolTierDefinition tier = ToolTierDefinition.of(row.tool().orElseThrow().tier());
                 CONTENT.itemFactory(row.factory(), (properties, tooltip) -> new HossuItem(tier, properties, tooltip));
             }
             if (row.factory().startsWith("equipment:yaohua_0101_")) {

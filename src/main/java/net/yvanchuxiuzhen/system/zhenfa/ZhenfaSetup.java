@@ -15,7 +15,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.content.ContentTables;
 import net.yvanchuxiuzhen.platform.content.ContentFiles;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 import net.yvanchuxiuzhen.system.zhenfa.content.FormationArrowItem;
@@ -66,7 +66,7 @@ public final class ZhenfaSetup {
     }
 
     private static FormationFlagItem flag(Item.Properties properties, List<Component> tooltip, boolean mother) {
-        LegacyTier tier = new LegacyTier(0, 4, mother ? 0 : -1, 1, 2, List.of());
+        ToolTierDefinition tier = new ToolTierDefinition(0, 4, mother ? 0 : -1, 1, 2, List.of());
         properties.component(DataComponents.UNBREAKABLE, new Unbreakable(false));
         properties.attributes(SwordItem.createAttributes(tier, 3, -2));
         return new FormationFlagItem(tier, properties, tooltip, mother);

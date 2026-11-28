@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.content.ContentShovel;
-import net.yvanchuxiuzhen.platform.content.LegacyTier;
+import net.yvanchuxiuzhen.platform.content.ToolTierDefinition;
 import net.yvanchuxiuzhen.platform.content.block.TraitedBlock;
 
 /** 药锄先执行锹的原生操作，再按来源植物材质采集方块并判定虫卵掉落。 */
@@ -46,7 +46,7 @@ public final class Gongjv008Item extends ContentShovel {
             Blocks.LARGE_FERN, Blocks.HANGING_ROOTS);
     private static final ResourceLocation INSECT_EGG = ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "chongluan");
 
-    public Gongjv008Item(LegacyTier tier, Properties properties, List<Component> tooltip) {
+    public Gongjv008Item(ToolTierDefinition tier, Properties properties, List<Component> tooltip) {
         super(tier, properties, tooltip);
     }
 
@@ -89,15 +89,24 @@ public final class Gongjv008Item extends ContentShovel {
         }
     }
 
-    /** 原版成员对应1.18.2材质，本模组方块直接读取已迁移的来源材质。 */
+    /** 原版成员与本模组植物属性（push_reaction、可替换与地图色）统一映射为采收类型。 */
     private static HarvestKind harvestKind(BlockState state) {
         Block block = state.getBlock();
         if (block instanceof TraitedBlock traited) {
-            return switch (traited.traits().row().identity().material()) {
-                case "LEAVES", "PLANT" -> HarvestKind.SINGLE;
-                case "REPLACEABLE_PLANT" -> HarvestKind.REPLACEABLE;
-                default -> HarvestKind.NONE;
-            };
+            String color = traited.traits().row().identity().mapColor();
+            boolean ignited = traited.traits().row().identity().ignitedByLava().orElse(false);
+            boolean replaceable = traited.traits().row().identity().replaceable().orElse(false);
+            String push = traited.traits().row().state().pushReaction().orElse("");
+            if ("PLANT".equals(color) && replaceable) {
+                return HarvestKind.REPLACEABLE;
+            }
+            if ("DESTROY".equals(push) && !replaceable
+                    && (ignited
+                    ? Set.of("PLANT", "COLOR_GREEN", "COLOR_PINK", "GOLD", "COLOR_RED", "COLOR_PURPLE").contains(color)
+                    : Set.of("PLANT", "GRASS", "DIRT", "ICE", "SAND").contains(color))) {
+                return HarvestKind.SINGLE;
+            }
+            return HarvestKind.NONE;
         }
         if (REPLACEABLE_PLANTS.contains(block)) {
             return HarvestKind.REPLACEABLE;
