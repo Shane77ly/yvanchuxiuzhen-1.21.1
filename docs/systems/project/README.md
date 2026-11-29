@@ -2,10 +2,12 @@
 topic: project
 role: entry
 status: current
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 项目状态与决定
+
+2026-11-29 里程碑：**阶段 7（`p7a`～`p7e` 去 MCreator 隐蔽痕迹与 1.21.1 原生标准化五大子批次）全部完成并合入本地 `main`**（阶段 2C 妖兽 AI 继续暂缓、地形研究工作树 `rebuild-terrain-generation-research` 未触碰、未推送远端）：在保留全部编号注册 ID 与生成《全模组编号 ID 与中文语义速查总表》（`docs/reference/id-dictionary.md`）的基础上，已先后完成语义常量与错别字清理及孤立废菜单剔除（7A）、1,174 个方块原生属性与 1,060 份原生 `loot_table` 转化（7B）、全仓 `Legacy*`/`Source*` 正名及 60 项妖兽资质 JSON 化（7C）、全仓组件/附件 `.toTag()` 与万能 `Map<String, ...>` 拆解并升级 `ArchitectureTest` 规则 7（7D），以及基于 `ReloadableContentRegistry`（`PreparableReloadListener` + `AddReloadListenerEvent` + `OnDatapackSyncEvent` 客户端同步）的 20 张玩法 JSON 热重载改造与 `/reload` 实机验证（7E）。详情见[当前调度](../../development/remaining-work.md)与[项目月志](logs/2026-11.md#2026-11-29-阶段-7-子批-57e全玩法-json-热重载收口并合入本地-main)。
 
 2026-11-28 负责人在完成阶段 5、阶段 4 续批与阶段 6 验收并推送 `origin/main`（`08867ef4`，同时确认保留 `rebuild-terrain-generation-research` 地形研究工作树）后，针对代码库中虽未带 `legacy` 字样但仍属 1.18.2 / MCreator 遗留套路的 **5 大类隐蔽问题**作出决定：**编号注册 ID（`effect_001`、`cailiao_001`、`itemfulu_01`、`yaoshou_001` 等）保持不变并统一建立《全模组编号 ID 与中文语义速查总表》（`docs/reference/id-dictionary.md`）及 Java 语义常量；其余 4 大类隐蔽问题按阶段 7（`p7a`～`p7e` 五个子批次）全面按 1.21.1 原生标准重构**：① 修正内部错别字键并移除 Q20/Q135/Q151/Q210 孤立废菜单；② 26 个 `blocks.json` 废除 1.18.2 `"material"` 字段、1,079 个方块 `"fallback_drop"` 全部转为标准 1.21.1 `loot_table`，并将 `LegacyTables`/`LegacyTier`/`LegacyContainerMove` 正名；③ 全仓 32 个 `Legacy*`/`Source*` 世界生成与业务类及 `legacy_*` 注册 ID 正名为 1.21.1 正式名，同时将 `CreatureStats` 中 53 种妖兽默认等级与 13 项资质表抽入 JSON；④ 彻底拆解 `GuchongState`、`SpiritBeastBagData`、`EquipmentRefinement`、`SkillBook`、`ConstitutionState` 中的 `.toTag()` 中转与“换马甲万能 `Map<String, ...>`”，再度升级 `ArchitectureTest` 规则 7；⑤ 将全模组玩法配方与配置 JSON 接入 1.21.1 `PreparableReloadListener`，支持游戏内 `/reload` 实时热重载与外部数据包扩展。详见[当前调度](../../development/remaining-work.md#2026-11-28-阶段-7去-mcreator-隐蔽痕迹与-1211-原生标准化五批次方案编号速查建表原生-loottableblock-属性去-legacysource-命名拆万能-map支持-reload-热重载)与[项目月志](logs/2026-11.md#2026-11-28-阶段-7-去-mcreator-隐蔽痕迹与-1211-原生标准化五批次方案定案)。
 

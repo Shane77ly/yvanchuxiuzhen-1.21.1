@@ -5,21 +5,26 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 
-/** 药草目录按来源顺序生成每台装置独立保存的药性快照，重复药效仍分别参与运算。 */
+/** 药草目录按来源顺序生成每台装置独立保存的药性快照，重复药效仍分别参与运算，支持 /reload 热重载。 */
 public final class LiandanHerbs {
-    private static final List<Herb> HERBS = List.copyOf(ContentFiles.read("content/liandan/herbs.json", Herb.CODEC));
+    private static final ReloadableTable<List<Herb>> HERBS = ReloadableContentRegistry.array(
+            "content/liandan/herbs.json", Herb.CODEC, List::copyOf);
 
     private LiandanHerbs() {
     }
 
+    static void register() {
+    }
+
     public static List<Herb> all() {
-        return HERBS;
+        return HERBS.get();
     }
 
     public static Herb definition(String itemId) {
-        for (Herb herb : HERBS) {
+        for (Herb herb : HERBS.get()) {
             if (herb.itemId().equals(itemId)) return herb;
         }
         return null;
@@ -27,7 +32,7 @@ public final class LiandanHerbs {
 
     public static HerbCatalogSnapshot snapshot() {
         Map<String, Herb> byItem = new LinkedHashMap<>();
-        for (Herb herb : HERBS) {
+        for (Herb herb : HERBS.get()) {
             byItem.put(herb.itemId(), herb);
         }
         return new HerbCatalogSnapshot(byItem);

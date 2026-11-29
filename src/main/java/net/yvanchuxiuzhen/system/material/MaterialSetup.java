@@ -52,6 +52,7 @@ public final class MaterialSetup {
     }
 
     public static void register(IEventBus modBus) {
+        MaterialLibrary.register();
         MaterialData.register(modBus);
         MaterialMenus.register(modBus);
         CONTENT.register(modBus);

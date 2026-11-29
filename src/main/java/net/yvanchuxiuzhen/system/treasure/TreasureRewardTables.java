@@ -6,7 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.util.RandomSource;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 import net.yvanchuxiuzhen.system.treasure.TreasurePoolDefinition.DispatchKey;
 import net.yvanchuxiuzhen.system.treasure.TreasurePoolDefinition.EmptyReward;
 import net.yvanchuxiuzhen.system.treasure.TreasurePoolDefinition.LevelTier;
@@ -18,27 +19,28 @@ import net.yvanchuxiuzhen.system.treasure.TreasurePoolDefinition.WeightedEntry;
 
 /**
  * 宝箱、书架、药架与武器架奖励池的 JSON 加载与加权抽样分发器；
- * 全部配置由 {@code content/treasure/reward_tables.json} 经 {@link TreasurePoolDefinition#CODEC} 驱动。
+ * 全部配置由 {@code content/treasure/reward_tables.json} 经 {@link TreasurePoolDefinition#CODEC} 驱动并支持热重载。
  */
 public final class TreasureRewardTables {
     static final String RESOURCE_PATH = "content/treasure/reward_tables.json";
     private static final int MAX_DEPTH = 16;
 
-    private static final List<TreasurePoolDefinition> POOLS = List.copyOf(
-            ContentFiles.read(RESOURCE_PATH, TreasurePoolDefinition.CODEC));
-    private static final Map<String, TreasurePoolDefinition> BY_ID = indexById(POOLS);
-    private static final Map<DispatchKey, TreasurePoolDefinition> BY_DISPATCH = indexByDispatch(POOLS);
+    private static final ReloadableTable<Table> TABLE = ReloadableContentRegistry.array(
+            RESOURCE_PATH, TreasurePoolDefinition.CODEC, Table::build);
 
     private TreasureRewardTables() {
     }
 
+    static void register() {
+    }
+
     public static List<TreasurePoolDefinition> pools() {
-        return POOLS;
+        return TABLE.get().pools();
     }
 
     /** 按容器大类/小类、等级与随机源抽样；无匹配分段或命中空分支时返回空。 */
     public static Optional<List<Selection>> select(String category, String subtype, double level, RandomSource random) {
-        TreasurePoolDefinition pool = BY_DISPATCH.get(new DispatchKey(category, subtype));
+        TreasurePoolDefinition pool = TABLE.get().byDispatch().get(new DispatchKey(category, subtype));
         if (pool == null) {
             return Optional.empty();
         }
@@ -76,7 +78,7 @@ public final class TreasureRewardTables {
             return false;
         }
         if (reward instanceof PoolRefReward ref) {
-            TreasurePoolDefinition target = BY_ID.get(ref.pool());
+            TreasurePoolDefinition target = TABLE.get().byId().get(ref.pool());
             if (target == null) {
                 throw new IllegalStateException("宝箱奖励池引用不存在：" + ref.pool());
             }
@@ -126,5 +128,15 @@ public final class TreasureRewardTables {
 
     /** 已解析的单条发放结果与其所属等级分段上下文。 */
     public record Selection(Reward reward, TierContext context) {
+    }
+
+    private record Table(
+            List<TreasurePoolDefinition> pools,
+            Map<String, TreasurePoolDefinition> byId,
+            Map<DispatchKey, TreasurePoolDefinition> byDispatch) {
+        static Table build(List<TreasurePoolDefinition> loaded) {
+            List<TreasurePoolDefinition> pools = List.copyOf(loaded);
+            return new Table(pools, indexById(pools), indexByDispatch(pools));
+        }
     }
 }

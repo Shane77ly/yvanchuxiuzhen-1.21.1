@@ -4,23 +4,24 @@ import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 import net.yvanchuxiuzhen.system.economy.content.EconomyBlockEntity;
 import net.yvanchuxiuzhen.system.economy.data.AuctionLots;
 import net.yvanchuxiuzhen.system.economy.data.CommerceData;
 import net.yvanchuxiuzhen.system.material.api.Materials;
 
-/** 拍卖拍品 JSON 目录装载与抽槽分配，不再解析斜线三元组文本。 */
+/** 拍卖拍品 JSON 目录装载与抽槽分配，不再解析斜线三元组文本，支持 /reload 热重载。 */
 final class AuctionGoods {
-    private static List<AuctionGoodDefinition> catalog;
+    private static final ReloadableTable<List<AuctionGoodDefinition>> CATALOG = ReloadableContentRegistry.array(
+            "content/economy/auction_goods.json", AuctionGoodDefinition.CODEC, List::copyOf);
 
     private AuctionGoods() { }
 
+    static void register() { }
+
     static List<AuctionGoodDefinition> byTier(int tier) {
-        if (catalog == null) {
-            catalog = ContentFiles.read("content/economy/auction_goods.json", AuctionGoodDefinition.CODEC);
-        }
-        return catalog.stream().filter(entry -> entry.tier() == tier).toList();
+        return CATALOG.get().stream().filter(entry -> entry.tier() == tier).toList();
     }
 
     static void fill(EconomyBlockEntity block, List<AuctionGoodDefinition> goods, RandomSource random) {

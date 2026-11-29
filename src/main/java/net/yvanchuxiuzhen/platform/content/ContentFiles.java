@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 读取类路径中的内容表文件（一个 JSON 数组，一个元素一行），行解码失败或含有 Codec 不认识的字段时报出文件与行号并中止启动。
- * 系统自己的数据表（如功法定义）也经此读取。
+ * 读取类路径或数据包文本中的内容表文件，行解码失败或含有 Codec 不认识的字段时报出位置与行号并中止加载。
+ * 玩法配置与配方数据表经此类及其配套的 {@link ReloadableContentRegistry} 读取。
  */
 public final class ContentFiles {
     private ContentFiles() {
@@ -29,21 +29,50 @@ public final class ContentFiles {
                 return List.of();
             }
             Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
-            JsonArray rows = JsonParser.parseReader(reader).getAsJsonArray();
-            List<T> result = new ArrayList<>(rows.size());
-            for (int i = 0; i < rows.size(); i++) {
-                result.add(decode(path, i + 2, rows.get(i), codec));
-            }
-            return result;
+            return decodeArray(path, JsonParser.parseReader(reader).getAsJsonArray(), codec);
         } catch (IOException exception) {
             throw new IllegalStateException("无法读取内容表 " + path, exception);
         }
     }
 
-    private static <T> T decode(String path, int line, JsonElement json, Codec<T> codec) {
-        String where = path + " 第 " + line + " 行";
+    /** 解析 JSON 数组文本（供数据包热重载与测试调用），同样执行严格未知字段校验。 */
+    public static <T> List<T> parseArray(String path, String rawJson, Codec<T> codec) {
+        return decodeArray(path, JsonParser.parseString(rawJson).getAsJsonArray(), codec);
+    }
+
+    /** 读取类路径中的单对象配置 JSON（如估价表），并执行严格未知字段校验。 */
+    public static <T> T readObject(String path, Codec<T> codec) {
+        try (InputStream stream = ContentFiles.class.getResourceAsStream("/" + path)) {
+            if (stream == null) {
+                throw new IllegalStateException("未找到内置配置表 " + path);
+            }
+            Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
+            return decode(path, JsonParser.parseReader(reader).getAsJsonObject(), codec);
+        } catch (IOException exception) {
+            throw new IllegalStateException("无法读取配置表 " + path, exception);
+        }
+    }
+
+    /** 解析 JSON 对象文本（供数据包热重载与测试调用），同样执行严格未知字段校验。 */
+    public static <T> T parseObject(String path, String rawJson, Codec<T> codec) {
+        return decode(path, JsonParser.parseString(rawJson).getAsJsonObject(), codec);
+    }
+
+    private static <T> List<T> decodeArray(String path, JsonArray rows, Codec<T> codec) {
+        List<T> result = new ArrayList<>(rows.size());
+        for (int i = 0; i < rows.size(); i++) {
+            result.add(decode(path + " 第 " + (i + 2) + " 行", rows.get(i), codec));
+        }
+        return result;
+    }
+
+    private static <T> T decode(String where, JsonElement json, Codec<T> codec) {
         T row = codec.parse(JsonOps.INSTANCE, json).getOrThrow(message -> new IllegalStateException(where + "：" + message));
         JsonObject encoded = codec.encodeStart(JsonOps.INSTANCE, row).getOrThrow().getAsJsonObject();
+        return verifyNoUnknownFields(where, json, encoded, row);
+    }
+
+    private static <T> T verifyNoUnknownFields(String where, JsonElement json, JsonObject encoded, T row) {
         for (String key : json.getAsJsonObject().keySet()) {
             if (!encoded.has(key)) {
                 throw new IllegalStateException(where + "：未知字段 " + key);

@@ -46,6 +46,7 @@ public final class TreasureSetup {
     }
 
     public static void register(IEventBus modBus) {
+        TreasureRewardTables.register();
         CONTENT.register(modBus);
         TreasureData.register(modBus);
         TreasureBlockEntities.register(modBus);

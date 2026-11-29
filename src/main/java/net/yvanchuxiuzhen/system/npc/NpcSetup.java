@@ -36,6 +36,7 @@ public final class NpcSetup {
     }
 
     public static void register(IEventBus modBus) {
+        NpcDefinitions.register();
         CONTENT.itemFactory("npc:manager", NpcManagementItem::new);
         NpcCreatures.register(CONTENT);
         NpcUnderworldCreatures.register(CONTENT);

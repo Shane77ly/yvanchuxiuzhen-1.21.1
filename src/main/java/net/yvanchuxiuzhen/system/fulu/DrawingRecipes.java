@@ -6,17 +6,22 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 
-/** 来源画符表的有序配方；符头、符胆以稳定编号匹配，首个匹配决定产物和耗墨。 */
+/** 来源画符表的有序配方；符头、符胆以稳定编号匹配，首个匹配决定产物和耗墨，支持 /reload 热重载。 */
 public final class DrawingRecipes {
-    private static final List<Recipe> RECIPES = ContentFiles.read("content/fulu/drawing_recipes.json", Recipe.CODEC);
+    private static final ReloadableTable<List<Recipe>> RECIPES = ReloadableContentRegistry.array(
+            "content/fulu/drawing_recipes.json", Recipe.CODEC, List::copyOf);
 
     private DrawingRecipes() {
     }
 
+    static void register() {
+    }
+
     public static Optional<Recipe> find(int head, int core) {
-        return RECIPES.stream().filter(recipe -> recipe.head() == head && recipe.core() == core).findFirst();
+        return RECIPES.get().stream().filter(recipe -> recipe.head() == head && recipe.core() == core).findFirst();
     }
 
     public static Component name(ResourceLocation item) {

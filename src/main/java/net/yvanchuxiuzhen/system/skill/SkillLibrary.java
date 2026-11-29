@@ -16,7 +16,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 import net.yvanchuxiuzhen.system.skill.api.SkillBook;
 import net.yvanchuxiuzhen.system.skill.api.SkillBook.Cooldowns;
 import net.yvanchuxiuzhen.system.skill.api.SkillBook.FlightParams;
@@ -57,24 +58,36 @@ public final class SkillLibrary {
         ).apply(instance, Bonus::new));
     }
 
-    private static final Map<Integer, Treasure> TREASURES = new HashMap<>();
-    private static final Map<String, String> BONUSES = new HashMap<>();
-
-    static {
-        for (Treasure row : ContentFiles.read("content/skill/treasure_books.json", Treasure.CODEC)) {
-            TREASURES.put(row.roll(), row);
-        }
-        for (Bonus row : ContentFiles.read("content/skill/studied_bonuses.json", Bonus.CODEC)) {
-            BONUSES.put(row.technique(), row.arguments());
-        }
-    }
+    private static final ReloadableTable<Map<Integer, Treasure>> TREASURES = ReloadableContentRegistry.array(
+            "content/skill/treasure_books.json", Treasure.CODEC, SkillLibrary::indexTreasures);
+    private static final ReloadableTable<Map<String, String>> BONUSES = ReloadableContentRegistry.array(
+            "content/skill/studied_bonuses.json", Bonus.CODEC, SkillLibrary::indexBonuses);
 
     private SkillLibrary() {
     }
 
+    static void register() {
+    }
+
+    private static Map<Integer, Treasure> indexTreasures(List<Treasure> rows) {
+        Map<Integer, Treasure> map = new HashMap<>();
+        for (Treasure row : rows) {
+            map.put(row.roll(), row);
+        }
+        return Map.copyOf(map);
+    }
+
+    private static Map<String, String> indexBonuses(List<Bonus> rows) {
+        Map<String, String> map = new HashMap<>();
+        for (Bonus row : rows) {
+            map.put(row.technique(), row.arguments());
+        }
+        return Map.copyOf(map);
+    }
+
     /** 藏宝技能书：在 1–13 取随机数，对应一本未研习的技能书。 */
     public static ItemStack treasure(RandomSource random) {
-        Treasure row = TREASURES.get(Mth.nextInt(random, 1, TREASURE_ROLLS));
+        Treasure row = TREASURES.get().get(Mth.nextInt(random, 1, TREASURE_ROLLS));
         Item item = BuiltInRegistries.ITEM.get(row.item());
         SkillBook book = SkillBook.fromRaw(SkillKind.SPELL, row.name(), row.grade(), row.level(),
                 row.body(), row.intro(), row.numbers(), Map.of("jinengneeditem", row.needed()));
@@ -83,7 +96,7 @@ public final class SkillLibrary {
 
     /** 研习该功法后附赠的技能书参数（命令参数串）；没有附赠时为空。 */
     public static Optional<String> bonusArguments(String technique) {
-        return Optional.ofNullable(BONUSES.get(technique));
+        return Optional.ofNullable(BONUSES.get().get(technique));
     }
 
     /** 带名字与技能组件的技能书。 */

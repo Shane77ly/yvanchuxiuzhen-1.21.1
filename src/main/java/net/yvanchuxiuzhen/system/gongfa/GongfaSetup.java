@@ -37,6 +37,7 @@ public final class GongfaSetup {
     }
 
     public static void register(IEventBus modBus) {
+        TechniqueLibrary.register();
         CONTENT.register(modBus);
         GongfaData.register(modBus);
         GongfaBlockEntities.register(modBus);

@@ -2,16 +2,16 @@
 topic: handoff
 role: guide
 status: current
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 # 交接说明
 
-## 当前交接（2026-11-28 阶段 7：去 MCreator 隐蔽痕迹与 1.21.1 原生标准化五批次任务单）
+## 当前交接（2026-11-29 阶段 7 五批次重构全部完成并合入本地 `main`）
 
 1. **当前基线**：
-   - 主工作树：`D:/yuanchuxiuzhen-1.21.1-port/yuanchuxiuzhen-rebuild-1.21.1`（当前位于本地与远端同步的 `main` 分支）。
-   - 保护边界：`D:/yuanchuxiuzhen-1.21.1-port/worktrees/rebuild-terrain-generation-research`（`port/20261124-terrain-generation-research`）按负责人指令原样保留，禁止删除或改动；阶段 2C（妖兽 AI 选技能规则拆分）继续保持暂缓。
+   - 主工作树：`D:/yuanchuxiuzhen-1.21.1-port/yuanchuxiuzhen-rebuild-1.21.1`（阶段 7A–7E 五大子批次全部验证通过并以 `git merge --no-ff` 合入本地 `main`，尚未推送远端）。
+   - 保护边界：`D:/yuanchuxiuzhen-1.21.1-port/worktrees/rebuild-terrain-generation-research`（`port/20261124-terrain-generation-research`）按负责人指令原样保留，未作任何删除或改动；阶段 2C（妖兽 AI 选技能规则拆分）继续保持暂缓。
 2. **负责人最新决定（2026-11-28）**：
    - 针对代码库中虽未命名 `legacy` 但仍保留 1.18.2 / MCreator 制作器套路的 **5 大类隐蔽问题**，负责人确认：
      - **编号注册 ID（`effect_001`、`cailiao_001`、`itemfulu_01`、`yaoshou_001` 等）保留不变**，改为提取生成《全模组编号 ID 与中文语义速查总表》（`docs/reference/id-dictionary.md`），并在 Java 中补充带中文注释的语义常量；
@@ -21,7 +21,7 @@ updated: 2026-11-28
    - **子批 2（`refactor/p7b-native-1211-blocks-items-loottables`，✅ 已合入本地 `main`）**：已通过 `tools/porting/upgrade_blocks_native.py` 升级 26 份 `content/*/blocks.json`（废除 `"material"` 与 `"fallback_drop"`/`"double_slab_drops_two"`/`"drop_lower_only"`），批量生成 1,060 份标准 `data/yvanchuxiuzhen/loot_table/blocks/*.json`（保留 19 份既有自定义表），删除 `BlockRow.Drop`、11 个回退类与全仓 73 处 `getDrops()` 回退覆写及 `jadeoreempty` 分支；`LegacyTables`/`LegacyTier`/`LegacyContainerMove` 已正名为 `BlockPropertyTables`/`ToolTierDefinition`/`FilteredContainerMove`。
    - **子批 3（`refactor/p7c-rename-legacy-source-classes`，✅ 已合入本地 `main`）**：已将世界生成 30 个 `Legacy*`/`Source*` 类及 Mixin 正名为 `XiuzhenDimensionChunkGenerator`、`XiuzhenBlendedNoise`、`XiuzhenNoiseSlide`、`XiuzhenTerrainSpline`、`XiuzhenBiomeFeatures`、`BiomeDiskFeature`、`WorldTreeFeature` 等；将 `data/yvanchuxiuzhen/` 下 3 个目录与 111 个 `legacy_*` 数据包文件及 170 处引用正名为 `xiuzhen_dimension`、`world_tree_*`、`xiuzhen_biome`、`biome_disk` 与 `xiuzhen_*`，并同步 `data_manifest.csv`；将 `CreatureSourceStats`/`SourceFollowOwnerGoal`/`SourcePlantSoilBlock` 正名为 `CreatureStats`（60 种妖兽等级/资质抽入 `content/creature/stats.json`）、`CompanionFollowOwnerGoal`、`SpiritSoilBlock`。
    - **子批 4（`refactor/p7d-unbox-string-maps`，✅ 已合入本地 `main`）**：已删除 `GuchongState` 与 `SpiritBeastBagData` 的 `toTag()`/`fromTag(CompoundTag)` 及万能 `Map`，将其与 `EquipmentRefinement`、`SkillBook`、`ConstitutionState`、`FuluCasterState`、`CombatEntityState`、`MaterialAnalysis` 中的字符串键值袋全部拆解为强类型字段、枚举键或子记录 `Codec`；已升级 `ArchitectureTest` 规则 7 封禁持久化载体的 `.toTag()`/`.fromTag()` 与多 `Map<String, ...>` 万能键值袋（仅豁免 `QuestStoryFlags`）。
-   - **子批 5（`refactor/p7e-datapack-reloadable-registries`，下一步）**：将全部玩法配方与配置 JSON（宝箱、副本、阵法、烹饪、工艺、画符、缝纫、功法、草药、材料、妖兽资质、商店、估价、对话）接入 NeoForge 1.21.1 `AddReloadListenerEvent`（`PreparableReloadListener`），支持 `/reload` 热重载与数据包覆盖，全部门禁通过后以 `git merge --no-ff` 合入本地 `main`。
+   - **子批 5（`refactor/p7e-datapack-reloadable-registries`，✅ 已合入本地 `main`）**：已通过 `ReloadableContentRegistry`（`PreparableReloadListener` + `AddReloadListenerEvent`）与 `ReloadableContentSyncPayload`（`OnDatapackSyncEvent` 联机同步）将全模组 20 张非注册玩法 JSON（涵盖 14 个要求域及拍卖拍品、技能藏宝/附赠、结构预设、答题题库与拍卖修士目录）接入 1.21.1 原生热重载与 `data/yvanchuxiuzhen/` 数据包覆盖；全部门禁与 `reload` 实机烟测通过，阶段 7 五大战役全部收口合入本地 `main`（未推送远端）。
 
 ## 历史交接（2026-11-28 架构终极收尾、阶段 4 全量清理与黄金基线本地 `main` 合入完成）
 

@@ -28,6 +28,7 @@ import net.yvanchuxiuzhen.system.cooking.content.WineJarBlock;
 import net.yvanchuxiuzhen.system.cooking.content.WineMenus;
 import net.yvanchuxiuzhen.system.cooking.content.WoodenStillBlock;
 import net.yvanchuxiuzhen.system.cooking.content.MealFoodItem;
+import net.yvanchuxiuzhen.system.cooking.data.CookingTableRecipes;
 import net.yvanchuxiuzhen.system.cooking.content.PlantableIngredientItem;
 import net.yvanchuxiuzhen.system.cooking.content.PlatedFoodBlock;
 import net.yvanchuxiuzhen.system.cooking.content.PoisonousFoodItem;
@@ -120,6 +121,7 @@ public final class CookingSetup {
     }
 
     public static void register(IEventBus modBus) {
+        CookingTableRecipes.register();
         CONTENT.effectBehavior(StatusEffects.BIGU, new FastingEffect());
         CONTENT.register(modBus);
         NeoForge.EVENT_BUS.addListener(CookingRecipeCommands::register);

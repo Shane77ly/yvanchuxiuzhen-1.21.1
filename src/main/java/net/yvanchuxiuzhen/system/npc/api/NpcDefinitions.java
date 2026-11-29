@@ -1,21 +1,27 @@
 package net.yvanchuxiuzhen.system.npc.api;
 
+import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 import net.yvanchuxiuzhen.system.npc.NpcData;
 
-/** 来源语言表中的拍卖修士目录；返回副本，目录字段由修士系统维护。 */
+/** 来源语言表中的拍卖修士目录；返回副本，目录字段由修士系统维护，支持 /reload 热重载。 */
 public final class NpcDefinitions {
-    private static final CompoundTag DEFINITIONS = load();
+    private static final ReloadableTable<CompoundTag> DEFINITIONS = ReloadableContentRegistry.array(
+            "content/npc/definitions.json", CompoundTag.CODEC, NpcDefinitions::build);
 
     private NpcDefinitions() {
     }
 
-    private static CompoundTag load() {
+    public static void register() {
+    }
+
+    private static CompoundTag build(List<CompoundTag> rows) {
         CompoundTag definitions = new CompoundTag();
         int index = 0;
-        for (CompoundTag row : ContentFiles.read("content/npc/definitions.json", CompoundTag.CODEC)) {
+        for (CompoundTag row : rows) {
             definitions.put("noplayercharacter" + ++index, row);
         }
         definitions.putInt("npcmaxnumber", index);
@@ -23,7 +29,7 @@ public final class NpcDefinitions {
     }
 
     public static CompoundTag snapshot() {
-        return DEFINITIONS.copy();
+        return DEFINITIONS.get().copy();
     }
 
     public static boolean isInteractiveNpc(Entity entity) {

@@ -4,6 +4,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.yvanchuxiuzhen.platform.content.ContentTables;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
+import net.yvanchuxiuzhen.system.quest.api.QuestTemplates;
 import net.yvanchuxiuzhen.system.quest.content.BountyBoardBlock;
 import net.yvanchuxiuzhen.system.quest.content.BountyBlockEntities;
 import net.yvanchuxiuzhen.system.quest.content.DisguisedQuestBlock;
@@ -26,6 +27,8 @@ public final class QuestSetup {
     }
 
     public static void register(IEventBus modBus) {
+        QuestTemplates.register();
+        QuestStructureData.register();
         CONTENT.register(modBus);
         BankDialogueData.register(modBus);
         QuestData.register(modBus);

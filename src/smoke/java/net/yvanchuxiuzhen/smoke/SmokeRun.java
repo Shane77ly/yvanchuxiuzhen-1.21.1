@@ -695,6 +695,7 @@ final class SmokeRun {
                     case "fulutaming" -> List.of(new FuluTamingCheck(report, levelId, this::shot));
                     case "fulucorpse" -> List.of(new FuluCorpseCheck(report, levelId));
                     case "caishenye" -> List.of(new CaishenyeCheck(report, levelId, this::shot));
+                    case "reload" -> List.of(new DatapackReloadCheck(report, levelId));
                     default -> throw new IllegalArgumentException("没有该系统的检查：" + name);
                 });
             }

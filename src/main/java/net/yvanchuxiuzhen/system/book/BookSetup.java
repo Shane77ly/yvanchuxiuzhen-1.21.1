@@ -22,6 +22,7 @@ public final class BookSetup {
     }
 
     public static void register(IEventBus modBus) {
+        BookQuizQuestions.register();
         CONTENT.register(modBus);
         BookQuizData.register(modBus);
         BookMenus.register(modBus);

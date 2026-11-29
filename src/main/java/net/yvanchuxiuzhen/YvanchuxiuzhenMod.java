@@ -46,6 +46,7 @@ import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.RegistryExport;
 import net.yvanchuxiuzhen.platform.input.ModifierKeys;
 import net.yvanchuxiuzhen.platform.content.ContentTabs;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
 
 /**
  * 公共入口，两端都会构造。只调用各系统与内容族的 {@code <名称>Setup.register}，
@@ -56,6 +57,7 @@ public final class YvanchuxiuzhenMod {
     public YvanchuxiuzhenMod(IEventBus modBus) {
         RegistryExport.register();
         ModifierKeys.register(modBus);
+        ReloadableContentRegistry.register(modBus);
         ContentTabs.register(modBus);
         PanelNavigation.register(modBus);
         SystemCommandFlow.register();
