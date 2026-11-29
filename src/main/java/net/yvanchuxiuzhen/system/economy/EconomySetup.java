@@ -8,6 +8,7 @@ import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.content.ContentTables;
 import net.yvanchuxiuzhen.platform.content.block.ContentBlock;
 import net.yvanchuxiuzhen.system.economy.api.BankMenus;
+import net.yvanchuxiuzhen.system.economy.api.EconomyCatalogs;
 import net.yvanchuxiuzhen.system.economy.api.EconomyMenus;
 import net.yvanchuxiuzhen.system.economy.content.AuctionChairBlock;
 import net.yvanchuxiuzhen.system.economy.content.AuctionTokenItem;
@@ -52,6 +53,9 @@ public final class EconomySetup {
     }
 
     public static void register(IEventBus modBus) {
+        EconomyCatalogs.register();
+        CommerceCatalog.register();
+        AuctionGoods.register();
         CONTENT.register(modBus);
         BankData.register(modBus);
         BankMenus.register(modBus);

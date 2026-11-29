@@ -11,14 +11,18 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Items;
 import net.yvanchuxiuzhen.platform.ModId;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 import net.yvanchuxiuzhen.system.economy.CommerceCatalog;
 
-/** 经济商店目录与随机材料货架生成入口，全面由 {@code content/economy/shop_catalogs.json} + Codec 驱动。 */
+/** 经济商店目录与随机材料货架生成入口，全面由 {@code content/economy/shop_catalogs.json} + Codec 驱动，支持 /reload 热重载。 */
 public final class EconomyCatalogs {
-    private static Map<String, ShopCatalogDefinition> catalogs;
+    private static final ReloadableTable<Map<String, ShopCatalogDefinition>> CATALOGS = ReloadableContentRegistry.array(
+            "content/economy/shop_catalogs.json", ShopCatalogDefinition.CODEC, EconomyCatalogs::index);
 
     private EconomyCatalogs() { }
+
+    public static void register() { }
 
     public static ShopCatalogDefinition catalog(String id) {
         return find(id).orElse(ShopCatalogDefinition.EMPTY);
@@ -26,22 +30,19 @@ public final class EconomyCatalogs {
 
     public static Optional<ShopCatalogDefinition> find(String id) {
         if (id == null || id.isEmpty()) return Optional.empty();
-        return Optional.ofNullable(all().get(id));
+        return Optional.ofNullable(CATALOGS.get().get(id));
     }
 
     public static List<ShopCatalogDefinition> allList() {
-        return List.copyOf(all().values());
+        return List.copyOf(CATALOGS.get().values());
     }
 
-    private static Map<String, ShopCatalogDefinition> all() {
-        if (catalogs == null) {
-            Map<String, ShopCatalogDefinition> loaded = new LinkedHashMap<>();
-            for (ShopCatalogDefinition entry : ContentFiles.read("content/economy/shop_catalogs.json", ShopCatalogDefinition.CODEC)) {
-                loaded.put(entry.id(), entry);
-            }
-            catalogs = Map.copyOf(loaded);
+    private static Map<String, ShopCatalogDefinition> index(List<ShopCatalogDefinition> entries) {
+        Map<String, ShopCatalogDefinition> loaded = new LinkedHashMap<>();
+        for (ShopCatalogDefinition entry : entries) {
+            loaded.put(entry.id(), entry);
         }
-        return catalogs;
+        return Map.copyOf(loaded);
     }
 
     public static ShopCatalogDefinition materialShop(int grade, ShopCatalogDefinition.ShopInfo info) {

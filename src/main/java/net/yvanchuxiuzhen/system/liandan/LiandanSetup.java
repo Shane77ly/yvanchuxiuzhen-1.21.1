@@ -42,6 +42,7 @@ public final class LiandanSetup {
     }
 
     public static void register(IEventBus modBus) {
+        LiandanHerbs.register();
         for (int tier = 1; tier <= 8; tier++) {
             String id = "alchemy_0" + tier;
             CONTENT.itemFactory("liandan:" + id, (properties, tooltip) -> new AlchemyBlockItem(

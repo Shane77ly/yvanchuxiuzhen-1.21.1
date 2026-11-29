@@ -10,15 +10,20 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 import net.yvanchuxiuzhen.system.lianqi.content.SewingBasketBlockEntity;
 import net.yvanchuxiuzhen.system.lianqi.content.SewingBasketMenu;
 
-/** 缝纫配方预览、共享页码和扣料发放；材料检查忽略实例组件并遍历玩家完整库存。 */
+/** 缝纫配方预览、共享页码和扣料发放；材料检查忽略实例组件并遍历玩家完整库存，支持 /reload 热重载。 */
 public final class SewingBasket {
-    private static final List<Recipe> RECIPES = ContentFiles.read("content/lianqi/sewing_recipes.json", Recipe.CODEC);
+    private static final ReloadableTable<List<Recipe>> RECIPES = ReloadableContentRegistry.array(
+            "content/lianqi/sewing_recipes.json", Recipe.CODEC, List::copyOf);
 
     private SewingBasket() {
+    }
+
+    static void register() {
     }
 
     public static void opened(ServerPlayer player, BlockPos pos) {
@@ -33,8 +38,11 @@ public final class SewingBasket {
             for (int slot = 0; slot < 8; slot++) current.setPreview(slot, ItemStack.EMPTY);
         }
         if (!(level.getBlockEntity(pos) instanceof SewingBasketBlockEntity basket)) return;
-        Recipe recipe = RECIPES.get(basket.selectedPage());
-        basket.setMaxPage(RECIPES.size() - 1);
+        List<Recipe> recipes = RECIPES.get();
+        int page = Math.floorMod(basket.selectedPage(), recipes.size());
+        Recipe recipe = recipes.get(page);
+        basket.setSelectedPage(page);
+        basket.setMaxPage(recipes.size() - 1);
         basket.changed();
         if (current == null) return;
         for (int slot = 0; slot < recipe.outputs().size(); slot++) {

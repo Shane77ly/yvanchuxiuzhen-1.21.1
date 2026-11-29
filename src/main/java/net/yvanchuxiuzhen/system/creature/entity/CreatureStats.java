@@ -12,7 +12,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 import net.yvanchuxiuzhen.system.attribute.api.EntityAttributes;
 import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
 import net.yvanchuxiuzhen.system.attribute.api.Stat;
@@ -37,10 +38,13 @@ public final class CreatureStats {
             Stat.ATTACK, Stat.ATTACK_DEF, Stat.MANA_ATT, Stat.MANA_DEF, Stat.SOUL_ATT, Stat.SOUL_DEF, Stat.MOVE_SPEED);
     private static final List<Stat> COMBAT_STATS = List.of(
             Stat.ATTACK, Stat.ATTACK_DEF, Stat.MANA_ATT, Stat.MANA_DEF, Stat.SOUL_ATT, Stat.SOUL_DEF);
-    private static volatile Map<String, Definition> definitions = load(
-            ContentFiles.read("content/creature/stats.json", Definition.CODEC));
+    private static final ReloadableTable<Map<String, Definition>> DEFINITIONS = ReloadableContentRegistry.array(
+            "content/creature/stats.json", Definition.CODEC, CreatureStats::load);
 
     private CreatureStats() {
+    }
+
+    public static void register() {
     }
 
     private static Map<String, Definition> load(List<Definition> entries) {
@@ -49,12 +53,12 @@ public final class CreatureStats {
     }
 
     public static void reload(List<Definition> entries) {
-        definitions = load(entries);
+        DEFINITIONS.replaceForTest(load(entries));
     }
 
     public static Definition definition(Entity entity) {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath();
-        Definition def = definitions.get(id);
+        Definition def = DEFINITIONS.get().get(id);
         if (def == null) {
             throw new IllegalStateException("未在 content/creature/stats.json 中找到生物资质配置：" + id);
         }

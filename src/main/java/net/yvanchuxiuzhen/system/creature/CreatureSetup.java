@@ -20,6 +20,7 @@ import net.yvanchuxiuzhen.system.creature.data.CreatureData;
 import net.yvanchuxiuzhen.system.creature.data.CreatureState;
 import net.yvanchuxiuzhen.system.creature.entity.BossCreatures;
 import net.yvanchuxiuzhen.system.creature.entity.Butterflies;
+import net.yvanchuxiuzhen.system.creature.entity.CreatureStats;
 import net.yvanchuxiuzhen.system.creature.entity.GhostCreatures;
 import net.yvanchuxiuzhen.system.creature.entity.JiantouEntities;
 import net.yvanchuxiuzhen.system.creature.entity.NaturalCreatures;
@@ -45,6 +46,7 @@ public final class CreatureSetup {
     }
 
     public static void register(IEventBus modBus) {
+        CreatureStats.register();
         CreatureData.register(modBus);
         CoffinContent.register(CONTENT, modBus);
         CONTENT.effectBehavior("yaoshou_053baofengxve", new Yaoshou053BlizzardEffect());

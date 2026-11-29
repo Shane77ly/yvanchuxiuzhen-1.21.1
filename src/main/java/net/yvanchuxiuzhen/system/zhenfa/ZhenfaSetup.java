@@ -24,6 +24,7 @@ import net.yvanchuxiuzhen.system.zhenfa.content.FormationDisplayItem;
 import net.yvanchuxiuzhen.system.zhenfa.content.FormationElementBlock;
 import net.yvanchuxiuzhen.system.zhenfa.content.FormationFlagItem;
 import net.yvanchuxiuzhen.system.zhenfa.content.FormationMarkerBlock;
+import net.yvanchuxiuzhen.system.zhenfa.content.FormationRecipes;
 import net.yvanchuxiuzhen.system.zhenfa.content.ZhenfaBlockEntities;
 import net.yvanchuxiuzhen.system.zhenfa.data.FormationAttachments;
 import net.yvanchuxiuzhen.system.zhenfa.entity.FormationActor;
@@ -49,6 +50,7 @@ public final class ZhenfaSetup {
     }
 
     public static void register(IEventBus modBus) {
+        FormationRecipes.register();
         EntityModelRow falling = fallingModel();
         CONTENT.livingEntity("zhenfashiti", FormationLauncher::new, FormationActor::attributes);
         CONTENT.<FormationFalling>livingEntity("zhenjineng_03", (type, level) -> new FormationFalling(type, level, falling), FormationActor::attributes);

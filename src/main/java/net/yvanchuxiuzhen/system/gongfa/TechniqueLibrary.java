@@ -16,7 +16,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 import net.yvanchuxiuzhen.system.gongfa.api.TechniqueBook;
 import net.yvanchuxiuzhen.system.gongfa.api.TechniqueDefinition;
 import net.yvanchuxiuzhen.system.gongfa.api.TechniqueStat;
@@ -42,25 +43,40 @@ public final class TechniqueLibrary {
         ).apply(instance, ListRow::new));
     }
 
-    private static final Map<Integer, Map<Integer, TechniqueDefinition>> ENTRIES = new HashMap<>();
-    private static final Map<Integer, Integer> MAXIMA = new HashMap<>();
-
-    static {
-        for (Row row : ContentFiles.read("content/gongfa/techniques.json", Row.CODEC)) {
-            ENTRIES.computeIfAbsent(row.list(), list -> new HashMap<>()).put(row.roll(), row.definition());
-        }
-        for (ListRow row : ContentFiles.read("content/gongfa/technique_lists.json", ListRow.CODEC)) {
-            MAXIMA.put(row.list(), row.max());
-        }
-    }
+    private static final ReloadableTable<Map<Integer, Map<Integer, TechniqueDefinition>>> ENTRIES = ReloadableContentRegistry.array(
+            "content/gongfa/techniques.json", Row.CODEC, TechniqueLibrary::indexEntries);
+    private static final ReloadableTable<Map<Integer, Integer>> MAXIMA = ReloadableContentRegistry.array(
+            "content/gongfa/technique_lists.json", ListRow.CODEC, TechniqueLibrary::indexMaxima);
 
     private TechniqueLibrary() {
     }
 
+    static void register() {
+    }
+
+    private static Map<Integer, Map<Integer, TechniqueDefinition>> indexEntries(List<Row> rows) {
+        Map<Integer, Map<Integer, TechniqueDefinition>> entries = new HashMap<>();
+        for (Row row : rows) {
+            entries.computeIfAbsent(row.list(), list -> new HashMap<>()).put(row.roll(), row.definition());
+        }
+        Map<Integer, Map<Integer, TechniqueDefinition>> immutable = new HashMap<>();
+        entries.forEach((k, v) -> immutable.put(k, Map.copyOf(v)));
+        return Map.copyOf(immutable);
+    }
+
+    private static Map<Integer, Integer> indexMaxima(List<ListRow> rows) {
+        Map<Integer, Integer> maxima = new HashMap<>();
+        for (ListRow row : rows) {
+            maxima.put(row.list(), row.max());
+        }
+        return Map.copyOf(maxima);
+    }
+
     /** 全部功法定义，按表与随机数的顺序。 */
     public static List<TechniqueDefinition> all() {
-        return ENTRIES.keySet().stream().sorted()
-                .flatMap(list -> ENTRIES.get(list).keySet().stream().sorted().map(roll -> ENTRIES.get(list).get(roll)))
+        Map<Integer, Map<Integer, TechniqueDefinition>> entries = ENTRIES.get();
+        return entries.keySet().stream().sorted()
+                .flatMap(list -> entries.get(list).keySet().stream().sorted().map(roll -> entries.get(list).get(roll)))
                 .toList();
     }
 
@@ -70,7 +86,12 @@ public final class TechniqueLibrary {
         if (list < 1) {
             return ItemStack.EMPTY;
         }
-        TechniqueDefinition definition = ENTRIES.get(list).get(Mth.nextInt(random, 1, MAXIMA.get(list)));
+        Map<Integer, TechniqueDefinition> group = ENTRIES.get().get(list);
+        Integer max = MAXIMA.get().get(list);
+        if (group == null || max == null) {
+            return ItemStack.EMPTY;
+        }
+        TechniqueDefinition definition = group.get(Mth.nextInt(random, 1, max));
         return definition == null ? ItemStack.EMPTY : book(definition);
     }
 

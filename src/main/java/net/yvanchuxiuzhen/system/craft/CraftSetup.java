@@ -28,6 +28,7 @@ import net.yvanchuxiuzhen.system.craft.content.CarpentryBlockItem;
 import net.yvanchuxiuzhen.system.craft.content.SilkReelBlock;
 import net.yvanchuxiuzhen.system.craft.content.SilkReelBlockItem;
 import net.yvanchuxiuzhen.system.craft.data.CraftData;
+import net.yvanchuxiuzhen.system.craft.data.CraftTableRecipes;
 import net.yvanchuxiuzhen.system.craft.network.CarpentryButtonPayload;
 import net.yvanchuxiuzhen.system.craft.content.LoomBlock;
 import net.yvanchuxiuzhen.system.craft.content.LoomBlockItem;
@@ -76,6 +77,7 @@ public final class CraftSetup {
     }
 
     public static void register(IEventBus modBus) {
+        CraftTableRecipes.register();
         for (SilkwormMob.Kind kind : SilkwormMob.Kind.values()) {
             CONTENT.<SilkwormMob>livingEntity(kind.id(), (type, level) -> new SilkwormMob(type, level, kind),
                     () -> SilkwormMob.attributes(kind));

@@ -41,6 +41,7 @@ public final class LianqiSetup {
     }
 
     public static void register(IEventBus modBus) {
+        SewingBasket.register();
         LianqiRules.register();
         CONTENT.register(modBus);
         LianqiData.register(modBus);

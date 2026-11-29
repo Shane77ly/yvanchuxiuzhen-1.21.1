@@ -135,6 +135,7 @@ public final class FuluSetup {
     }
 
     public static void register(IEventBus modBus) {
+        DrawingRecipes.register();
         CONTENT.register(modBus);
         FuluData.register(modBus);
         FuluBlockEntities.register(modBus);

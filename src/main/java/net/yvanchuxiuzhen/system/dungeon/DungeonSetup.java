@@ -31,6 +31,7 @@ public final class DungeonSetup {
     }
 
     public static void register(IEventBus modBus) {
+        DungeonDefinitions.register();
         CONTENT.register(modBus);
         DungeonData.register(modBus);
         DungeonBlockEntities.register(modBus);

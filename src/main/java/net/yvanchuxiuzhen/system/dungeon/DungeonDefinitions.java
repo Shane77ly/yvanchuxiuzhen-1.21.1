@@ -6,7 +6,8 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.yvanchuxiuzhen.platform.content.ContentFiles;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry;
+import net.yvanchuxiuzhen.platform.content.ReloadableContentRegistry.ReloadableTable;
 import net.yvanchuxiuzhen.system.dungeon.content.DungeonBlockEntity;
 import net.yvanchuxiuzhen.system.dungeon.data.ControllerMobSpawn;
 import net.yvanchuxiuzhen.system.dungeon.data.DungeonDefinition;
@@ -18,17 +19,21 @@ import net.yvanchuxiuzhen.system.dungeon.data.MarkerInfo;
 public final class DungeonDefinitions {
     public static final String RESOURCE_PATH = "content/dungeon/dungeons.json";
     public static final String DEFAULT_ID = "default";
-    private static Map<String, DungeonDefinition> byId;
+    private static final ReloadableTable<Map<String, DungeonDefinition>> BY_ID = ReloadableContentRegistry.array(
+            RESOURCE_PATH, DungeonDefinition.CODEC, DungeonDefinitions::index);
 
     private DungeonDefinitions() {
     }
 
+    static void register() {
+    }
+
     public static List<DungeonDefinition> all() {
-        return List.copyOf(index().values());
+        return List.copyOf(BY_ID.get().values());
     }
 
     public static DungeonDefinition byId(String id) {
-        return index().getOrDefault(id, DungeonDefinition.EMPTY);
+        return BY_ID.get().getOrDefault(id, DungeonDefinition.EMPTY);
     }
 
     public static void configureTower(ServerLevel level) {
@@ -110,14 +115,11 @@ public final class DungeonDefinitions {
         block.changed();
     }
 
-    private static Map<String, DungeonDefinition> index() {
-        if (byId == null) {
-            Map<String, DungeonDefinition> loaded = new LinkedHashMap<>();
-            for (DungeonDefinition definition : ContentFiles.read(RESOURCE_PATH, DungeonDefinition.CODEC)) {
-                loaded.put(definition.id(), definition);
-            }
-            byId = Map.copyOf(loaded);
+    private static Map<String, DungeonDefinition> index(List<DungeonDefinition> definitions) {
+        Map<String, DungeonDefinition> loaded = new LinkedHashMap<>();
+        for (DungeonDefinition definition : definitions) {
+            loaded.put(definition.id(), definition);
         }
-        return byId;
+        return Map.copyOf(loaded);
     }
 }
