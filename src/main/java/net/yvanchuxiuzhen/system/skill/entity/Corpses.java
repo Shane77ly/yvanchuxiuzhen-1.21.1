@@ -136,13 +136,14 @@ public final class Corpses {
     }
 
     private static SkillBook advance(SkillBook book, double gained) {
-        double experience = book.number("jinengExp") + gained;
+        double experience = book.spell().exp() + gained;
         double needed = book.grade() * 30;
         if (!(experience >= needed)) {
-            return book.withNumber("jinengExp", experience);
+            return book.withSpell(book.spell().withExp(experience));
         }
-        double level = book.number("LEVELnumber") + 1;
-        SkillBook next = book.withNumber("jinengExp", experience - needed).withNumber("LEVELnumber", level);
-        return level >= 1 && level <= 40 && level == Math.floor(level) ? next.withText("belongTopinjietext", SkillText.grade(level)) : next;
+        double level = book.spell().runtimeLevel() + 1;
+        String gradeText = level >= 1 && level <= 40 && level == Math.floor(level)
+                ? SkillText.grade(level) : book.spell().gradeOverrideText();
+        return book.withSpell(book.spell().withGrowth(experience - needed, level, gradeText));
     }
 }

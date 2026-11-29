@@ -21,6 +21,7 @@ import net.yvanchuxiuzhen.system.attribute.api.Layer;
 import net.yvanchuxiuzhen.system.attribute.api.PlayerAttributes;
 import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.material.api.Materials;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 import net.yvanchuxiuzhen.system.xiulian.api.MainTechnique;
@@ -107,13 +108,13 @@ final class DantianTribulationLifecycleCheck extends SystemCheck {
                     expect("雷劫结束后的层数", step == 6 ? 21 : 31, Cultivation.get(p, CultivationValue.LEVEL_NUMBER));
                     expect("单组瞬雷发出九次真实落雷请求", 9, strikes);
                     stopObserving();
-                    expectTrue("劫云收尾与每秒晋级均已消费", !Cultivation.thunderOpen(p) && !Cultivation.tizhiBoolean(p, "jinji")
+                    expectTrue("劫云收尾与每秒晋级均已消费", !Cultivation.thunderOpen(p) && !Cultivation.tizhi(p).schedule().immediateBreakthrough()
                             && Cultivation.get(p, CultivationValue.THUNDER_MAX) == 0);
                     expectTrue("妖丹金丹109且本命已消耗", opened(p, 109) && Cultivation.benming(p).isEmpty());
                     if (step == 12) {
                         expectTrue("新版默认属性封顶，面板生命不能代替实际生命", PlayerAttributes.value(p, Stat.HEALTH_MAX) >= 1200 && p.getMaxHealth() == 1024);
                         expectTrue("保留旧金丹，实际生命不足只结普通元婴", opened(p, 201) && !opened(p, 203));
-                        expect("普通元婴本命培养速度增加1", speedBefore + 1, Cultivation.tizhiDouble(p, "WeaponCultivateSpeed"));
+                        expect("普通元婴本命培养速度增加1", speedBefore + 1, Cultivation.modifier(p, ConstitutionModifier.WEAPON_CULTIVATE_SPEED));
                     }
                 });
                 if (minecraft.player.containerMenu != minecraft.player.inventoryMenu) minecraft.player.closeContainer();
@@ -132,13 +133,13 @@ final class DantianTribulationLifecycleCheck extends SystemCheck {
             }
             case 10 -> {
                 if (!(minecraft.player.containerMenu instanceof DantianMenu menu)) return waiting(local, "重进丹田页");
-                if (!"tizhiopen_109".equals(Cultivation.tizhiString(minecraft.player, "jindanname"))) return waiting(local, "丹田页读回金丹名109");
+                if (Cultivation.tizhi(minecraft.player).dantian().coreId() != 109) return waiting(local, "丹田页读回金丹名109");
                 expectTrue("重开没有返还或重建妖丹", menu.getSlot(0).getItem().isEmpty() && minecraft.player.getInventory().items.stream().noneMatch(DantianTribulationLifecycleCheck::sample));
                 minecraft.player.closeContainer();
                 onServer(p -> {
                     expectTrue("主修门槛重进后仍满足", Cultivation.mainTechnique(p).owned() && Cultivation.mainTechnique(p).level() == 25
                             && Cultivation.mainTechnique(p).grade() == 31 && Cultivation.mainTechnique(p).element().equals("水火"));
-                    speedBefore = Cultivation.tizhiDouble(p, "WeaponCultivateSpeed");
+                    speedBefore = Cultivation.modifier(p, ConstitutionModifier.WEAPON_CULTIVATE_SPEED);
                     arm(p, 30);
                 });
             }
@@ -152,14 +153,16 @@ final class DantianTribulationLifecycleCheck extends SystemCheck {
                 && Materials.instance(stack).level() == 31;
     }
 
-    private static boolean opened(Player player, int id) { return Cultivation.tizhiBoolean(player, "tizhiopen_" + id); }
+    private static boolean opened(Player player, int id) { return Cultivation.hasConstitution(player, id); }
 
     private static void openPanel() { PacketDistributor.sendToServer(new OpenPanelPayload()); }
 
     private static void arm(ServerPlayer p, int level) {
         Cultivation.set(p, CultivationValue.LEVEL_NUMBER, level);
-        Cultivation.setTizhiDouble(p, "ThunderSufferingNumber", level == 20 ? -12 : -24);
-        Cultivation.setTizhiDouble(p, "ThunderSufferingAttack", level == 20 ? -29 : -59);
+        Cultivation.editTizhi(p, tizhi -> {
+            tizhi.setModifier(ConstitutionModifier.THUNDER_SUFFERING_NUMBER, level == 20 ? -12 : -24);
+            tizhi.setModifier(ConstitutionModifier.THUNDER_SUFFERING_ATTACK, level == 20 ? -29 : -59);
+        });
         Cultivation.set(p, CultivationValue.EXPERIENCE, Cultivation.get(p, CultivationValue.EXPERIENCE_MAX));
     }
 

@@ -197,8 +197,8 @@ final class FuluSpecialCheck extends SystemCheck {
         noGravity = player.isNoGravity();
         invulnerable = player.isInvulnerable();
         soul = Cultivation.get(player, CultivationValue.SOUL);
-        fixed = Cultivation.tizhiDouble(player, "FuluConsumeJingli");
-        percentage = Cultivation.tizhiDouble(player, "FuluConsumeJingliPercentage");
+        fixed = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI);
+        percentage = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE);
         rune = player.getData(ProfessionAttachments.PROGRESS).get(Profession.RUNE);
         casterSnapshot = player.getData(FuluData.CASTER);
         player.setGameMode(GameType.SURVIVAL);
@@ -216,8 +216,8 @@ final class FuluSpecialCheck extends SystemCheck {
         player.setYBodyRot(0);
         PlayerAttributes.setContribution(player, "smoke:fulu41", new Contribution(Layer.BASE, Map.of(Stat.SOUL_MAX, 1000.0)));
         Cultivation.editTizhi(player, data -> {
-            data.setNumber("FuluConsumeJingli", 0);
-            data.setNumber("FuluConsumeJingliPercentage", 0);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI, 0);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, 0);
         });
         NeoForge.EVENT_BUS.addListener(joined);
         NeoForge.EVENT_BUS.addListener(flight);
@@ -381,8 +381,8 @@ final class FuluSpecialCheck extends SystemCheck {
         PlayerAttributes.clearContribution(player, "smoke:fulu41");
         Cultivation.set(player, CultivationValue.SOUL, soul);
         Cultivation.editTizhi(player, data -> {
-            data.setNumber("FuluConsumeJingli", fixed);
-            data.setNumber("FuluConsumeJingliPercentage", percentage);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI, fixed);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, percentage);
         });
         player.getData(ProfessionAttachments.PROGRESS).set(Profession.RUNE, rune);
         player.syncData(ProfessionAttachments.PROGRESS);

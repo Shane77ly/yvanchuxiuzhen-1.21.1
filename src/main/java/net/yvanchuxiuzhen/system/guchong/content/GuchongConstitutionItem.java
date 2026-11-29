@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.yvanchuxiuzhen.platform.content.ContentItem;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 
 /** 酒蛊入体后一次性解锁千杯不倒，体质字段由修炼系统写入并同步。 */
@@ -21,14 +22,14 @@ public final class GuchongConstitutionItem extends ContentItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
         if (player instanceof ServerPlayer serverPlayer) {
-            if (Cultivation.tizhiBoolean(serverPlayer, "tizhiopen_013")) {
+            if (Cultivation.hasConstitution(serverPlayer, 13)) {
                 serverPlayer.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.guchong_constitution_known"), false);
             } else {
                 Cultivation.editTizhi(serverPlayer, data -> {
-                    data.setFlag("tizhiopen_013", true);
-                    data.setNumber("AlcoholPatience", data.number("AlcoholPatience") + 100);
-                    data.setNumber("AlcoholDigestionPercentage", data.number("AlcoholDigestionPercentage") - 1);
-                    data.setNumber("tizhinumber", data.number("tizhinumber") + 1);
+                    data.setConstitutionOpened(13, true);
+                    data.addModifier(ConstitutionModifier.ALCOHOL_PATIENCE, 100);
+                    data.addModifier(ConstitutionModifier.ALCOHOL_DIGESTION_PERCENTAGE, -1);
+                    data.setDantian(data.dantian().withConstitutionCount(data.dantian().constitutionCount() + 1));
                 });
                 serverPlayer.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.guchong_constitution_gained"), false);
                 // 1.18.2原生使用包装会恢复创造数量；1.21.1改由物品保留该行为。

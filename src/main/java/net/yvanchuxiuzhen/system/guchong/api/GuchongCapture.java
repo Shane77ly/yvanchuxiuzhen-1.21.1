@@ -3,7 +3,6 @@ package net.yvanchuxiuzhen.system.guchong.api;
 import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yvanchuxiuzhen.system.attribute.api.EntityAttributes;
-import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
 import net.yvanchuxiuzhen.system.guchong.data.GuchongData;
 import net.yvanchuxiuzhen.system.guchong.entity.GuchongBehavior;
@@ -31,14 +30,17 @@ public final class GuchongCapture {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(insect.getType()).toString();
         ItemStack captured = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse((id + "item").toLowerCase(Locale.ENGLISH))));
         if (captured.isEmpty()) return Result.NO_ITEM;
-        CompoundTag data = new CompoundTag();
-        data.putString("guchongid", id);
-        EntityStats stats = EntityAttributes.get(insect);
-        GuchongJarData.writeStatsToTag(stats, data, "");
-        data.putString("team", Relations.entityTeam(insect));
-        data.putDouble("health_Num", insect instanceof LivingEntity living ? living.getHealth() : -1);
-        data.putBoolean("guchongxvnfu", false);
-        GuchongJarData.write(captured, data);
+        SlotEntry entry = new SlotEntry(
+                id,
+                "",
+                "",
+                Relations.entityTeam(insect),
+                "",
+                false,
+                insect instanceof LivingEntity living ? living.getHealth() : -1,
+                0,
+                EntityAttributes.get(insect));
+        GuchongJarData.write(captured, GuchongState.ofInsect(entry));
         captured.set(DataComponents.CUSTOM_NAME, Component.literal(insect.getDisplayName().getString().replace("[", "").replace("]", "")));
         if (GuchongBehavior.findEntity(level, ownerUuid) instanceof Player owner) ItemHandlerHelper.giveItemToPlayer(owner, captured);
         insect.discard();

@@ -38,6 +38,7 @@ import net.yvanchuxiuzhen.system.particle.api.Particles;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
 import net.yvanchuxiuzhen.system.skill.SkillSetup;
 import net.yvanchuxiuzhen.system.skill.api.ProjectionRedirectEvent;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -116,7 +117,8 @@ public final class Yuanying extends PathfinderMob implements GeoEntity, Animated
             player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.skill.projection.tribulation").withStyle(ChatFormatting.DARK_RED), false);
             return;
         }
-        if (Cultivation.get(player, CultivationValue.LEVEL_NUMBER) + Cultivation.tizhiDouble(player, "LevelNumberCorrect") < 31) {
+        if (Cultivation.get(player, CultivationValue.LEVEL_NUMBER)
+                + Cultivation.modifier(player, ConstitutionModifier.LEVEL_NUMBER_CORRECT) < 31) {
             player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.skill.projection.level").withStyle(ChatFormatting.DARK_RED), false);
             return;
         }
@@ -124,7 +126,7 @@ public final class Yuanying extends PathfinderMob implements GeoEntity, Animated
             player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.skill.projection.dimension").withStyle(ChatFormatting.DARK_RED), false);
             return;
         }
-        if (Cultivation.tizhiBoolean(player, "yvanyingchuqiao")) {
+        if (Cultivation.tizhi(player).movement().yuanyingOut()) {
             returnToBody(player);
             return;
         }
@@ -137,28 +139,25 @@ public final class Yuanying extends PathfinderMob implements GeoEntity, Animated
             return;
         }
         Cultivation.add(player, CultivationValue.SOUL, -cost);
-        Cultivation.setTizhiDouble(player, "chuqiaoX", player.getX());
-        Cultivation.setTizhiDouble(player, "chuqiaoY", player.getY());
-        Cultivation.setTizhiDouble(player, "chuqiaoZ", player.getZ());
-        Cultivation.setTizhiString(player, "chuqiaoqianzhuangtai", player.gameMode.getGameModeForPlayer().getName());
+        String mode = player.gameMode.getGameModeForPlayer().getName();
+        Cultivation.setMovement(player, m -> m.withYuanyingOrigin(true, player.getX(), player.getY(), player.getZ(), mode));
         player.serverLevel().sendParticles(Particles.type("starblue"), player.getX(), player.getY() + player.getBbHeight(), player.getZ(), 20, 0, 0, 0, 0.5);
         player.serverLevel().sendParticles(Particles.type("starskyblue"), player.getX(), player.getY() + player.getBbHeight(), player.getZ(), 10, 0, 0, 0, 0.5);
         spawn(player);
         player.setGameMode(GameType.SPECTATOR);
-        Cultivation.setTizhiBoolean(player, "yvanyingchuqiao", true);
         player.closeContainer();
     }
 
     /** 出窍期间每刻在玩家脚下发出来源的两枚紫烟粒子。 */
     public static void playerTick(ServerPlayer player) {
-        if (Cultivation.tizhiBoolean(player, "yvanyingchuqiao")) {
+        if (Cultivation.tizhi(player).movement().yuanyingOut()) {
             player.serverLevel().sendParticles(Particles.type("smokedeeppurple"), player.getX(), player.getY(), player.getZ(), 2, 0.2, 0.2, 0.2, 0);
         }
     }
 
     /** 玩家在出窍状态下被有来源实体的伤害杀死时先归窍，再额外扣除一年寿元。元婴本体死亡已先清除出窍标记。 */
     public static void playerDied(ServerPlayer player) {
-        if (Cultivation.tizhiBoolean(player, "yvanyingchuqiao")) {
+        if (Cultivation.tizhi(player).movement().yuanyingOut()) {
             returnToBody(player);
             Cultivation.add(player, CultivationValue.LIFETIME, -365);
             player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.skill.projection.death_lifetime").withStyle(ChatFormatting.DARK_RED), false);
@@ -167,12 +166,13 @@ public final class Yuanying extends PathfinderMob implements GeoEntity, Animated
 
     /** 在修炼每二十刻事件中扣除出窍距离与环境消耗；神识不足时清战斗状态并归窍。 */
     public static void tick(ServerPlayer player) {
-        if (!Cultivation.tizhiBoolean(player, "yvanyingchuqiao")) {
+        var movement = Cultivation.tizhi(player).movement();
+        if (!movement.yuanyingOut()) {
             return;
         }
-        double distance = Math.sqrt(Math.pow(player.getX() - Cultivation.tizhiDouble(player, "chuqiaoX"), 2)
-                + Math.pow(player.getY() - Cultivation.tizhiDouble(player, "chuqiaoY"), 2)
-                + Math.pow(player.getZ() - Cultivation.tizhiDouble(player, "chuqiaoZ"), 2));
+        double distance = Math.sqrt(Math.pow(player.getX() - movement.chuqiaoX(), 2)
+                + Math.pow(player.getY() - movement.chuqiaoY(), 2)
+                + Math.pow(player.getZ() - movement.chuqiaoZ(), 2));
         double obstruction = player.level().isEmptyBlock(BlockPos.containing(player.position())) ? 0 : Cultivation.get(player, CultivationValue.LEVEL_NUMBER) * 3;
         double cost = Cultivation.get(player, CultivationValue.LEVEL_NUMBER) + obstruction + distance;
         FightingState.mark(player);
@@ -194,9 +194,10 @@ public final class Yuanying extends PathfinderMob implements GeoEntity, Animated
     }
 
     static void returnToBody(ServerPlayer player) {
-        double x = Cultivation.tizhiDouble(player, "chuqiaoX");
-        double y = Cultivation.tizhiDouble(player, "chuqiaoY");
-        double z = Cultivation.tizhiDouble(player, "chuqiaoZ");
+        var movement = Cultivation.tizhi(player).movement();
+        double x = movement.chuqiaoX();
+        double y = movement.chuqiaoY();
+        double z = movement.chuqiaoZ();
         player.teleportTo(player.serverLevel(), x, y, z, player.getYRot(), player.getXRot());
         player.connection.teleport(x, y, z, player.getYRot(), player.getXRot());
         Vec3 center = player.position();
@@ -207,7 +208,7 @@ public final class Yuanying extends PathfinderMob implements GeoEntity, Animated
                 break;
             }
         }
-        Cultivation.setTizhiBoolean(player, "yvanyingchuqiao", false);
+        Cultivation.setMovement(player, m -> m.withYuanyingOrigin(false, m.chuqiaoX(), m.chuqiaoY(), m.chuqiaoZ(), m.chuqiaoMode()));
         restoreMode(player);
     }
 
@@ -246,7 +247,7 @@ public final class Yuanying extends PathfinderMob implements GeoEntity, Animated
         }
         ServerPlayer player = owner();
         if (player != null) {
-            Cultivation.setTizhiBoolean(player, "yvanyingchuqiao", false);
+            Cultivation.setMovement(player, m -> m.withYuanyingOrigin(false, m.chuqiaoX(), m.chuqiaoY(), m.chuqiaoZ(), m.chuqiaoMode()));
             restoreMode(player);
             player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.skill.projection.body_dead").withStyle(ChatFormatting.DARK_RED), true);
             player.kill();
@@ -329,7 +330,7 @@ public final class Yuanying extends PathfinderMob implements GeoEntity, Animated
     }
 
     private static void restoreMode(ServerPlayer player) {
-        switch (Cultivation.tizhiString(player, "chuqiaoqianzhuangtai")) {
+        switch (Cultivation.tizhi(player).movement().chuqiaoMode()) {
             case "creative" -> player.setGameMode(GameType.CREATIVE);
             case "adventure" -> player.setGameMode(GameType.ADVENTURE);
             case "survival" -> player.setGameMode(GameType.SURVIVAL);

@@ -159,7 +159,7 @@ public final class TribulationCloud extends TribulationEntity {
 
     static void success(ServerPlayer player) {
         player.displayClientMessage(Component.literal("§6渡劫成功！"), false);
-        Cultivation.setTizhiBoolean(player, "jinji", true);
+        Cultivation.setSchedule(player, s -> s.withImmediateBreakthrough(true));
         Cultivation.set(player, CultivationValue.THUNDER_MAX, 0);
         Cultivation.setThunderOpen(player, false);
     }
@@ -176,8 +176,8 @@ public final class TribulationCloud extends TribulationEntity {
                 // 来源的 max 与 thunder 写入了云的玩家能力对象，实际只清玩家开关。
                 Cultivation.setThunderOpen(player, false);
                 discard();
-            } else if (Cultivation.tizhiBoolean(player, "tiaoguo")) {
-                Cultivation.setTizhiBoolean(player, "tiaoguo", false);
+            } else if (Cultivation.tizhi(player).schedule().skipTribulation()) {
+                Cultivation.setSchedule(player, s -> s.withSkipTribulation(false));
                 success(player);
             }
             trackingTicks = 0;

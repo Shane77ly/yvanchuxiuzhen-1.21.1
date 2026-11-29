@@ -87,8 +87,7 @@ public final class FireBlock extends ContentBlock implements EntityBlock {
         String team = fire.team();
         String attacker = fire.manaAttackUuid();
         if (entity instanceof ServerPlayer player) {
-            Cultivation.setTizhiString(player, "fireteam", team);
-            Cultivation.setTizhiString(player, "fireAttackUUID", attacker);
+            Cultivation.setEffects(player, e -> e.withFireMark(attacker, team));
         }
         Yihuo.markBurnTarget(entity, team, attacker);
         if (fire.power() >= unit) {

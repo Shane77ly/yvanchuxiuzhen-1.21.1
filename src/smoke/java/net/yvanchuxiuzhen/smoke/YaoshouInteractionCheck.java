@@ -32,6 +32,7 @@ import net.minecraft.world.level.GameType;
 import net.neoforged.neoforge.client.event.ClientChatReceivedEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
 import net.yvanchuxiuzhen.system.creature.api.SpiritBeastBagData;
 import net.yvanchuxiuzhen.system.creature.data.CreatureData;
 import net.yvanchuxiuzhen.system.creature.entity.yaoshou.YaoshouAttributes;
@@ -301,7 +302,7 @@ final class YaoshouInteractionCheck extends SystemCheck {
     private void bagPriority(ServerPlayer player, YaoshouEntity beast) {
         ItemStack bag = item("lingshoudai_02");
         SpiritBeastBagData stored = new SpiritBeastBagData(
-                "different_bag", "", "", "", "", false, false, 0, 0, "", 0, 0, 0, 0, Map.of(), Map.of());
+                "different_bag", "", "", "", "", false, false, 0, 0, 0, "", 0, 0, 0, 0, EntityStats.EMPTY);
         bag.set(CreatureData.SPIRIT_BEAST_BAG.get(), stored);
         bag.set(CreatureData.TAME_VALUE.get(), 50.0);
         CreatureData.state(beast).setBagUuid("creature_bag");

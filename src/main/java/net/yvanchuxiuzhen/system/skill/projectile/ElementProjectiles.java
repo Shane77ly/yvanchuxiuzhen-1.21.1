@@ -255,7 +255,7 @@ public final class ElementProjectiles {
             if (ticks >= 30) {
                 projectile.discard();
             } else if (ticks >= 5 && owner instanceof Player player) {
-                String target = Cultivation.tizhiString(player, "mubiaouid");
+                String target = Cultivation.tizhi(player).effects().targetUuid();
                 UUID targetId;
                 try {
                     targetId = UndashedUuid.fromStringLenient(target);
@@ -396,7 +396,7 @@ public final class ElementProjectiles {
             int ticks = projectile.advance();
             if (ticks >= 10) {
                 SkillBook book = owner instanceof Player player ? Skills.book(Skills.selected(player)).orElse(null) : null;
-                projectile.setMana(book == null ? 0 : book.number("ManaAttackDamage"));
+                projectile.setMana(book == null ? 0 : book.spell().manaAttackDamage());
                 projectile.setMultiplier(book == null ? 0 : book.damageMultiplier());
                 projectile.markManaRecorded();
                 projectile.discard();

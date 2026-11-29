@@ -46,22 +46,22 @@ public final class RetreatActions {
 
     /** 六个按钮保留来源各自边界，减一天在一天时保持不变，加十/百天可能设置为寿元减一。 */
     public static void adjustDays(ServerPlayer player, int button) {
-        double days = Cultivation.tizhiDouble(player, "xiuliandaynum");
+        double days = Cultivation.tizhi(player).schedule().retreatDays();
         double lifetime = Cultivation.get(player, CultivationValue.LIFETIME);
         switch (button) {
             case 1 -> {
-                if (lifetime - days > 1) Cultivation.setTizhiDouble(player, "xiuliandaynum", days + 1);
+                if (lifetime - days > 1) Cultivation.setSchedule(player, s -> s.withRetreatDays(days + 1));
             }
             case 2, 3 -> {
                 int amount = button == 2 ? 10 : 100;
-                Cultivation.setTizhiDouble(player, "xiuliandaynum", lifetime - days > amount ? days + amount : lifetime - 1);
+                Cultivation.setSchedule(player, s -> s.withRetreatDays(lifetime - days > amount ? days + amount : lifetime - 1));
             }
             case 4 -> {
-                if (days > 1) Cultivation.setTizhiDouble(player, "xiuliandaynum", days - 1);
+                if (days > 1) Cultivation.setSchedule(player, s -> s.withRetreatDays(days - 1));
             }
             case 5, 6 -> {
                 int amount = button == 5 ? 10 : 100;
-                Cultivation.setTizhiDouble(player, "xiuliandaynum", days > amount ? days - amount : 0);
+                Cultivation.setSchedule(player, s -> s.withRetreatDays(days > amount ? days - amount : 0));
             }
             default -> throw new IllegalArgumentException("不是修炼天数按钮：" + button);
         }
@@ -69,7 +69,7 @@ public final class RetreatActions {
 
     /** 修炼有冷却门槛，参悟没有；两者保留骑乘、天数和当前闭关状态的原判定顺序。 */
     public static void start(ServerPlayer player, boolean study) {
-        double days = Cultivation.tizhiDouble(player, "xiuliandaynum");
+        double days = Cultivation.tizhi(player).schedule().retreatDays();
         double cooldown = Cultivation.get(player, CultivationValue.CULTIVATION_COOLDOWN);
         boolean idle = Cultivation.get(player, CultivationValue.CULTIVATION_DAYS) <= 0;
         if (player.isPassenger() && idle && days >= 1 && (study || cooldown < 100)) {
@@ -79,8 +79,7 @@ public final class RetreatActions {
                 case OWNED -> {
                     message(player, study ? "§6开始参悟功法！" : "§6开始修炼！");
                     Cultivation.set(player, CultivationValue.CULTIVATION_DAYS, days);
-                    Cultivation.setTizhiDouble(player, "xiuliandaynum", 0);
-                    Cultivation.setTizhiString(player, "xiuliankaiguan", study ? "功法" : "修炼");
+                    Cultivation.setSchedule(player, s -> s.withRetreatDays(0).withSwitchMode(study ? "功法" : "修炼"));
                     player.closeContainer();
                 }
                 case NONE -> message(player, study ? "§4没有装备任何功法，无法参悟！" : "§4没有装备任何功法，无法修炼！");

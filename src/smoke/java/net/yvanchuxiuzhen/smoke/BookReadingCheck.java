@@ -203,10 +203,11 @@ final class BookReadingCheck extends ActionCheck {
 
     private static ItemStack skillBook(SkillKind kind, ServerPlayer player) {
         ItemStack stack = book("book_006");
-        stack.set(SkillData.SKILL.get(), new SkillBook(kind, "阅读检查技能", 1, 1, "无", "阅读检查简介", Optional.of(player.getUUID()),
-                player.getDisplayName().getString(), Map.of("jinengmanaatt", 2.0, "jinengshanghai", 3.0, "jinengxiaohao", 4.0,
-                "Goldcolddown", 2.0, "Watercolddown", -3.0, "Goldcoldignore", 5.0, "yinyangcoldignore", 6.0),
-                Map.of("jinengneeditem", "剑", "smanshiptype", "剑")));
+        stack.set(SkillData.SKILL.get(), SkillBook.fromRaw(kind, "阅读检查技能", 1, 1, "无", "阅读检查简介",
+                Map.of("jinengmanaatt", 2.0, "jinengshanghai", 3.0, "jinengxiaohao", 4.0,
+                        "Goldcolddown", 2.0, "Watercolddown", -3.0, "Goldcoldignore", 5.0, "yinyangcoldignore", 6.0),
+                Map.of("jinengneeditem", "剑", "smanshiptype", "剑"))
+                .withOwner(player.getUUID(), player.getDisplayName().getString()));
         return stack;
     }
 

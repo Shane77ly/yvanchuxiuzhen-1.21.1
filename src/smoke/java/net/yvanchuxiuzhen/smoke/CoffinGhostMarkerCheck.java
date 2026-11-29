@@ -25,6 +25,7 @@ import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.creature.CreatureSetup;
 import net.yvanchuxiuzhen.system.creature.data.CreatureData;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationAfterBreakthroughEvent;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationAfterRecoveryEvent;
@@ -93,7 +94,7 @@ final class CoffinGhostMarkerCheck extends SystemCheck {
         mode = p.gameMode.getGameModeForPlayer();
         difficulty = level.getDifficulty();
         health = p.getHealth();
-        correction = Cultivation.tizhiDouble(p, "HealthRestorePercentage");
+        correction = Cultivation.modifier(p, ConstitutionModifier.HEALTH_RESTORE_PERCENTAGE);
         start = level.getGameTime();
         p.server.setDifficulty(Difficulty.NORMAL, true);
         p.setGameMode(GameType.SURVIVAL);
@@ -191,7 +192,7 @@ final class CoffinGhostMarkerCheck extends SystemCheck {
         // 两组取相同缺口、基础恢复总量6：战中 round(1.5)=2，离战=6。只预置输入，不写结算结果。
         beforeRecovery = player.getMaxHealth() - 8;
         player.setHealth(beforeRecovery);
-        Cultivation.setTizhiDouble(player, "HealthRestorePercentage",
+        Cultivation.setModifier(player, ConstitutionModifier.HEALTH_RESTORE_PERCENTAGE,
                 (6 - PlayerAttributes.value(player, Stat.HEALTH_REC)) / player.getMaxHealth());
         sampling = fighting ? 2 : 6;
     }
@@ -203,7 +204,7 @@ final class CoffinGhostMarkerCheck extends SystemCheck {
         if (sampling == 2) inCombatSample = true;
         else outSample = true;
         sampling = 0;
-        Cultivation.setTizhiDouble(player, "HealthRestorePercentage", correction);
+        Cultivation.setModifier(player, ConstitutionModifier.HEALTH_RESTORE_PERCENTAGE, correction);
     }
 
     private int score(String name) {
@@ -222,7 +223,7 @@ final class CoffinGhostMarkerCheck extends SystemCheck {
         registered = false;
         for (Mob mob : mobs) if (!mob.isRemoved()) mob.discard();
         for (BlockPos pos : tank.reversed()) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
-        Cultivation.setTizhiDouble(player, "HealthRestorePercentage", correction);
+        Cultivation.setModifier(player, ConstitutionModifier.HEALTH_RESTORE_PERCENTAGE, correction);
         player.setHealth(health);
         player.setGameMode(mode);
         player.server.setDifficulty(difficulty, true);

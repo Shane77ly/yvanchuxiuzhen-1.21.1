@@ -3,6 +3,7 @@ package net.yvanchuxiuzhen.system.xiulian;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.yvanchuxiuzhen.system.attribute.api.PlayerAttributes;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 import net.yvanchuxiuzhen.system.xiulian.api.SkillPoint;
@@ -26,7 +27,7 @@ public final class SkillPoints {
             player.displayClientMessage(Component.literal("§4分配点数已达当前境界最高值，无法继续增加。"), false);
             return;
         }
-        Cultivation.addGrowth(player, point.stat(), point.amount() + Cultivation.tizhiDouble(player, point.correctionKey()));
+        Cultivation.addGrowth(player, point.stat(), point.amount() + Cultivation.modifier(player, point.correction()));
         switch (point) {
             case HEALTH_MAX -> player.setHealth(player.getHealth() + 4);
             case POWER_MAX -> Cultivation.add(player, CultivationValue.POWER, 40);
@@ -36,11 +37,11 @@ public final class SkillPoints {
         }
         Cultivation.add(player, CultivationValue.SKILL_POINTS, -1);
         Cultivation.add(player, point.spent(), 1);
-        double lifetimeBonus = Cultivation.tizhiDouble(player, "ShouyvanAddSkillCorrect");
+        double lifetimeBonus = Cultivation.modifier(player, ConstitutionModifier.SHOUYUAN_ADD_SKILL_CORRECT);
         if (lifetimeBonus != 0) {
             Cultivation.add(player, CultivationValue.LIFETIME, lifetimeBonus);
         }
-        double lifetimePercentage = Cultivation.tizhiDouble(player, "ShouyvanAddSkillCorrectPercentage");
+        double lifetimePercentage = Cultivation.modifier(player, ConstitutionModifier.SHOUYUAN_ADD_SKILL_CORRECT_PERCENTAGE);
         if (lifetimePercentage != 0) {
             Cultivation.set(player, CultivationValue.LIFETIME, Cultivation.get(player, CultivationValue.LIFETIME) * (lifetimePercentage + 1));
         }

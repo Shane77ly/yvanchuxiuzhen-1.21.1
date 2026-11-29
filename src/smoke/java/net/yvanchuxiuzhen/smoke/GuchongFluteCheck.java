@@ -39,8 +39,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.system.attribute.api.EntityAttributes;
 import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
+import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.guchong.api.GuchongCapture;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.client.GuchongReleaseScreen;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongFluteItem;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
@@ -72,9 +75,9 @@ final class GuchongFluteCheck extends SystemCheck {
     private float pitch;
     private BlockPos floor;
     private BlockState floorState;
-    private CompoundTag savedFlute;
-    private CompoundTag savedJar;
-    private CompoundTag partialBefore;
+    private GuchongState savedFlute;
+    private GuchongState savedJar;
+    private GuchongState partialBefore;
     private Pig combatTarget;
     private ServerPlayer combatOwner;
     private GuchongEntity combatInsect;
@@ -161,11 +164,11 @@ final class GuchongFluteCheck extends SystemCheck {
             case 12 -> action(local, 6, this::releasedMain);
             case 13 -> click(local, 2);
             case 14 -> action(local, 6, player -> {
-                CompoundTag data = GuchongJarData.read(player.getInventory().getItem(22));
+                GuchongState data = GuchongJarData.read(player.getInventory().getItem(22));
                 expectTrue("全部收回后真实罐保存两虫当前生命经验并清计数", active.stream().allMatch(GuchongEntity::isRemoved)
-                        && !data.getBoolean("shifangguchong") && data.getDouble("shifangnum") == 0
-                        && data.getDouble("health_Num0") == 6.5 && data.getDouble("experience0") == 15
-                        && data.getDouble("health_Num3") == 8.5 && data.getDouble("experience3") == 25);
+                        && !data.released() && data.releasedCount() == 0
+                        && data.slot(0).health() == 6.5 && data.slot(0).stats().experience() == 15
+                        && data.slot(3).health() == 8.5 && data.slot(3).stats().experience() == 25);
                 expect("收回展示同步真实罐", data, GuchongJarData.read(menu(player).getSlot(0).getItem()));
                 StatusEffects.addHidden(player, StatusEffects.SILENCE, 200, 0);
             });
@@ -173,28 +176,28 @@ final class GuchongFluteCheck extends SystemCheck {
             case 16 -> action(local, 6, player -> {
                 active = capture(player, MAIN_UUID, 2);
                 expect("来源按钮在已开界面时不检查沉默", 2.0,
-                        GuchongJarData.read(player.getInventory().getItem(22)).getDouble("shifangnum"));
+                        GuchongJarData.read(player.getInventory().getItem(22)).releasedCount());
                 active.get(1).setData(GuchongData.RUNTIME, active.get(1).getData(GuchongData.RUNTIME).withOwnerUuid(UUID.randomUUID().toString()));
                 player.closeContainer();
             });
             case 17 -> action(local, 4, player -> {
                 use(player, true);
                 expectTrue("沉默阻断潜行收回且不修改真实计数", active.stream().noneMatch(GuchongEntity::isRemoved)
-                        && GuchongJarData.read(player.getInventory().getItem(22)).getDouble("shifangnum") == 2);
+                        && GuchongJarData.read(player.getInventory().getItem(22)).releasedCount() == 2);
                 StatusEffects.remove(player, StatusEffects.SILENCE);
             });
             case 18 -> action(local, 4, player -> {
                 use(player, true);
-                CompoundTag data = GuchongJarData.read(player.getInventory().getItem(22));
+                GuchongState data = GuchongJarData.read(player.getInventory().getItem(22));
                 expectTrue("潜行仅收本人虫并逐只写真实罐", active.get(0).isRemoved() && !active.get(1).isRemoved()
-                        && data.getBoolean("shifangguchong") && data.getDouble("shifangnum") == 1);
+                        && data.released() && data.releasedCount() == 1);
             });
             case 19 -> action(local, 4, player -> {
                 active.get(1).setData(GuchongData.RUNTIME, active.get(1).getData(GuchongData.RUNTIME).withOwnerUuid(player.getStringUUID()));
                 use(player, true);
-                CompoundTag data = GuchongJarData.read(player.getInventory().getItem(22));
+                GuchongState data = GuchongJarData.read(player.getInventory().getItem(22));
                 expectTrue("潜行收齐最后一只后清释放标记", active.get(1).isRemoved()
-                        && !data.getBoolean("shifangguchong") && data.getDouble("shifangnum") == 0);
+                        && !data.released() && data.releasedCount() == 0);
                 checkUntouched(player);
                 use(player, false);
                 player.getInventory().selected = 1;
@@ -220,11 +223,11 @@ final class GuchongFluteCheck extends SystemCheck {
             case 26 -> action(local, 6, player -> {
                 active = capture(player, "", 1);
                 expectTrue("空展示UUID按来源匹配独立空UUID真实罐", menu(player).getSlot(1).getItem().isEmpty()
-                        && GuchongJarData.read(player.getInventory().getItem(9)).getDouble("shifangnum") == 1);
+                        && GuchongJarData.read(player.getInventory().getItem(9)).releasedCount() == 1);
                 player.closeContainer();
                 use(player, true);
                 expectTrue("空UUID本人虫可经潜行回罐", active.get(0).isRemoved()
-                        && !GuchongJarData.read(player.getInventory().getItem(9)).getBoolean("shifangguchong"));
+                        && !GuchongJarData.read(player.getInventory().getItem(9)).released());
                 stage(player, PARTIAL_UUID, 0, 1);
             });
             case 27 -> click(local, 2);
@@ -273,7 +276,7 @@ final class GuchongFluteCheck extends SystemCheck {
     private boolean firstPage(int local) {
         if (!screen(local)) return false;
         expect("中文菜单标题", "蛊虫释放", minecraft.screen.getTitle().getString());
-        expect("客户端首开页码保持来源0", 0.0, GuchongJarData.read(minecraft.player.getMainHandItem()).getDouble("pagenum"));
+        expect("客户端首开页码保持来源0", 0, GuchongJarData.read(minecraft.player.getMainHandItem()).pageNum());
         onServer(player -> page(player, 0, 0, 6));
         screenshots.take("guchong_flute_first_page.png");
         return true;
@@ -283,7 +286,7 @@ final class GuchongFluteCheck extends SystemCheck {
         if (!screen(local)) return false;
         onServer(player -> page(player, 2, 6, 1));
         expect("客户端第二页同步第七只真实罐", "r10_flute_6",
-                GuchongJarData.read(minecraft.player.containerMenu.getSlot(0).getItem()).getString("guguanuuid"));
+                GuchongJarData.read(minecraft.player.containerMenu.getSlot(0).getItem()).jarUuid());
         screenshots.take("guchong_flute_last_page.png");
         int id = minecraft.player.containerMenu.containerId;
         PacketDistributor.sendToServer(new GuchongReleaseButtonPayload(id + 100, 0));
@@ -340,11 +343,11 @@ final class GuchongFluteCheck extends SystemCheck {
 
     private void page(ServerPlayer player, double expectedPage, int start, int count) {
         GuchongReleaseMenu menu = menu(player);
-        expect("来源分页实际页码", expectedPage, GuchongJarData.read(player.getMainHandItem()).getDouble("pagenum"));
+        expect("来源分页实际页码", expectedPage, GuchongJarData.read(player.getMainHandItem()).pageNum());
         List<String> actual = new ArrayList<>();
         for (int index = 0; index < 6; index++) {
             ItemStack display = menu.getSlot(index).getItem();
-            actual.add(display.isEmpty() ? "" : GuchongJarData.read(display).getString("guguanuuid"));
+            actual.add(display.isEmpty() ? "" : GuchongJarData.read(display).jarUuid());
         }
         List<String> expected = new ArrayList<>();
         for (int index = 0; index < 6; index++) expected.add(index < count ? (start + index == 0 ? MAIN_UUID : "r10_flute_" + (start + index)) : "");
@@ -354,14 +357,13 @@ final class GuchongFluteCheck extends SystemCheck {
     private void displayAndMove(ServerPlayer player) {
         GuchongReleaseMenu menu = menu(player);
         ItemStack physical = player.getInventory().getItem(9);
-        CompoundTag before = GuchongJarData.read(physical);
+        GuchongState before = GuchongJarData.read(physical);
         expectTrue("展示罐与真实罐对象分离", menu.getSlot(0).getItem() != physical);
         expectTrue("六展示槽均禁止放入和拿取", menu.slots.subList(0, 6).stream()
                 .allMatch(slot -> !slot.mayPickup(player) && !slot.mayPlace(physical)));
         menu.clicked(0, 0, ClickType.PICKUP, player);
         expectTrue("真实点击和快速移动无法取出展示罐", menu.getCarried().isEmpty() && menu.quickMoveStack(player, 0).isEmpty());
-        CompoundTag display = GuchongJarData.read(menu.getSlot(0).getItem());
-        display.putString("fixture_copy_probe", "display_only");
+        GuchongState display = GuchongJarData.read(menu.getSlot(0).getItem()).withJarUuid("display_only");
         GuchongJarData.write(menu.getSlot(0).getItem(), display);
         expect("修改展示副本不反写真实库存", before, GuchongJarData.read(physical));
         menu.populate(player);
@@ -372,9 +374,9 @@ final class GuchongFluteCheck extends SystemCheck {
 
     private void releasedMain(ServerPlayer player) {
         active = capture(player, MAIN_UUID, 2);
-        CompoundTag data = GuchongJarData.read(player.getInventory().getItem(22));
+        GuchongState data = GuchongJarData.read(player.getInventory().getItem(22));
         expectTrue("按钮按缓存UUID找到移动后的真实槽位释放", player.getInventory().getItem(9).isEmpty()
-                && data.getBoolean("shifangguchong") && data.getDouble("shifangnum") == 2);
+                && data.released() && data.releasedCount() == 2);
         expect("释放展示同步移动后真实罐", data, GuchongJarData.read(menu(player).getSlot(0).getItem()));
         expect("来源编号槽0和3随实体保存", List.of(0, 3), active.stream()
                 .map(insect -> insect.getData(GuchongData.RUNTIME).jarSlot()).toList());
@@ -429,14 +431,13 @@ final class GuchongFluteCheck extends SystemCheck {
                 .findFirst().orElseThrow().copy();
         player.getInventory().clearContent();
         player.getInventory().setItem(0, item("fabao_018"));
-        CompoundTag insectData = GuchongJarData.read(captured);
-        insectData.putBoolean("guchongxvnfu", true);
-        insectData.putString("belongToMasterUUID", player.getStringUUID());
-        GuchongJarData.write(captured, insectData);
+        GuchongState insectState = GuchongJarData.read(captured);
+        GuchongJarData.write(captured, insectState.withInsect(insectState.insect()
+                .withTamed(true)
+                .withOwnerUuid(player.getStringUUID())));
         ItemStack jar = item("taoguan_01item");
-        CompoundTag data = new CompoundTag();
-        data.putString("guguanuuid", COMBAT_UUID);
-        GuchongJarData.pack(captured, data, 0, false);
+        GuchongState data = GuchongState.EMPTY.withJarUuid(COMBAT_UUID);
+        data = GuchongJarData.pack(captured, data, 0, false);
         GuchongJarData.write(jar, data);
         player.getInventory().setItem(9, jar);
         combatOwner = player;
@@ -620,11 +621,11 @@ final class GuchongFluteCheck extends SystemCheck {
     }
 
     private void checkCombatRecall(ServerPlayer player) {
-        CompoundTag data = GuchongJarData.read(player.getInventory().getItem(9));
+        GuchongState data = GuchongJarData.read(player.getInventory().getItem(9));
         expectTrue("蛊笛按钮收回战斗后的同一只飞蝗并保存等级经验与生命", combatInsect.isRemoved()
-                && !data.getBoolean("shifangguchong") && data.getDouble("shifangnum") == 0
-                && data.getDouble("LEVELnumber0") == 2 && data.getDouble("experience0") == 1
-                && data.getDouble("experience_Max0") == 170 && data.getDouble("health_Num0") == 122);
+                && !data.released() && data.releasedCount() == 0
+                && data.slot(0).stats().level() == 2 && data.slot(0).stats().experience() == 1
+                && data.slot(0).stats().experienceMax() == 170 && data.slot(0).health() == 122);
     }
 
     private void checkCombatRelease(ServerPlayer player) {
@@ -647,23 +648,20 @@ final class GuchongFluteCheck extends SystemCheck {
 
     private static ItemStack jar(ServerPlayer player, String uuid, int... slots) {
         ItemStack jar = item(slots.length > 1 ? "taoguan_02item" : "taoguan_01item");
-        CompoundTag data = new CompoundTag();
-        data.putString("guguanuuid", uuid);
+        GuchongState data = GuchongState.EMPTY.withJarUuid(uuid);
         for (int slot : slots) {
             ItemStack insect = item("guchong_03item");
             insect.set(DataComponents.CUSTOM_NAME, Component.literal("蛊笛检查虫" + slot));
-            CompoundTag insectData = new CompoundTag();
-            insectData.putString("guchongid", "yvanchuxiuzhen:guchong_03");
-            insectData.putString("belongToMasterUUID", player.getStringUUID());
-            insectData.putBoolean("guchongxvnfu", true);
-            insectData.putString("LEVELname", "炼气");
-            insectData.putDouble("LEVELnumber", 1);
-            insectData.putDouble("health_Max", 10);
-            insectData.putDouble("health_Num", 9);
-            insectData.putDouble("attack_Num", 1);
-            insectData.putDouble("speed_number", .3);
-            GuchongJarData.write(insect, insectData);
-            GuchongJarData.pack(insect, data, slot, false);
+            EntityStats stats = new EntityStats(1, "炼气", 0, 0, 0,
+                    Map.of(Stat.HEALTH_MAX, 10.0, Stat.ATTACK, 1.0, Stat.MOVE_SPEED, .3), Map.of());
+            SlotEntry entry = SlotEntry.EMPTY
+                    .withInsectId("yvanchuxiuzhen:guchong_03")
+                    .withOwnerUuid(player.getStringUUID())
+                    .withTamed(true)
+                    .withHealth(9)
+                    .withStats(stats);
+            GuchongJarData.write(insect, GuchongState.ofInsect(entry));
+            data = GuchongJarData.pack(insect, data, slot, false);
         }
         GuchongJarData.write(jar, data);
         return jar;

@@ -288,17 +288,17 @@ final class FormationCheck extends SystemCheck {
         base.scheduledTick(player.serverLevel());
 
         boolean flying = Skills.flying(player);
-        boolean airborne = Cultivation.tizhiBoolean(player, "takong");
+        boolean airborne = Cultivation.tizhi(player).movement().airStep();
         player.setGameMode(GameType.CREATIVE);
         Skills.setFlying(player, true);
-        Cultivation.setTizhiBoolean(player, "takong", true);
+        Cultivation.setMovement(player, m -> m.withAirStep(true));
         configureSpace(base, "空间2", 3, player.blockPosition());
         base.scheduledTick(player.serverLevel());
         SkillFlight.tick(player);
         expectTrue("空间二标记经技能推进关闭轻功与踏空并消费一次", !Skills.flying(player)
-                && !Cultivation.tizhiBoolean(player, "takong") && !StatusEffects.isEntityFlightBlocked(player));
+                && !Cultivation.tizhi(player).movement().airStep() && !StatusEffects.isEntityFlightBlocked(player));
         Skills.setFlying(player, flying);
-        Cultivation.setTizhiBoolean(player, "takong", airborne);
+        Cultivation.setMovement(player, m -> m.withAirStep(airborne));
         player.setGameMode(GameType.SURVIVAL);
 
         FlyingInstrumentEntity instrument = EquipmentSetup.flyingInstrumentType("flyinginstrument_01").get().create(player.serverLevel());

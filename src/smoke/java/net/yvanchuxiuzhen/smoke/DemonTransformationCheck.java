@@ -51,10 +51,10 @@ final class DemonTransformationCheck extends ActionCheck {
                     p.containerMenu.clickMenuButton(p, 19);
                     rejected = p.containerMenu != p.inventoryMenu && p.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
                     Cultivation.set(p, CultivationValue.LEVEL_NUMBER, 21);
-                    Cultivation.setTizhiBoolean(p, "tizhiopen_109", true);
+                    Cultivation.setConstitutionOpened(p, 109, true);
                     for (int i = 0; i < p.getInventory().getContainerSize(); i++) p.getInventory().setItem(i, new ItemStack(Items.STONE));
                     p.containerMenu.clickMenuButton(p, 19);
-                    rejected &= Cultivation.tizhiDouble(p, "yaohualengqve") == 0 && !(p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof DemonArmorItem);
+                    rejected &= Cultivation.tizhi(p).schedule().demonCooldown() == 0 && !(p.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof DemonArmorItem);
                     p.getInventory().clearContent();
                     p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
                     p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
@@ -81,7 +81,7 @@ final class DemonTransformationCheck extends ActionCheck {
                             && stats.soul() == 20 && stats.physicalDefense() == 15 && stats.soulDefense() == 15
                             && PlayerAttributes.value(p, Stat.HEALTH_MAX) == PlayerAttributes.baseValue(p, Stat.HEALTH_MAX) + 84
                             && p.getAttributeValue(Attributes.MOVEMENT_SPEED) > .1
-                            && Cultivation.tizhiDouble(p, "yaohualengqve") > 115 && p.hasEffect(MobEffects.INVISIBILITY));
+                            && Cultivation.tizhi(p).schedule().demonCooldown() > 115 && p.hasEffect(MobEffects.INVISIBILITY));
                     display = new ArmorStand(p.level(), p.getX(), p.getY(), p.getZ() + 4);
                     for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                         display.setItemSlot(slot, p.getItemBySlot(slot).copy());

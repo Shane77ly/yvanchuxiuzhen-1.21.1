@@ -448,8 +448,7 @@ final class FuluInstant {
     private static void markFire(Entity caster, Entity target) {
         String team = Relations.team(caster);
         if (target instanceof Player victim && victim instanceof ServerPlayer serverVictim) {
-            Cultivation.setTizhiString(serverVictim, "fireteam", team);
-            Cultivation.setTizhiString(serverVictim, "fireAttackUUID", caster.getStringUUID());
+            Cultivation.setEffects(serverVictim, e -> e.withFireMark(caster.getStringUUID(), team));
         }
         Yihuo.markBurnTarget(target, team, caster.getStringUUID());
     }

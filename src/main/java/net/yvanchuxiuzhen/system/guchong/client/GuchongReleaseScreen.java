@@ -7,7 +7,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
@@ -15,6 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.client.TextureButton;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongReleaseMenu;
 import net.yvanchuxiuzhen.system.guchong.network.GuchongReleaseButtonPayload;
@@ -73,10 +73,10 @@ public final class GuchongReleaseScreen extends AbstractContainerScreen<GuchongR
     }
 
     private void updateButtonLabels() {
-        CompoundTag state = GuchongJarData.read(player.getMainHandItem());
+        GuchongState state = GuchongJarData.read(player.getMainHandItem());
         for (int index = 0; index < jarButtons.size(); index++) {
             jarButtons.get(index).setMessage(Component.translatable("screen.yvanchuxiuzhen.guchong_jar_control",
-                    index + 1, state.getString("xianshiweizhi" + index)));
+                    index + 1, state.displayLabel(index)));
         }
     }
 
@@ -101,11 +101,11 @@ public final class GuchongReleaseScreen extends AbstractContainerScreen<GuchongR
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        CompoundTag state = GuchongJarData.read(player.getMainHandItem());
+        GuchongState state = GuchongJarData.read(player.getMainHandItem());
         for (int index = 0; index < GuchongReleaseMenu.DISPLAY_SLOTS; index++) {
-            graphics.drawString(font, state.getString("xianshiweizhi" + index), 46 + index / 3 * 72,
+            graphics.drawString(font, state.displayLabel(index), 46 + index / 3 * 72,
                     -17 + index % 3 * 27, -12829636, false);
         }
-        graphics.drawString(font, WHOLE.format(state.getDouble("pagenum")), 85, 72, -1, false);
+        graphics.drawString(font, WHOLE.format(state.pageNum()), 85, 72, -1, false);
     }
 }

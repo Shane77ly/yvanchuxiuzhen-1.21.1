@@ -18,6 +18,7 @@ import net.yvanchuxiuzhen.system.particle.api.Particles;
 import net.yvanchuxiuzhen.system.skill.api.FlightEnchantmentEvent;
 import net.yvanchuxiuzhen.system.skill.api.SkillBook;
 import net.yvanchuxiuzhen.system.skill.api.Skills;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 
@@ -28,7 +29,8 @@ public final class SkillFlight {
 
     public static void toggle(ServerPlayer player) {
         SkillBook book = Skills.book(Skills.flight(player)).orElse(null);
-        boolean advanced = Cultivation.get(player, CultivationValue.LEVEL_NUMBER) + Cultivation.tizhiDouble(player, "LevelNumberCorrect") >= 31;
+        boolean advanced = Cultivation.get(player, CultivationValue.LEVEL_NUMBER)
+                + Cultivation.modifier(player, ConstitutionModifier.LEVEL_NUMBER_CORRECT) >= 31;
         if (!player.isCreative() && (book == null || book.name().isEmpty()) && !advanced) {
             message(player, "message.yvanchuxiuzhen.skill.flight.not_equipped");
         } else if (!player.isCreative() && (book == null || !book.ownedBy(player.getUUID())) && !advanced) {
@@ -62,32 +64,31 @@ public final class SkillFlight {
     }
 
     private static void resetGliding(ServerPlayer player) {
-        Cultivation.setTizhiDouble(player, "lvekongspeed", 0);
-        Cultivation.setTizhiDouble(player, "superjet", 0);
-        Cultivation.setTizhiBoolean(player, "lvekong", false);
+        Cultivation.setMovement(player, m -> m.withSwoop(false, 0, 0));
     }
 
     static void accelerate(ServerPlayer player) {
-        if (!Cultivation.tizhiBoolean(player, "lvekong")) {
+        var movement = Cultivation.tizhi(player).movement();
+        if (!movement.swoopActive()) {
             sound(player, "flyspeeedbegin", 1.3f);
-            Cultivation.setTizhiBoolean(player, "lvekong", true);
             int jet = Enchants.armorSum(player, Enchants.key("jet"));
+            Cultivation.setMovement(player, m -> m.withSwoop(true, m.swoopSpeed(), jet != 0 ? 1 + jet * .2 : m.superJet()));
             if (jet != 0) {
-                Cultivation.setTizhiDouble(player, "superjet", 1 + jet * .2);
                 player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 30, 0, 0, 0, 1);
                 player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 30, 1, 0, 1, 0);
             }
-        } else if (Cultivation.tizhiDouble(player, "lvekongspeed") < 4) {
-            Cultivation.setTizhiDouble(player, "lvekongspeed", Cultivation.tizhiDouble(player, "lvekongspeed") + 1);
+        } else if (movement.swoopSpeed() < 4) {
+            Cultivation.setMovement(player, m -> m.withSwoop(m.swoopActive(), m.swoopSpeed() + 1, m.superJet()));
         }
     }
 
     static void decelerate(ServerPlayer player) {
-        double speed = Cultivation.tizhiDouble(player, "lvekongspeed");
+        var movement = Cultivation.tizhi(player).movement();
+        double speed = movement.swoopSpeed();
         if (speed > 0) {
-            Cultivation.setTizhiDouble(player, "lvekongspeed", Math.max(0, speed - 1));
-        } else if (Cultivation.tizhiBoolean(player, "lvekong")) {
-            Cultivation.setTizhiBoolean(player, "lvekong", false);
+            Cultivation.setMovement(player, m -> m.withSwoop(m.swoopActive(), Math.max(0, speed - 1), m.superJet()));
+        } else if (movement.swoopActive()) {
+            Cultivation.setMovement(player, m -> m.withSwoop(false, m.swoopSpeed(), m.superJet()));
             abilities(player, true);
         }
     }
@@ -97,19 +98,20 @@ public final class SkillFlight {
         boolean own = book != null && book.ownedBy(player.getUUID());
         if (Skills.flying(player)) {
             if (!player.isCreative()) {
-                double cost = own ? book.number("flyskillxiaohao") : 12;
+                double cost = own ? book.flight().consumption() : 12;
                 if (StatusEffects.has(player, "skillwind_04")) cost = Math.max(1, cost - StatusEffects.amplifier(player, "skillwind_04") - 1);
                 if (Cultivation.get(player, CultivationValue.POWER) > cost) {
                     player.fallDistance = 0;
-                    double ticks = Cultivation.tizhiDouble(player, "flyxiaohaotick") + 1;
-                    Cultivation.setTizhiDouble(player, "flyxiaohaotick", ticks >= 20 ? 0 : ticks);
+                    var movement = Cultivation.tizhi(player).movement();
+                    double ticks = movement.flyDrainTick() + 1;
+                    Cultivation.setMovement(player, m -> m.withFlyDrainTick(ticks >= 20 ? 0 : ticks));
                     if (ticks >= 20) {
                         FlightEnchantmentEvent ornaments = NeoForge.EVENT_BUS.post(new FlightEnchantmentEvent(player));
                         int levels = Enchants.armorSum(player, Enchants.key("flying")) + ornaments.levels();
                         double discount = 1 - levels * .05;
                         if (discount > 0) cost *= discount;
-                        if (Cultivation.tizhiBoolean(player, "lvekong")) cost *= 2;
-                        double speed = Cultivation.tizhiDouble(player, "lvekongspeed");
+                        if (movement.swoopActive()) cost *= 2;
+                        double speed = movement.swoopSpeed();
                         if (speed > 0) cost += speed * speed * 2;
                         Cultivation.add(player, CultivationValue.POWER, -cost);
                     }
@@ -117,19 +119,20 @@ public final class SkillFlight {
                 } else {
                     Skills.setFlying(player, false);
                     abilities(player, false);
-                    Cultivation.setTizhiBoolean(player, "lvekong", false);
+                    Cultivation.setMovement(player, m -> m.withSwoop(false, m.swoopSpeed(), m.superJet()));
                 }
             }
-            if (Cultivation.tizhiBoolean(player, "lvekong")) {
-                double speed = own ? book.number("flyskillspeed") : player.isCreative() ? 2 : 1;
-                double throttle = Cultivation.tizhiDouble(player, "lvekongspeed");
-                double jet = Cultivation.tizhiDouble(player, "superjet");
+            var movement = Cultivation.tizhi(player).movement();
+            if (movement.swoopActive()) {
+                double speed = own ? book.flight().speed() : player.isCreative() ? 2 : 1;
+                double throttle = movement.swoopSpeed();
+                double jet = movement.superJet();
                 double extra = 0;
                 if (throttle > 0 || jet > 0) {
                     extra = throttle / 4;
                     if (jet > 0) {
                         extra += jet;
-                        Cultivation.setTizhiDouble(player, "superjet", 0);
+                        Cultivation.setMovement(player, m -> m.withSwoop(m.swoopActive(), m.swoopSpeed(), 0));
                         // 来源先清零再读取扣费值，因此喷射的额外灵力扣费为零。
                     }
                 }
@@ -139,7 +142,7 @@ public final class SkillFlight {
         if (StatusEffects.consumeEntityFlightBlock(player)) {
             Skills.setFlying(player, false);
             if (!player.isCreative()) abilities(player, false);
-            Cultivation.setTizhiBoolean(player, "takong", false);
+            Cultivation.setMovement(player, m -> m.withAirStep(false));
         }
     }
 
@@ -177,7 +180,7 @@ public final class SkillFlight {
     }
 
     private static void beginVisuals(ServerPlayer player, SkillBook book) {
-        String effect = book == null ? "" : book.text("flyskilltexiao");
+        String effect = book == null ? "" : book.flight().effect();
         if (effect.equals("云雾") || effect.equals("两行云雾") || effect.equals("拔空术")) {
             cloudRing(player, 72, 5, 1, 1, .2);
         } else if (effect.equals("血雾")) {
@@ -188,7 +191,7 @@ public final class SkillFlight {
     }
 
     private static void flightVisuals(ServerPlayer player, SkillBook book) {
-        String effect = book == null ? "" : book.text("flyskilltexiao");
+        String effect = book == null ? "" : book.flight().effect();
         switch (effect) {
             case "云雾" -> player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() - .2, player.getZ(), 10, .4, .2, .4, .05);
             case "黄色祥云", "蓝色祥云", "红色祥云" -> {

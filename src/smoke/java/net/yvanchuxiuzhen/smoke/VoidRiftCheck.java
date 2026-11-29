@@ -43,20 +43,20 @@ final class VoidRiftCheck extends ActionCheck {
                     originalYaw = player.getYRot();
                     originalPitch = player.getXRot();
                     originalRank = Cultivation.get(player, CultivationValue.LEVEL_NUMBER);
-                    originalCorrection = Cultivation.tizhiDouble(player, "LevelNumberCorrect");
-                    originalReturn = Cultivation.tizhiDouble(player, "weidu");
+                    originalCorrection = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT);
+                    originalReturn = Cultivation.tizhi(player).effects().dimensionOrigin();
                     originalFlying = player.getAbilities().flying;
                     player.getAbilities().flying = true;
                     player.onUpdateAbilities();
                     player.connection.teleport(120.5, 100, -74.5, -90, 0);
                     Arena.level(player);
                     Cultivation.set(player, CultivationValue.LEVEL_NUMBER, 30);
-                    Cultivation.setTizhiDouble(player, "LevelNumberCorrect", 0);
+                    Cultivation.setModifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT, 0);
                     Skills.openVoidRift(player);
                     expect("境界不足时不生成", 0, nearby(player).size());
                 }),
                 new Action(20, player -> {
-                    Cultivation.setTizhiDouble(player, "LevelNumberCorrect", 1);
+                    Cultivation.setModifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT, 1);
                     Skills.openVoidRift(player);
                     VoidRift first = nearby(player).get(0);
                     expectTrue("体质修正达到门槛，按视线方块坐标与反向生成，初始仍有重力",
@@ -74,10 +74,10 @@ final class VoidRiftCheck extends ActionCheck {
                     entrance.playerTouch(player);
                     expectTrue("32 刻进入：裂隙三轴坐标除五十并四舍五入，保存原维度",
                             player.level().dimension().equals(VOID) && player.position().equals(new Vec3(3, 2, -1))
-                                    && Cultivation.tizhiDouble(player, "weidu") == 1);
+                                    && Cultivation.tizhi(player).effects().dimensionOrigin() == 1);
                     entrance.playerTouch(player);
                     expectTrue("已使用的裂隙不能再次传送", player.level().dimension().equals(VOID)
-                            && Cultivation.tizhiDouble(player, "weidu") == 1);
+                            && Cultivation.tizhi(player).effects().dimensionOrigin() == 1);
                 }),
                 new Action(20, player -> {
                     exit = spawn(player.serverLevel(), new Vec3(3, 2, -1));
@@ -86,14 +86,14 @@ final class VoidRiftCheck extends ActionCheck {
                 }),
                 new Action(12, player -> {
                     expectTrue("碰撞返回原维度：三轴乘五十并清空返回编号", player.level().dimension().equals(Level.OVERWORLD)
-                            && player.position().equals(new Vec3(150, 100, -50)) && Cultivation.tizhiDouble(player, "weidu") == 0);
+                            && player.position().equals(new Vec3(150, 100, -50)) && Cultivation.tizhi(player).effects().dimensionOrigin() == 0);
                     player.teleportTo(player.server.getLevel(VOID), 0, 100, 0, 0, 0);
-                    Cultivation.setTizhiDouble(player, "weidu", 4);
+                    Cultivation.setEffects(player, e -> e.withDimensionOrigin(4));
                     VoidRift missing = spawn(player.serverLevel(), new Vec3(5, 100, 5));
                     missing.setEnterable(true);
                     missing.playerTouch(player);
                     expectTrue("目标维度未迁移时不传送，仍按来源清编号并消耗裂隙", player.level().dimension().equals(VOID)
-                            && Cultivation.tizhiDouble(player, "weidu") == 0 && missing.isUsed());
+                            && Cultivation.tizhi(player).effects().dimensionOrigin() == 0 && missing.isUsed());
                     expectTrue("拒绝玩家、闪电与仙人掌伤害", !missing.hurt(player.damageSources().playerAttack(player), 1)
                             && !missing.hurt(player.damageSources().lightningBolt(), 1) && !missing.hurt(player.damageSources().cactus(), 1));
                     missing.setLifeTicks(77);
@@ -130,8 +130,10 @@ final class VoidRiftCheck extends ActionCheck {
         exit.discard();
         player.teleportTo(originalLevel, originalPosition.x, originalPosition.y, originalPosition.z, originalYaw, originalPitch);
         Cultivation.set(player, CultivationValue.LEVEL_NUMBER, originalRank);
-        Cultivation.setTizhiDouble(player, "LevelNumberCorrect", originalCorrection);
-        Cultivation.setTizhiDouble(player, "weidu", originalReturn);
+        Cultivation.editTizhi(player, tizhi -> {
+            tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT, originalCorrection);
+            tizhi.setEffects(tizhi.effects().withDimensionOrigin(originalReturn));
+        });
         player.getAbilities().flying = originalFlying;
         player.onUpdateAbilities();
     }

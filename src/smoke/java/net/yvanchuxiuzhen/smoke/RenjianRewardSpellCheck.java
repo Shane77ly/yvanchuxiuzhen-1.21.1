@@ -157,8 +157,8 @@ final class RenjianRewardSpellCheck extends SystemCheck {
                 button("减少一天").onPress();
             }
             case 3 -> {
-                if (Cultivation.tizhiDouble(player, "xiuliandaynum") != RETREAT_DAYS
-                        || !serverHas(server -> Cultivation.tizhiDouble(server, "xiuliandaynum") == RETREAT_DAYS)) {
+                if (Cultivation.tizhi(player).schedule().retreatDays() != RETREAT_DAYS
+                        || !serverHas(server -> Cultivation.tizhi(server).schedule().retreatDays() == RETREAT_DAYS)) {
                     return await(local, UI_TIMEOUT, "06 未选定 49 天");
                 }
                 button("开始修炼").onPress();
@@ -369,7 +369,7 @@ final class RenjianRewardSpellCheck extends SystemCheck {
                 && Cultivation.get(player, CultivationValue.LIFETIME) == 25549
                 && Cultivation.get(player, CultivationValue.CULTIVATION_DAYS) == 0
                 && Cultivation.get(player, CultivationValue.CULTIVATION_COOLDOWN) <= 1
-                && Cultivation.tizhiDouble(player, "xiuliandaynum") == 0 && !Cultivation.tizhiBoolean(player, "jinji")
+                && Cultivation.tizhi(player).schedule().retreatDays() == 0 && !Cultivation.tizhi(player).schedule().immediateBreakthrough()
                 && technique.present() && technique.owned() && technique.name().equals("五行基础") && technique.grade() == 1 && technique.level() == 1
                 && player.getData(PanelNavigation.PAGE) == 6 && state.page() == 1 && !state.combo()
                 && state.selected().isEmpty() && state.spells().stream().allMatch(ItemStack::isEmpty) && cleanCooldowns(player)
@@ -429,12 +429,12 @@ final class RenjianRewardSpellCheck extends SystemCheck {
             throw new IllegalStateException("木剑入口或初始冷却条件不满足");
         }
         // 该原版木剑没有炼器词条；来源书的消耗系数为 1。
-        cost = (PlayerAttributes.baseValue(player, Stat.MANA_ATT) + Cultivation.tizhiDouble(player, "SkillConsumePower"))
-                * (1 + Cultivation.tizhiDouble(player, "SkillConsumePowerPercentage"));
+        cost = (PlayerAttributes.baseValue(player, Stat.MANA_ATT) + Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SKILL_CONSUME_POWER))
+                * (1 + Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SKILL_CONSUME_POWER_PERCENTAGE));
         fullPower = PlayerAttributes.value(player, Stat.POWER_MAX);
         if (!(cost > 0 && fullPower >= cost)) throw new IllegalStateException("无法构造两种灵力条件：" + cost + " / " + fullPower);
         double recovery = PlayerAttributes.value(player, Stat.POWER_REC)
-                + fullPower * Cultivation.tizhiDouble(player, "PowerRestorePercentage");
+                + fullPower * Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POWER_RESTORE_PERCENTAGE);
         shooter = player;
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, beforeUse);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, afterUse);
@@ -456,7 +456,7 @@ final class RenjianRewardSpellCheck extends SystemCheck {
 
     private boolean verifyAffordable(ServerPlayer player) {
         double cooldownScale = (1 - PlayerAttributes.value(player, Stat.COOLDOWN_REDUCTION))
-                * (1 + Cultivation.tizhiDouble(player, "SkillColdCorrectPercentage"));
+                * (1 + Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SKILL_COLD_CORRECT_PERCENTAGE));
         boolean validUse = uses == 2 && completedUses == 2 && before.sameBook() && after.sameBook()
                 && before.tick() == after.tick() && before.power() >= cost && before.tree() == 0 && before.fire() == 0;
         expectTrue("足额右键实际一次、原书未变化且从零木火冷却施放；入口=" + before + "，出口=" + after, validUse);

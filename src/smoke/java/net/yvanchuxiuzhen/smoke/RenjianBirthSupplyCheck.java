@@ -270,7 +270,7 @@ final class RenjianBirthSupplyCheck extends SystemCheck {
                 button("增加一天");
             }
             case 25 -> {
-                if (Cultivation.tizhiDouble(minecraft.player, "xiuliandaynum") != 1) return await(local, "06 未同步一天");
+                if (Cultivation.tizhi(minecraft.player).schedule().retreatDays() != 1) return await(local, "06 未同步一天");
                 onServer(player -> verifyBeforeRetreat(player, "服务端"));
                 verifyBeforeRetreat(minecraft.player, "本人");
                 screenshots.take("renjian_birth_retreat.png");
@@ -313,7 +313,7 @@ final class RenjianBirthSupplyCheck extends SystemCheck {
 
     private void verifyBeforeRetreat(Player player, String side) {
         expect(side + "入关前仍为凡人", 0, Cultivation.get(player, CultivationValue.LEVEL_NUMBER));
-        expect(side + "入关前未经修正的功法门槛", 0, Cultivation.tizhiDouble(player, "LevelNumberCorrect"));
+        expect(side + "入关前未经修正的功法门槛", 0, Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT));
         verifyTechnique(player, side + "入关前");
     }
 

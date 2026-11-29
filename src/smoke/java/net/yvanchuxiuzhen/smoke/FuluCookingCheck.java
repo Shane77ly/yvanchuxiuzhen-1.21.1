@@ -167,10 +167,6 @@ final class FuluCookingCheck extends ActionCheck {
     private BlockPos inheritancePos;
     private final Map<BlockPos, BlockState> inheritanceBlocks = new LinkedHashMap<>();
     private final Map<BlockPos, BlockState> burnerBlocks = new LinkedHashMap<>();
-    private static final List<String> TALISMAN_KEYS = List.of("fulunumber", "FuluConsumeJingli", "FuluConsumeJingliPercentage",
-            "fuluxiaoguo02", "fulu02level", "fulu02tick", "fuluxiaoguo24",
-            "fulu24level", "fulu24tick", "fuluxiaoguo13", "fulu13level", "fulu13tick", "fulu1301tick", "fululevel46", "fuluxiaoguo17",
-            "fulu17level", "fulu17tick", "fulu1701tick", "fuluxiaoguo21", "fulu21level", "fulu21tick", "fuluxiaoguo39", "fulu39level", "fulu39tick");
     private GameType gameMode;
     private Difficulty difficulty;
     private boolean naturalRegeneration;
@@ -178,7 +174,9 @@ final class FuluCookingCheck extends ActionCheck {
     private float health;
     private float clusterPitch;
     private final Map<BlockPos, BlockState> clusterAir = new LinkedHashMap<>();
-    private final Map<String, Double> talismanState = new LinkedHashMap<>();
+    private ConstitutionState.FuluPlayerState fuluBefore;
+    private double fuluFixedBefore;
+    private double fuluPctBefore;
     private Mob dummy;
     private final int[] volleySpawns = new int[2];
     private Consumer<EntityJoinLevelEvent> volleyListener;
@@ -541,7 +539,9 @@ final class FuluCookingCheck extends ActionCheck {
                     difficulty = p.serverLevel().getDifficulty();
                     soul = Cultivation.get(p, CultivationValue.SOUL);
                     health = p.getHealth();
-                    TALISMAN_KEYS.forEach(key -> talismanState.put(key, Cultivation.tizhiDouble(p, key)));
+                    fuluBefore = Cultivation.tizhi(p).fulu();
+                    fuluFixedBefore = Cultivation.modifier(p, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI);
+                    fuluPctBefore = Cultivation.modifier(p, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE);
                     p.setGameMode(GameType.SURVIVAL);
                     Cultivation.set(p, CultivationValue.SOUL, 20);
                     p.getInventory().setItem(HOTBAR, talisman("itemfulu_02", 3, 1));
@@ -549,16 +549,17 @@ final class FuluCookingCheck extends ActionCheck {
                     useHeld();
                 }),
                 new Action(6, p -> {
+                    var f02 = Cultivation.tizhi(p).fulu().slot(net.yvanchuxiuzhen.system.xiulian.api.FuluEffectKey.FLAME_JET);
                     expectTrue("02 号符一阶：付 1²×10 精力，登记生效、品阶与生效数，消耗一张（精力 " + Cultivation.get(p, CultivationValue.SOUL) + "）",
-                            Math.abs(Cultivation.get(p, CultivationValue.SOUL) - 10) < 2.5 && Cultivation.tizhiBoolean(p, "fuluxiaoguo02")
-                                    && Cultivation.tizhiDouble(p, "fulu02level") == 1 && Cultivation.tizhiDouble(p, "fulunumber") == 1
+                            Math.abs(Cultivation.get(p, CultivationValue.SOUL) - 10) < 2.5 && f02.active()
+                                    && f02.level() == 1 && Cultivation.tizhi(p).fulu().activeCount() == 1
                                     && p.getInventory().getItem(HOTBAR).getCount() == 2);
                     useHeld();
                 }),
                 new Action(6, p -> {
                     expectTrue("效果未结束时再次使用：来源先付款后判断，精力再扣而符不消耗（精力 " + Cultivation.get(p, CultivationValue.SOUL) + "）",
                             Cultivation.get(p, CultivationValue.SOUL) < 2.5 && p.getInventory().getItem(HOTBAR).getCount() == 2
-                                    && Cultivation.tizhiDouble(p, "fulunumber") == 1);
+                                    && Cultivation.tizhi(p).fulu().activeCount() == 1);
                     Cultivation.set(p, CultivationValue.SOUL, 20);
                     dummy = (Mob) EntityType.ZOMBIE.create(p.serverLevel());
                     dummy.moveTo(p.getX() + 1.5, p.getY(), p.getZ(), 0, 0);
@@ -571,14 +572,16 @@ final class FuluCookingCheck extends ActionCheck {
                 }),
                 new Action(130, p -> {
                     expectTrue("24 号符一阶：付 10 精力并登记，周身 3.5 格内的非友方被固定火伤害命中（目标生命 " + dummy.getHealth() + "，存活 " + dummy.isAlive() + "）",
-                            Cultivation.tizhiBoolean(p, "fuluxiaoguo24") && p.getInventory().getItem(HOTBAR).isEmpty()
+                            Cultivation.tizhi(p).fulu().slot(net.yvanchuxiuzhen.system.xiulian.api.FuluEffectKey.FLAME_WHIRL).active()
+                                    && p.getInventory().getItem(HOTBAR).isEmpty()
                                     && (dummy.getHealth() < dummy.getMaxHealth() || !dummy.isAlive()));
                 }),
                 new Action(4, p -> {
-                    expectTrue("02 号符满 80+20×1 刻后结束：清零计数、品阶与生效标记，生效数只剩 24 号符的一份（标记 " + Cultivation.tizhiBoolean(p, "fuluxiaoguo02")
-                                    + "，计数 " + Cultivation.tizhiDouble(p, "fulu02tick") + "，生效数 " + Cultivation.tizhiDouble(p, "fulunumber") + "）",
-                            !Cultivation.tizhiBoolean(p, "fuluxiaoguo02") && Cultivation.tizhiDouble(p, "fulu02level") == 0
-                                    && Cultivation.tizhiDouble(p, "fulu02tick") == 0 && Cultivation.tizhiDouble(p, "fulunumber") == 1);
+                    var f02 = Cultivation.tizhi(p).fulu().slot(net.yvanchuxiuzhen.system.xiulian.api.FuluEffectKey.FLAME_JET);
+                    expectTrue("02 号符满 80+20×1 刻后结束：清零计数、品阶与生效标记，生效数只剩 24 号符的一份（标记 " + f02.active()
+                                    + "，计数 " + f02.tick() + "，生效数 " + Cultivation.tizhi(p).fulu().activeCount() + "）",
+                            !f02.active() && f02.level() == 0
+                                    && f02.tick() == 0 && Cultivation.tizhi(p).fulu().activeCount() == 1);
                     Cultivation.set(p, CultivationValue.SOUL, 20);
                     volleyListener = event -> {
                         if (!event.getLevel().isClientSide() && event.getEntity() instanceof TalismanProjectile shot && shot.getOwner() == p) {
@@ -603,14 +606,17 @@ final class FuluCookingCheck extends ActionCheck {
                     List<? extends TalismanProjectile> shots = p.serverLevel().getEntities(EntityTypeTest.forClass(TalismanProjectile.class), shot -> true);
                     NeoForge.EVENT_BUS.unregister(volleyListener);
                     expectTrue("13/17 号符施用后逐刻发射两种弹体（实际生成火球 " + volleySpawns[0] + "，陨石 " + volleySpawns[1] + "）",
-                            Cultivation.tizhiBoolean(p, "fuluxiaoguo13") && Cultivation.tizhiBoolean(p, "fuluxiaoguo17")
+                            Cultivation.tizhi(p).fulu().slot(net.yvanchuxiuzhen.system.xiulian.api.FuluEffectKey.FIREBALL_VOLLEY).active()
+                                    && Cultivation.tizhi(p).fulu().slot(net.yvanchuxiuzhen.system.xiulian.api.FuluEffectKey.METEOR_VOLLEY).active()
                                     && volleySpawns[0] >= 2 && volleySpawns[1] >= 2);
                     shots.forEach(shot -> shot.discard());
                     p.removeAllEffects();
-                    Cultivation.editTizhi(p, tizhi -> TALISMAN_KEYS.stream().filter(key -> key.startsWith("fuluxiaoguo")).forEach(key -> tizhi.setFlag(key, false)));
+                    Cultivation.editTizhi(p, tizhi -> tizhi.setFulu(tizhi.fulu().clearAllActiveFlags()));
                     Cultivation.set(p, CultivationValue.SOUL, 20);
-                    Cultivation.setTizhiDouble(p, "FuluConsumeJingli", 5);
-                    Cultivation.setTizhiDouble(p, "FuluConsumeJingliPercentage", 0.2);
+                    Cultivation.editTizhi(p, tizhi -> {
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI, 5);
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, 0.2);
+                    });
                     p.addEffect(new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, StatusEffects.POISON_DUANCHANG)).orElseThrow(), 600, 0));
                     p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600, 5));
                     p.getInventory().setItem(HOTBAR, talisman("itemfulu_21", 1, 1));
@@ -619,13 +625,17 @@ final class FuluCookingCheck extends ActionCheck {
                 }),
                 new Action(4, p -> {
                     expectTrue("21 号符一阶与 Q64/Q65：扣 (10+5)×1.2=18 精力、保留已有生效数累加至 4（而非清回 1）、清 duyao_01、留虚弱 5（精力 "
-                                    + Cultivation.get(p, CultivationValue.SOUL) + "，生效数 " + Cultivation.tizhiDouble(p, "fulunumber") + "）",
+                                    + Cultivation.get(p, CultivationValue.SOUL) + "，生效数 " + Cultivation.tizhi(p).fulu().activeCount() + "）",
                             Math.abs(Cultivation.get(p, CultivationValue.SOUL) - 2) < 2.5
-                                    && Cultivation.tizhiDouble(p, "fulunumber") == 4
+                                    && Cultivation.tizhi(p).fulu().activeCount() == 4
                                     && !p.hasEffect(BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, StatusEffects.POISON_DUANCHANG)).orElseThrow())
-                                    && p.hasEffect(MobEffects.WEAKNESS) && Cultivation.tizhiBoolean(p, "fuluxiaoguo21") && p.getInventory().getItem(HOTBAR).isEmpty());
-                    Cultivation.setTizhiDouble(p, "FuluConsumeJingli", 0);
-                    Cultivation.setTizhiDouble(p, "FuluConsumeJingliPercentage", 0);
+                                    && p.hasEffect(MobEffects.WEAKNESS)
+                                    && Cultivation.tizhi(p).fulu().slot(net.yvanchuxiuzhen.system.xiulian.api.FuluEffectKey.CLEANSE_RING).active()
+                                    && p.getInventory().getItem(HOTBAR).isEmpty());
+                    Cultivation.editTizhi(p, tizhi -> {
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI, 0);
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, 0);
+                    });
                     Cultivation.set(p, CultivationValue.SOUL, 20);
                     p.getInventory().setItem(HOTBAR, talisman("itemfulu_39", 1, 1));
                     p.inventoryMenu.broadcastChanges();
@@ -634,7 +644,7 @@ final class FuluCookingCheck extends ActionCheck {
                 new Action(4, p -> {
                     expectTrue("39 号符一阶：获得 12000 刻水下呼吸并登记生效（剩余 " + (p.hasEffect(MobEffects.WATER_BREATHING) ? p.getEffect(MobEffects.WATER_BREATHING).getDuration() : 0) + "）",
                             p.hasEffect(MobEffects.WATER_BREATHING) && p.getEffect(MobEffects.WATER_BREATHING).getDuration() > 11900
-                                    && Cultivation.tizhiBoolean(p, "fuluxiaoguo39"));
+                                    && Cultivation.tizhi(p).fulu().slot(net.yvanchuxiuzhen.system.xiulian.api.FuluEffectKey.WATER_BREATH_RING).active());
                     p.removeAllEffects();
                     Cultivation.set(p, CultivationValue.SOUL, 20);
                     p.getInventory().setItem(HOTBAR, talisman("itemfulu_25", 1, 1));
@@ -669,8 +679,10 @@ final class FuluCookingCheck extends ActionCheck {
                 }),
                 new Action(4, p -> {
                     Cultivation.set(p, CultivationValue.SOUL, 20);
-                    Cultivation.setTizhiDouble(p, "FuluConsumeJingliPercentage", -0.6);
-                    Cultivation.setTizhiDouble(p, "fululevel46", 0);
+                    Cultivation.editTizhi(p, tizhi -> {
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, -0.6);
+                        tizhi.setFulu(tizhi.fulu().withFireballLevel(0));
+                    });
                     dummy = EntityType.IRON_GOLEM.create(p.serverLevel());
                     dummy.moveTo(p.getX(), p.getY(), p.getZ() + 3.5, 0, 0);
                     dummy.setNoAi(true);
@@ -684,15 +696,15 @@ final class FuluCookingCheck extends ActionCheck {
                 new Action(10, p -> {
                     expectTrue("46 号符二阶 Q66：消耗符箓、先写附着、火球首刻读二阶并清零且不改体质，命中铁傀儡造成 30 伤（消耗 "
                                     + p.getInventory().getItem(HOTBAR).isEmpty() + "，附着 " + p.getData(FuluData.CASTER).level46()
-                                    + "，体质 " + Cultivation.tizhiDouble(p, "fululevel46")
+                                    + "，体质 " + Cultivation.tizhi(p).fulu().fireballLevel()
                                     + "，傀儡生命 " + dummy.getHealth() + "）",
                             p.getInventory().getItem(HOTBAR).isEmpty()
                                     && p.getData(FuluData.CASTER).level46() == 0
-                                    && Cultivation.tizhiDouble(p, "fululevel46") == 0
+                                    && Cultivation.tizhi(p).fulu().fireballLevel() == 0
                                     && dummy.getHealth() <= 75);
                     dummy.discard();
                     dummy = null;
-                    Cultivation.setTizhiDouble(p, "FuluConsumeJingliPercentage", 0);
+                    Cultivation.setModifier(p, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, 0);
                 
                     Cultivation.set(p, CultivationValue.SOUL, 20);
                     p.getInventory().setItem(HOTBAR, talisman("itemfulu_05", 1, 1));
@@ -1540,7 +1552,7 @@ final class FuluCookingCheck extends ActionCheck {
                     }
                     wineFreeze = event -> {
                         if (event.getEntity() == p) {
-                            Cultivation.setTizhiDouble(p, "jishiqi", p.serverLevel().getDayTime() - (wineArmSecond ? 20 : 0));
+                            Cultivation.setSchedule(p, s -> s.withTimer(p.serverLevel().getDayTime() - (wineArmSecond ? 20 : 0)));
                             wineArmSecond = false;
                         }
                     };
@@ -1701,8 +1713,8 @@ final class FuluCookingCheck extends ActionCheck {
                     p.removeAllEffects();
                     Alcohol.add(p, -Alcohol.amount(p));
                     Cultivation.editTizhi(p, data -> {
-                        data.setNumber("AlcoholPatience", 0);
-                        data.setNumber("AlcoholPatiencePercentage", 0);
+                        data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_PATIENCE, 0);
+                        data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_PATIENCE_PERCENTAGE, 0);
                     });
                     Cultivation.set(p, CultivationValue.EXPERIENCE_STAND, 0);
                     p.inventoryMenu.broadcastChanges();
@@ -1753,12 +1765,13 @@ final class FuluCookingCheck extends ActionCheck {
                     Cultivation.set(p, CultivationValue.EXPERIENCE_RATE, 0);
                     Cultivation.set(p, CultivationValue.CULTIVATION_COOLDOWN, 2);
                     Cultivation.editTizhi(p, data -> {
-                        data.setText("xiuliankaiguan", "");
-                        data.setFlag("jinji", false);
-                        data.setNumber("xiulianlengqve", 14);
-                        data.setNumber("XiulianColdCorrect", 0);
-                        data.setNumber("AlcoholDigestion", 0.5);
-                        data.setNumber("AlcoholDigestionPercentage", 0.02);
+                        data.setSchedule(data.schedule()
+                                .withSwitchMode("")
+                                .withImmediateBreakthrough(false)
+                                .withCultivationCooldown(14));
+                        data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.XIULIAN_COLD_CORRECT, 0);
+                        data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_DIGESTION, 0.5);
+                        data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_DIGESTION_PERCENTAGE, 0.02);
                     });
                     Alcohol.add(p, 5 - Alcohol.amount(p));
                     wineArmSecond = true;
@@ -3441,11 +3454,26 @@ final class FuluCookingCheck extends ActionCheck {
         minecraft.execute(() -> minecraft.options.keyUse.setDown(wineUseKeyBefore));
         Alcohol.add(player, wineAlcoholBefore - Alcohol.amount(player));
         Cultivation.editTizhi(player, data -> {
-            for (String key : List.of("jiuniangid", "agenum", "jishiqi", "xiuliankaiguan", "jinji", "xiulianlengqve",
-                    "XiulianColdCorrect", "dailyexperience", "yaohualengqve", "AlcoholPatience", "AlcoholPatiencePercentage",
-                    "AlcoholDigestion", "AlcoholDigestionPercentage")) {
-                data.copyKeyFrom(wineTizhiBefore, key);
-            }
+            ConstitutionState.CultivationSchedule prevSched = wineTizhiBefore.schedule();
+            data.setSchedule(data.schedule()
+                    .withTimer(prevSched.timer())
+                    .withSwitchMode(prevSched.switchMode())
+                    .withImmediateBreakthrough(prevSched.immediateBreakthrough())
+                    .withCultivationCooldown(prevSched.cultivationCooldown())
+                    .withDailyExperience(prevSched.dailyExperience())
+                    .withDemonCooldown(prevSched.demonCooldown()));
+            ConstitutionState.RuntimeEffects prevEff = wineTizhiBefore.effects();
+            data.setEffects(data.effects().withWine(prevEff.wineItemId(), prevEff.wineAge()));
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.XIULIAN_COLD_CORRECT,
+                    wineTizhiBefore.modifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.XIULIAN_COLD_CORRECT));
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_PATIENCE,
+                    wineTizhiBefore.modifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_PATIENCE));
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_PATIENCE_PERCENTAGE,
+                    wineTizhiBefore.modifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_PATIENCE_PERCENTAGE));
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_DIGESTION,
+                    wineTizhiBefore.modifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_DIGESTION));
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_DIGESTION_PERCENTAGE,
+                    wineTizhiBefore.modifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ALCOHOL_DIGESTION_PERCENTAGE));
         });
         wineValuesBefore.forEach((value, amount) -> Cultivation.set(player, value, amount));
         player.removeAllEffects();
@@ -3658,13 +3686,11 @@ final class FuluCookingCheck extends ActionCheck {
             player.getServer().setDifficulty(difficulty, true);
             player.setHealth(health);
             Cultivation.set(player, CultivationValue.SOUL, soul);
-            Cultivation.editTizhi(player, tizhi -> talismanState.forEach((key, value) -> {
-                if (key.startsWith("fuluxiaoguo")) {
-                    tizhi.setFlag(key, value != 0);
-                } else {
-                    tizhi.setNumber(key, value);
-                }
-            }));
+            Cultivation.editTizhi(player, tizhi -> {
+                tizhi.setFulu(fuluBefore);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI, fuluFixedBefore);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, fuluPctBefore);
+            });
         }
         clusterAir.forEach((pos, state) -> player.serverLevel().setBlockAndUpdate(pos, state));
         if (repellingBase != null) repellingBlocks.forEach((pos, state) -> player.serverLevel().setBlockAndUpdate(pos, state));

@@ -14,6 +14,7 @@ import net.yvanchuxiuzhen.system.attribute.api.Layer;
 import net.yvanchuxiuzhen.system.attribute.api.PlayerAttributes;
 import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.xiulian.DantianActions;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 import net.yvanchuxiuzhen.system.xiulian.api.Dantian;
@@ -51,10 +52,12 @@ final class DantianCheck extends SystemCheck {
                 PlayerAttributes.setContribution(player, POWER_SOURCE, new Contribution(Layer.BONUS, Map.of(Stat.POWER_MAX, 3000.0)));
                 Cultivation.setMainTechnique(player, new MainTechnique(true, true, "测试功法", "无", 31, 15));
                 for (int number = 1; number <= 12; number++) {
-                    Cultivation.setTizhiBoolean(player, String.format("tizhiopen_%03d", number), number == 1);
+                    Cultivation.setConstitutionOpened(player, number, number == 1);
                 }
-                Cultivation.setTizhiDouble(player, "tizhinumber", 1);
-                Cultivation.setTizhiDouble(player, "ColddownCorrectPercentage", 0);
+                Cultivation.editTizhi(player, tizhi -> {
+                    tizhi.setDantian(tizhi.dantian().withConstitutionCount(1));
+                    tizhi.setModifier(ConstitutionModifier.COLDDOWN_CORRECT_PERCENTAGE, 0);
+                });
                 Cultivation.set(player, CultivationValue.LEVEL_NUMBER, 20);
                 Cultivation.set(player, CultivationValue.EXPERIENCE, Cultivation.get(player, CultivationValue.EXPERIENCE_MAX));
             });
@@ -64,10 +67,10 @@ final class DantianCheck extends SystemCheck {
                 }
                 onServer(player -> {
                     expect("进入结丹 层数", 21, Cultivation.get(player, CultivationValue.LEVEL_NUMBER));
-                    expectTrue("五行均衡第 1 档金丹 tizhiopen_105", Cultivation.tizhiBoolean(player, "tizhiopen_105"));
-                    expect("金丹 冷却修正", -0.2, Cultivation.tizhiDouble(player, "ColddownCorrectPercentage"));
-                    expect("金丹 体质数 +1", 2, Cultivation.tizhiDouble(player, "tizhinumber"));
-                    weaponSpeed = Cultivation.tizhiDouble(player, "WeaponCultivateSpeed");
+                    expectTrue("五行均衡第 1 档金丹 tizhiopen_105", Cultivation.hasConstitution(player, 105));
+                    expect("金丹 冷却修正", -0.2, Cultivation.modifier(player, ConstitutionModifier.COLDDOWN_CORRECT_PERCENTAGE));
+                    expect("金丹 体质数 +1", 2, Cultivation.tizhi(player).dantian().constitutionCount());
+                    weaponSpeed = Cultivation.modifier(player, ConstitutionModifier.WEAPON_CULTIVATE_SPEED);
                     Cultivation.set(player, CultivationValue.LEVEL_NUMBER, 30);
                     Cultivation.set(player, CultivationValue.EXPERIENCE, Cultivation.get(player, CultivationValue.EXPERIENCE_MAX));
                 });
@@ -79,9 +82,9 @@ final class DantianCheck extends SystemCheck {
                 }
                 onServer(player -> {
                     expect("进入元婴 层数", 31, Cultivation.get(player, CultivationValue.LEVEL_NUMBER));
-                    expectTrue("功法层数不足得普通元婴 tizhiopen_201", Cultivation.tizhiBoolean(player, "tizhiopen_201"));
-                    expect("普通元婴 本命培养速度 +1", weaponSpeed + 1, Cultivation.tizhiDouble(player, "WeaponCultivateSpeed"));
-                    expect("元婴不加体质数", 2, Cultivation.tizhiDouble(player, "tizhinumber"));
+                    expectTrue("功法层数不足得普通元婴 tizhiopen_201", Cultivation.hasConstitution(player, 201));
+                    expect("普通元婴 本命培养速度 +1", weaponSpeed + 1, Cultivation.modifier(player, ConstitutionModifier.WEAPON_CULTIVATE_SPEED));
+                    expect("元婴不加体质数", 2, Cultivation.tizhi(player).dantian().constitutionCount());
                     expectTrue("本命槽接受妖丹", DantianActions.canHold(new ItemStack(item("cailiao_183"))));
                     expectTrue("本命槽不接受石头", !DantianActions.canHold(new ItemStack(Items.STONE)));
                     Cultivation.setBenming(player, new ItemStack(item("cailiao_183")));
@@ -100,11 +103,11 @@ final class DantianCheck extends SystemCheck {
                 }
                 expectTrue("丹田界面已打开", minecraft.screen instanceof DantianScreen);
                 expect("本命槽放入本命法宝", item("cailiao_183"), minecraft.player.containerMenu.getSlot(0).getItem().getItem());
-                expect("体质列表第 1 行", "tizhiopen_001", Cultivation.tizhiString(minecraft.player, "tizhixianshi1id"));
-                expect("体质列表第 2 行（金丹）", "tizhiopen_105", Cultivation.tizhiString(minecraft.player, "tizhixianshi2id"));
-                expect("页码", 1.0, Cultivation.tizhiDouble(minecraft.player, "tizhipagenum"));
-                expect("元婴名", "tizhiopen_201", Cultivation.tizhiString(minecraft.player, "yvanyingname"));
-                expectTrue("本命显示标记", Cultivation.tizhiBoolean(minecraft.player, "benmingxianshi"));
+                expect("体质列表第 1 行", 1, Cultivation.tizhi(minecraft.player).dantian().displayRowId(1));
+                expect("体质列表第 2 行（金丹）", 105, Cultivation.tizhi(minecraft.player).dantian().displayRowId(2));
+                expect("页码", 1, Cultivation.tizhi(minecraft.player).dantian().page());
+                expect("元婴名", 201, Cultivation.tizhi(minecraft.player).dantian().nascentSoulId());
+                expectTrue("本命显示标记", Cultivation.tizhi(minecraft.player).dantian().benmingVisible());
                 expect("本命槽上限为 1（Q25）", 1, minecraft.player.containerMenu.getSlot(0).getMaxStackSize());
                 screenshots.take("xiulian_dantian.png");
                 onServer(player -> {
@@ -125,7 +128,7 @@ final class DantianCheck extends SystemCheck {
                 expectTrue("返回按钮在没有面板时关闭界面", minecraft.screen == null);
                 onServer(player -> {
                     expectTrue("取出后本命槽为空", Cultivation.benming(player).isEmpty());
-                    expectTrue("取出后取消本命显示", !Cultivation.tizhiBoolean(player, "benmingxianshi"));
+                    expectTrue("取出后取消本命显示", !Cultivation.tizhi(player).dantian().benmingVisible());
                     PlayerAttributes.clearContribution(player, POWER_SOURCE);
                     Cultivation.setMainTechnique(player, MainTechnique.NONE);
                     Cultivation.set(player, CultivationValue.LEVEL_NUMBER, 0);

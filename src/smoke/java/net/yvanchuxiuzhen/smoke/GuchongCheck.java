@@ -1,16 +1,17 @@
 package net.yvanchuxiuzhen.smoke;
 
 import java.util.List;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.GameType;
+import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
+import net.yvanchuxiuzhen.system.attribute.api.Stat;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.client.TaoguanScreen;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
 import net.yvanchuxiuzhen.system.guchong.content.TaoguanMenu;
@@ -47,12 +48,12 @@ final class GuchongCheck extends ActionCheck {
         minecraft.execute(() -> screenshots.take("guchong-jar-01-chinese.png"));
         TaoguanMenu menu = (TaoguanMenu) player.containerMenu;
         ItemStack insect = item("guchong_03item");
-        CompoundTag data = new CompoundTag();
-        data.putString("guchongid", "yvanchuxiuzhen:guchong_03");
-        data.putDouble("health_Num", 7);
-        data.putDouble("health_Max", 10);
-        data.putString("guguanuuid", "smoke_individual");
-        GuchongJarData.write(insect, data);
+        SlotEntry entry = SlotEntry.EMPTY
+                .withInsectId("yvanchuxiuzhen:guchong_03")
+                .withHealth(7)
+                .withBoundJarUuid("smoke_individual")
+                .withStats(EntityStats.EMPTY.withStat(Stat.HEALTH_MAX, 10));
+        GuchongJarData.write(insect, GuchongState.ofInsect(entry));
         menu.slots.get(1).set(insect.copy());
         menu.quickMoveStack(player, 1);
         expectTrue("蛊物品快捷移动进罐且不复制",
@@ -61,18 +62,18 @@ final class GuchongCheck extends ActionCheck {
 
     private void closeAndReopen(ServerPlayer player) {
         player.closeContainer();
-        CompoundTag packed = GuchongJarData.read(player.getMainHandItem());
+        GuchongState packed = GuchongJarData.read(player.getMainHandItem());
         expectTrue("关罐将蛊虫身份和当前生命写入物品",
-                packed.getString("guchongid0").equals("yvanchuxiuzhen:guchong_03") && packed.getDouble("health_Num0") == 7);
+                packed.slot(0).insectId().equals("yvanchuxiuzhen:guchong_03") && packed.slot(0).health() == 7);
         useJar(player);
     }
 
     private void checkRestoredJar(ServerPlayer player) {
         ItemStack restored = player.containerMenu.slots.getFirst().getItem();
-        CompoundTag data = GuchongJarData.read(restored);
+        SlotEntry data = GuchongJarData.read(restored).insect();
         expectTrue("重开蛊罐恢复虫身份与来源生命字段",
-                restored.is(item("guchong_03item").getItem()) && data.getDouble("health_Max") == 10
-                        && !data.contains("health_Num"));
+                restored.is(item("guchong_03item").getItem()) && data.stats().stat(Stat.HEALTH_MAX) == 10
+                        && data.health() == 0);
     }
 
     private void useJar(ServerPlayer player) {

@@ -230,7 +230,7 @@ final class RenjianRewardLeafImpactCheck extends SystemCheck {
                 && BuiltInRegistries.ITEM.getKey(selected.getItem()).equals(id("book_012")) && selected.getCount() == 1
                 && Skills.book(selected).filter(book -> book.kind() == SkillKind.SPELL && book.ownedBy(PLAYER)
                         && book.name().equals("拈花飞叶") && book.body().equals("木") && book.damageMultiplier() == 1
-                        && !book.numbers().containsKey("ManaAttackDamage")).isPresent();
+                        && book.spell().manaAttackDamage() == 0).isPresent();
     }
 
     private boolean readyToCast(Player player) {

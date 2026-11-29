@@ -43,7 +43,6 @@ final class RenjianStarterCheck extends SystemCheck {
     private static final BlockPos SEAT = new BlockPos(8, 180, 8);
     private static final BlockPos STANDING = SEAT.north();
     private static final ResourceLocation CUSHION = id("putuan");
-    private static final String TECHNIQUE_CAP_CORRECTION = "LevelNumberCorrect";
     private static final double SECOND_RETREAT_CORRECTION = 2;
     private final Screenshots screenshots;
     private final ResourceKey<Level> destination;
@@ -186,9 +185,9 @@ final class RenjianStarterCheck extends SystemCheck {
                 button("增加一天");
             }
             case 13, 18 -> {
-                if (Cultivation.tizhiDouble(minecraft.player, "xiuliandaynum") != 1) return await(local, "06 设定日数未同步");
+                if (Cultivation.tizhi(minecraft.player).schedule().retreatDays() != 1) return await(local, "06 设定日数未同步");
                 double correction = step == 13 ? 0 : SECOND_RETREAT_CORRECTION;
-                if (step == 18 && Cultivation.tizhiDouble(minecraft.player, TECHNIQUE_CAP_CORRECTION) != correction)
+                if (step == 18 && Cultivation.modifier(minecraft.player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT) != correction)
                     return await(local, "第二轮夹具功法门槛修正未同步");
                 onServer(player -> verifyBeforeRetreat(player, "服务端", correction));
                 verifyBeforeRetreat(minecraft.player, "本人", correction);
@@ -206,7 +205,7 @@ final class RenjianStarterCheck extends SystemCheck {
                 // 仅缩短首破等待：不调用吸收、突破或启动修炼接口。
                 Cultivation.set(player, CultivationValue.EXPERIENCE, threshold - gained * 0.5);
                 // 只在第二轮跨过功法经验门槛；境界仍由实际闭关与首破流程推进。
-                Cultivation.setTizhiDouble(player, TECHNIQUE_CAP_CORRECTION, SECOND_RETREAT_CORRECTION);
+                Cultivation.setModifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT, SECOND_RETREAT_CORRECTION);
             });
             case 19 -> {
                 if (!settled(startLifetime - 2 + 7300) || Cultivation.get(minecraft.player, CultivationValue.LEVEL_NUMBER) < 1)
@@ -214,7 +213,7 @@ final class RenjianStarterCheck extends SystemCheck {
                 onServer(player -> {
                     verifyBreakthrough(player, "服务端");
                     cooldown = Cultivation.get(player, CultivationValue.CULTIVATION_COOLDOWN);
-                    Cultivation.setTizhiDouble(player, TECHNIQUE_CAP_CORRECTION, 0);
+                    Cultivation.setModifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT, 0);
                     player.stopRiding();
                 });
                 verifyBreakthrough(minecraft.player, "本人");
@@ -239,11 +238,11 @@ final class RenjianStarterCheck extends SystemCheck {
             case 22 -> {
                 onServer(player -> {
                     verifyBreakthrough(player, "磁盘重进服务端");
-                    expect("磁盘重进服务端未保留夹具门槛修正", 0, Cultivation.tizhiDouble(player, TECHNIQUE_CAP_CORRECTION));
+                    expect("磁盘重进服务端未保留夹具门槛修正", 0, Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT));
                     expectTrue("磁盘重进疲劳非负且只可随自然时间衰减", withinCooldown(player));
                 });
                 verifyBreakthrough(minecraft.player, "磁盘重进本人");
-                expect("磁盘重进本人未保留夹具门槛修正", 0, Cultivation.tizhiDouble(minecraft.player, TECHNIQUE_CAP_CORRECTION));
+                expect("磁盘重进本人未保留夹具门槛修正", 0, Cultivation.modifier(minecraft.player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT));
                 expectTrue("本人重进疲劳不超过离线前", withinCooldown(minecraft.player));
                 if (firstSpell == null) finish();
             }
@@ -291,7 +290,7 @@ final class RenjianStarterCheck extends SystemCheck {
     private void verifyBeforeRetreat(Player player, String label, double correction) {
         String entry = label + (correction == 0 ? "原生第一轮 06 入关前" : "受控第二轮 06 入关前");
         expect(entry + "境界", 0, Cultivation.get(player, CultivationValue.LEVEL_NUMBER));
-        expect(entry + "功法门槛修正", correction, Cultivation.tizhiDouble(player, TECHNIQUE_CAP_CORRECTION));
+        expect(entry + "功法门槛修正", correction, Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT));
         verifyTechnique(player, entry, 0);
     }
 

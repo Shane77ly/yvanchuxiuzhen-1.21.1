@@ -42,7 +42,7 @@ public final class Equipment {
     /** 修理读取炼器实例的嵌套等级；宝箱成品从等价投影读取，不采用顶层等级或升级反推值。 */
     public static int refiningLevel(ItemStack stack) {
         EquipmentRefinement refinement = stack.get(EquipmentData.REFINEMENT.get());
-        if (refinement != null) return refinement.integer("item_level_num");
+        if (refinement != null) return refinement.identity().itemLevelNum();
         EquipmentProduct product = stack.get(EquipmentData.PRODUCT.get());
         return product == null ? 0 : product.level();
     }
@@ -51,7 +51,7 @@ public final class Equipment {
         EquipmentProduct product = stack.get(EquipmentData.PRODUCT.get());
         if (product != null) return product.weight();
         EquipmentRefinement refinement = stack.get(EquipmentData.REFINEMENT.get());
-        return refinement == null ? 0 : refinement.integer("weightnum");
+        return refinement == null ? 0 : refinement.rawPools().weightNum();
     }
 
     public static FlyingInstrumentData flyingInstrument(ItemStack stack) {

@@ -28,10 +28,10 @@ final class TripodMaterials {
         EquipmentRefinement.Mutable raw = upgrade ? recipe.toMutable() : EquipmentRefinement.mutable();
         if (upgrade) furnace.setItem(0, ItemStack.EMPTY);
         else {
-            raw.putString("tuzhiname", blueprint.name());
-            raw.putString("fabaoid", blueprint.itemId());
-            raw.putString("fabaoshuoming", blueprint.itemDescription());
-            raw.putString("fabaotype", blueprint.type());
+            raw.setRecipeName(blueprint.name());
+            raw.setItemId(blueprint.itemId());
+            raw.setDescription(blueprint.itemDescription());
+            raw.setType(blueprint.type());
         }
         Accumulator accumulator = new Accumulator(raw);
         double weight = 0;
@@ -49,18 +49,18 @@ final class TripodMaterials {
             if (upgrade) furnace.setItem(slot, ItemStack.EMPTY);
             else input.shrink(count);
         }
-        raw.putInt("fumozongshu", accumulator.enchantments);
+        raw.setEnchantmentCount(accumulator.enchantments);
         furnace.setLianqiTickMax((int) (furnace.lianqiTickMax() * (1 - furnace.tripodFire() * .05)));
         weight *= 1 - furnace.tripodPurification() * .01;
-        if (upgrade) weight = Math.max(raw.integer("weightnum"), raw.integer("weightnum") + Math.max(1, weight));
-        raw.putInt("weightnum", (int) weight);
-        if (raw.integer("weightnum") >= 160) {
+        if (upgrade) weight = Math.max(raw.weightNum(), raw.weightNum() + Math.max(1, weight));
+        raw.setWeightNum((int) weight);
+        if (raw.weightNum() >= 160) {
             ItemStack waste = new ItemStack(Items.IRON_BLOCK);
             waste.set(DataComponents.CUSTOM_NAME, Component.literal("废弃金属"));
             furnace.setPlannedItem(waste);
-            if (raw.integer("weightnum") >= 250) {
+            if (raw.weightNum() >= 250) {
                 furnace.setExplodeTick(2);
-                furnace.setExplodeLevel((int) Math.round(raw.number("weightnum") / 20));
+                furnace.setExplodeLevel((int) Math.round(raw.weightNum() / 20.0));
             }
         } else {
             ItemStack result = Equipment.createRefinedProduct(furnace.getLevel().registryAccess(), recipe, raw.toImmutable(), previous);
@@ -83,7 +83,7 @@ final class TripodMaterials {
 
         private Accumulator(EquipmentRefinement.Mutable raw) {
             this.raw = raw;
-            enchantments = raw.integer("fumozongshu");
+            enchantments = raw.enchantmentCount();
         }
 
         private void add(MaterialDefinition definition, MaterialInstance instance, int count) {
@@ -108,22 +108,21 @@ final class TripodMaterials {
                     };
                     attribute *= multiplier;
                     attribute *= definition.fixedWeight().orElse(0) * .2;
-                    raw.putDouble(name, raw.number(name) + attribute * count);
+                    raw.setRawAttribute(name, raw.rawAttribute(name) + attribute * count);
                 } else if (entry.namespace().equals("teshu")) {
-                    raw.putBoolean(name, true);
+                    raw.addTrait(name);
                 } else if (!entry.namespace().isEmpty()) {
                     double amount = (level + 5) * multiplier;
                     amount *= definition.fixedWeight().orElse(0) * .2;
                     for (int group = 0; group <= enchantments; group++) {
-                        String key = "fumo" + group;
-                        if (raw.text(key).isEmpty()) {
-                            raw.putString(key, name);
-                            raw.putString(key + "kongjian", entry.namespace());
-                            raw.putDouble(key + "num", amount * count * (name.equals("qiling") ? 2 : 1));
+                        EquipmentRefinement.EnchantmentSlot existing = raw.enchantment(group);
+                        if (existing.name().isEmpty()) {
+                            raw.setEnchantment(group, name, entry.namespace(), amount * count * (name.equals("qiling") ? 2 : 1));
                             enchantments++;
                             break;
-                        } else if (raw.text(key).equals(name)) {
-                            raw.putDouble(key + "num", raw.number(key + "num") + amount * count * (name.equals("qiling") ? 2 : 1));
+                        } else if (existing.name().equals(name)) {
+                            raw.setEnchantment(group, existing.name(), existing.namespace(),
+                                    existing.levelValue() + amount * count * (name.equals("qiling") ? 2 : 1));
                             break;
                         }
                     }

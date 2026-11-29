@@ -54,7 +54,7 @@ public final class BookReadingText {
             lines.set(0, "§6" + skill.name() + "(" + skill.gradeText() + ")");
             String owner = owner(skill.owner().isEmpty(), skill.ownerName());
             String weapon = skill.kind() == SkillKind.SPELL ? skill.neededWeapon()
-                    : skill.kind() == SkillKind.WEAPON_ART ? skill.text("smanshiptype") : "";
+                    : skill.kind() == SkillKind.WEAPON_ART ? skill.weaponArt().weaponType() : "";
             lines.set(1, owner + (weapon.isEmpty() ? "" : " 需求武器：" + weapon));
         } else if (isBlueprint) {
             lines.set(0, "§6" + blueprint.name() + "(" + blueprint.levelText() + " " + blueprint.type() + ")");
@@ -138,7 +138,7 @@ public final class BookReadingText {
         if (book.kind() != SkillKind.SPELL) return;
         if (owned) {
             lines.set(3, book.manaAttack() > 0 ? "基础法术伤害：" + book.manaAttack() + "（伤害倍率：" + book.damageMultiplier() + "）"
-                    : "功法基础精神伤害：" + book.number("jinengsoulatt") + "（伤害倍率：" + book.damageMultiplier() + "）");
+                    : "功法基础精神伤害：" + book.spell().soulAttack() + "（伤害倍率：" + book.damageMultiplier() + "）");
         }
         lines.set(4, book.manaAttack() > 0 ? "技能灵力消耗倍率：" + book.consumption() + "（此值乘以法术攻击力得到的值，才是最终消耗的灵力值）"
                 : "技能精力消耗倍率：" + book.consumption() + "（此值乘以精神攻击力得到的值，才是最终消耗的精力值）");

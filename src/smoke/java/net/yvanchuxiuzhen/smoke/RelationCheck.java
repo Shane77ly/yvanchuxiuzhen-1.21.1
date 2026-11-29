@@ -63,7 +63,7 @@ final class RelationCheck extends SystemCheck {
                     return false;
                 }
                 boolean[] recovered = new boolean[1];
-                onServer(player -> recovered[0] = Cultivation.tizhiDouble(player, "jishiqi") > recoveryTimer);
+                onServer(player -> recovered[0] = Cultivation.tizhi(player).schedule().timer() > recoveryTimer);
                 if (!recovered[0] && local < 200) {
                     return false;
                 }
@@ -237,7 +237,7 @@ final class RelationCheck extends SystemCheck {
         }
         originalRealmName = Cultivation.get(player, CultivationText.LEVEL_NAME);
         Cultivation.set(player, CultivationText.LEVEL_NAME, REALM_NAME);
-        recoveryTimer = Cultivation.tizhiDouble(player, "jishiqi");
+        recoveryTimer = Cultivation.tizhi(player).schedule().timer();
         Relations.setTamingTeam(stranger, player);
         expect("非玩家驯服来源只清本体团队", "", Relations.entityTeam(player));
         expect("本体团队改写后能力团队保持", team, Relations.team(player));

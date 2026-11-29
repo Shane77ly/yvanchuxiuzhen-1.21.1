@@ -75,7 +75,7 @@ final class XiulianCheck extends SystemCheck {
                 if (local < 20) {
                     return false;
                 }
-                expectTrue("锁定金灵根", Cultivation.tizhiBoolean(minecraft.player, "LockGold"));
+                expectTrue("锁定金灵根", Cultivation.tizhi(minecraft.player).locks().lockGold());
                 expect("锁定次数用尽", 0, Cultivation.get(minecraft.player, CultivationValue.LIFTLOCK));
                 expect("随机后金灵根不变", gold, Cultivation.get(minecraft.player, CultivationValue.ROOT_GOLD));
                 expect("随机次数减 1", 9, Cultivation.get(minecraft.player, CultivationValue.RANDOMLIFT));
@@ -94,7 +94,7 @@ final class XiulianCheck extends SystemCheck {
                 if (local < 20) {
                     return false;
                 }
-                expectTrue("解锁金灵根", !Cultivation.tizhiBoolean(minecraft.player, "LockGold"));
+                expectTrue("解锁金灵根", !Cultivation.tizhi(minecraft.player).locks().lockGold());
                 expect("解锁返还次数", 1, Cultivation.get(minecraft.player, CultivationValue.LIFTLOCK));
                 expect("上一个出身", "流浪侠客", Cultivation.get(minecraft.player, CultivationText.BIRTH));
                 minecraft.player.closeContainer();
@@ -105,10 +105,10 @@ final class XiulianCheck extends SystemCheck {
                 }
                 onServer(player -> {
                     Constitution applied = Constitution.applied(constitution);
-                    expectTrue("关闭后体质标记 " + applied.openKey(), Cultivation.tizhiBoolean(player, applied.openKey()));
-                    expect("体质计数", 1, Cultivation.tizhiDouble(player, "tizhinumber"));
+                    expectTrue("关闭后体质标记 " + applied.openKey(), Cultivation.hasConstitution(player, applied.openId()));
+                    expect("体质计数", 1, Cultivation.tizhi(player).dantian().constitutionCount());
                     for (Constitution.Bonus bonus : applied.bonuses()) {
-                        expect("体质修正 " + bonus.key(), bonus.amount(), Cultivation.tizhiDouble(player, bonus.key()));
+                        expect("体质修正 " + bonus.modifier().getSerializedName(), bonus.amount(), Cultivation.modifier(player, bonus.modifier()));
                     }
                     Cultivation.add(player, CultivationValue.POWER, -5);
                     Cultivation.set(player, CultivationValue.LIFETIME, 10000);
@@ -151,7 +151,7 @@ final class XiulianCheck extends SystemCheck {
         expect(label + " 体质", constitution, Cultivation.get(player, CultivationText.CONSTITUTION));
         expect(label + " 灵力", 4, Cultivation.get(player, CultivationValue.POWER));
         expect(label + " 寿元", 9970, Cultivation.get(player, CultivationValue.LIFETIME));
-        expect(label + " 体质计数", 1, Cultivation.tizhiDouble(player, "tizhinumber"));
+        expect(label + " 体质计数", 1, Cultivation.tizhi(player).dantian().constitutionCount());
         expect(label + " 火灵根系数", Cultivation.get(player, CultivationValue.ROOT_FIRE) * 0.1, PlayerAttributes.elementCoefficient(player, DamageElement.FIRE));
         expectTrue(label + " 未重开出身界面", !(minecraft.screen instanceof BirthScreen));
     }

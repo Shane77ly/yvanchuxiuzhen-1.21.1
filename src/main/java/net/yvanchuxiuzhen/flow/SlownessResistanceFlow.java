@@ -18,7 +18,6 @@ import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 /** 玩家首次受到缓慢时按护甲与饰品的挣脱附魔缩短持续时间。 */
 public final class SlownessResistanceFlow {
     private static final ResourceKey<Enchantment> BREAKFREE = Enchants.key("breakfree");
-    private static final String PROCESSED = "slownessget";
 
     private SlownessResistanceFlow() {
     }
@@ -32,7 +31,7 @@ public final class SlownessResistanceFlow {
         Holder<MobEffect> slowness = MobEffects.MOVEMENT_SLOWDOWN;
         MobEffectInstance effect = player.getEffect(slowness);
         boolean hasPlayerData = !(player instanceof FakePlayer);
-        boolean processed = hasPlayerData && Cultivation.tizhiBoolean(player, PROCESSED);
+        boolean processed = hasPlayerData && Cultivation.tizhi(player).effects().slownessProcessed();
         if (effect != null && !processed) {
             int duration = effect.getDuration();
             int amplifier = effect.getAmplifier();
@@ -46,9 +45,9 @@ public final class SlownessResistanceFlow {
             if (duration > reduction * 20.0) {
                 player.addEffect(new MobEffectInstance(slowness, (int) (duration - reduction * 20.0), amplifier));
             }
-            if (hasPlayerData) Cultivation.setTizhiBoolean(player, PROCESSED, true);
+            if (hasPlayerData) Cultivation.setEffects(player, e -> e.withSlownessProcessed(true));
         } else if (effect == null && processed) {
-            Cultivation.setTizhiBoolean(player, PROCESSED, false);
+            Cultivation.setEffects(player, e -> e.withSlownessProcessed(false));
         }
     }
 }

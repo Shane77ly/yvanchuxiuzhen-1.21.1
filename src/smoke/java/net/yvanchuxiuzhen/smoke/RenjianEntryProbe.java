@@ -41,7 +41,7 @@ final class RenjianEntryProbe {
         if (player.serverLevel().dimension() != Level.OVERWORLD || Files.exists(savedData)) {
             throw new IllegalStateException("人间首入检查要求从主世界全新存档开始");
         }
-        if (Cultivation.tizhiBoolean(player, "chuanjiegujing") || Cultivation.tizhiBoolean(player, "shengxianling")) {
+        if (Cultivation.tizhi(player).schedule().ascensionToken() || Cultivation.tizhi(player).schedule().traveledBefore()) {
             throw new IllegalStateException("人间首入检查要求全新玩家入场标记");
         }
     }
@@ -53,7 +53,7 @@ final class RenjianEntryProbe {
         player.getInventory().setItem(slot, token);
         player.gameMode.useItem(player, player.level(), token, InteractionHand.MAIN_HAND);
         player.getInventory().setItem(slot, original);
-        check.expectTrue("实际使用升仙令留下标记与两种效果", Cultivation.tizhiBoolean(player, "shengxianling")
+        check.expectTrue("实际使用升仙令留下标记与两种效果", Cultivation.tizhi(player).schedule().ascensionToken()
                 && player.hasEffect(MobEffects.LEVITATION) && player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN));
     }
 
@@ -85,7 +85,7 @@ final class RenjianEntryProbe {
         check.expectTrue("60 刻后来源摆件、参悟台及南向", matches(level, TABLE.below(), "beechfurniture_1701")
                 && table.is(BuiltInRegistries.BLOCK.get(id("canwutai_block")))
                 && table.getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.SOUTH);
-        check.expectTrue("升仙令入场后清标记并在 80 刻后解除效果", !Cultivation.tizhiBoolean(player, "shengxianling")
+        check.expectTrue("升仙令入场后清标记并在 80 刻后解除效果", !Cultivation.tizhi(player).schedule().ascensionToken()
                 && !player.hasEffect(MobEffects.LEVITATION) && !player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN));
         level.setBlock(RESIDENCE, Blocks.EMERALD_BLOCK.defaultBlockState(), 3);
         level.setBlock(TOMB, Blocks.GOLD_BLOCK.defaultBlockState(), 3);
@@ -110,7 +110,7 @@ final class RenjianEntryProbe {
     }
 
     private static void gifts(SystemCheck check, ServerPlayer player) {
-        check.expectTrue("玩家已保存传界赠礼标记", Cultivation.tizhiBoolean(player, "chuanjiegujing"));
+        check.expectTrue("玩家已保存传界赠礼标记", Cultivation.tizhi(player).schedule().traveledBefore());
         for (String item : new String[]{"fabao_013", "qiankundai_06"}) {
             check.expect("一次性赠礼 " + item, 1, player.getInventory().countItem(BuiltInRegistries.ITEM.get(id(item))));
         }

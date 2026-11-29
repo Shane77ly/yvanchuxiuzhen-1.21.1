@@ -122,7 +122,7 @@ final class CombatCheck extends SystemCheck {
                     near("Q33 曼陀罗独立计数读自身 2 级且尸毒按 80 刻结算", 100 - 2 * (24.0 * 24.0 / 27.0) - 2.0, mandrakeHigh.getHealth());
                     near("Q33 尸毒保留玩家体质毒伤放大倍率", 4.0, corpseHealthBefore - player.getHealth());
                     StatusEffects.remove(player, StatusEffects.POISON_SHIDU);
-                    Cultivation.setTizhiDouble(player, "duyao20level", savedCorpseLevel);
+                    Cultivation.setEffects(player, e -> e.withCorpsePoisonLevel(savedCorpseLevel));
                     poisoned.discard();
                     mandrake.discard();
                     bystander.discard();
@@ -146,8 +146,10 @@ final class CombatCheck extends SystemCheck {
                     expect("木人桩受击后下一刻回满生命", 1024, dummy.getHealth());
                     near("Q33 番木鳖体质放大扣血量而非目标阈值", Math.max(player.getMaxHealth() - 20.0, 1.0), player.getHealth());
                     StatusEffects.remove(player, StatusEffects.POISON_FANMUBIE);
-                    Cultivation.setTizhiDouble(player, "PoisonEffectPercentage", savedPoisonPct);
-                    Cultivation.setTizhiDouble(player, "PoisonLoseEfficacyPercentage", savedLosePct);
+                    Cultivation.editTizhi(player, tizhi -> {
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POISON_EFFECT_PERCENTAGE, savedPoisonPct);
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POISON_LOSE_EFFICACY_PERCENTAGE, savedLosePct);
+                    });
                     player.serverLevel().getGameRules().getRule(GameRules.RULE_NATURAL_REGENERATION).set(savedNaturalRegen, player.server);
                     player.serverLevel().getServer().setDifficulty(savedPoisonDifficulty, true);
                     player.setGameMode(savedPoisonMode);
@@ -200,7 +202,7 @@ final class CombatCheck extends SystemCheck {
         expect("设置物理防御基值", 12.5, EntityAttributes.stat(dummy, Stat.ATTACK_DEF));
         expect("设置法术防御基值", 7, EntityAttributes.stat(dummy, Stat.MANA_DEF));
         expect("数字解析失败设为 0", 0, EntityAttributes.stat(dummy, Stat.SOUL_DEF));
-        expect("界面标签读到玩家体质里的物理防御基值", 12.5, Cultivation.tizhiDouble(player, "attack_Def"));
+        expect("界面标签读到玩家体质里的物理防御基值", 12.5, Cultivation.tizhi(player).dummy().attackDef());
         menu.getSlot(0).set(new ItemStack(Items.IRON_HELMET));
         player.closeContainer();
         expect("关闭界面后头盔穿在木人桩上", Items.IRON_HELMET, dummy.getItemBySlot(EquipmentSlot.HEAD).getItem());
@@ -254,11 +256,11 @@ final class CombatCheck extends SystemCheck {
     private void verifyStage4CombatFixes(ServerPlayer player, ServerLevel level) {
         double savedManaDef = PlayerAttributes.value(player, Stat.MANA_DEF);
         double savedSoulDef = PlayerAttributes.value(player, Stat.SOUL_DEF);
-        double fireDefCorrect = Cultivation.tizhiDouble(player, "FireDefCorrect");
-        double fireDefPct = Cultivation.tizhiDouble(player, "FireDefCorrectPercentage");
-        double manaDefPct = Cultivation.tizhiDouble(player, "ManaDefDefCorrectPercentage");
-        double soulJingPct = Cultivation.tizhiDouble(player, "SouldefofjingAttCorrectPercentage");
-        double attackAttPct = Cultivation.tizhiDouble(player, "AttackAttCorrectPercentage");
+        double fireDefCorrect = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FIRE_DEF_CORRECT);
+        double fireDefPct = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FIRE_DEF_CORRECT_PERCENTAGE);
+        double manaDefPct = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.MANA_DEF_CORRECT_PERCENTAGE);
+        double soulJingPct = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SOUL_DEF_JING_PERCENTAGE);
+        double attackAttPct = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ATTACK_ATT_CORRECT_PERCENTAGE);
 
         IronGolem caster = golem(player, 100);
         EntityAttributes.setStat(caster, Stat.MANA_ATT, 0);
@@ -267,10 +269,12 @@ final class CombatCheck extends SystemCheck {
         try {
             player.setGameMode(GameType.SURVIVAL);
             level.getServer().setDifficulty(Difficulty.NORMAL, true);
-            Cultivation.setTizhiDouble(player, "FireDefCorrect", 0);
-            Cultivation.setTizhiDouble(player, "FireDefCorrectPercentage", 0);
-            Cultivation.setTizhiDouble(player, "ManaDefDefCorrectPercentage", 0);
-            Cultivation.setTizhiDouble(player, "SouldefofjingAttCorrectPercentage", 0);
+            Cultivation.editTizhi(player, tizhi -> {
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FIRE_DEF_CORRECT, 0);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FIRE_DEF_CORRECT_PERCENTAGE, 0);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.MANA_DEF_CORRECT_PERCENTAGE, 0);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SOUL_DEF_JING_PERCENTAGE, 0);
+            });
             player.setHealth(player.getMaxHealth());
 
             double q18Before = player.getHealth();
@@ -283,14 +287,16 @@ final class CombatCheck extends SystemCheck {
             Shanghai.deal(level, player, new Shanghai.Request(DamageCategory.FIRE, caster.getUUID(), false, 8, 1));
             near("Q18 减伤超出后不反转正伤 8 − 10 ≤ 0", 0, overMitigatedBefore - player.getHealth());
 
-            Cultivation.setTizhiDouble(player, "FireDefCorrect", 3);
-            Cultivation.setTizhiDouble(player, "ManaDefDefCorrectPercentage", 1);
+            Cultivation.editTizhi(player, tizhi -> {
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FIRE_DEF_CORRECT, 3);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.MANA_DEF_CORRECT_PERCENTAGE, 1);
+            });
             double q29FireBefore = player.getHealth();
             player.invulnerableTime = 0;
             Shanghai.deal(level, player, new Shanghai.Request(DamageCategory.FIRE, null, true, 6, 1));
             near("Q29 体质火防修正+法防倍率", 36.0 / (6.0 + (3.0 + savedManaDef) * 2.0), q29FireBefore - player.getHealth());
 
-            Cultivation.setTizhiDouble(player, "SouldefofjingAttCorrectPercentage", 1);
+            Cultivation.setModifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SOUL_DEF_JING_PERCENTAGE, 1);
             double q29SoulBefore = player.getHealth();
             player.invulnerableTime = 0;
             Shanghai.deal(level, player, new Shanghai.Request(DamageCategory.SOUL, null, true, 12, 1));
@@ -304,7 +310,7 @@ final class CombatCheck extends SystemCheck {
             double manaDefDmg = hit(player, armorTarget, new Shanghai.Request(DamageCategory.FIRE, null, true, 6, 1));
             near("Q30 护甲法防读 mana_Def(=10) 而非 mana_Att(=99)", 36.0 / (6.0 + 3.0 + 10.0), manaDefDmg);
 
-            Cultivation.setTizhiDouble(player, "AttackAttCorrectPercentage", 1);
+            Cultivation.setModifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ATTACK_ATT_CORRECT_PERCENTAGE, 1);
             double physBefore = armorTarget.getHealth();
             armorTarget.invulnerableTime = 0;
             armorTarget.hurt(armorTarget.damageSources().playerAttack(player), 4);
@@ -326,11 +332,13 @@ final class CombatCheck extends SystemCheck {
             armorTarget.discard();
         } finally {
             caster.discard();
-            Cultivation.setTizhiDouble(player, "FireDefCorrect", fireDefCorrect);
-            Cultivation.setTizhiDouble(player, "FireDefCorrectPercentage", fireDefPct);
-            Cultivation.setTizhiDouble(player, "ManaDefDefCorrectPercentage", manaDefPct);
-            Cultivation.setTizhiDouble(player, "SouldefofjingAttCorrectPercentage", soulJingPct);
-            Cultivation.setTizhiDouble(player, "AttackAttCorrectPercentage", attackAttPct);
+            Cultivation.editTizhi(player, tizhi -> {
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FIRE_DEF_CORRECT, fireDefCorrect);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FIRE_DEF_CORRECT_PERCENTAGE, fireDefPct);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.MANA_DEF_CORRECT_PERCENTAGE, manaDefPct);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SOUL_DEF_JING_PERCENTAGE, soulJingPct);
+                tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.ATTACK_ATT_CORRECT_PERCENTAGE, attackAttPct);
+            });
             level.getServer().setDifficulty(prevDifficulty, true);
             player.setGameMode(prevMode);
             player.setHealth(player.getMaxHealth());
@@ -501,8 +509,8 @@ final class CombatCheck extends SystemCheck {
         // 攻击量 = ((4 + 法术攻击) × (1 + 体质法术修正) + 体质火修正) × (1 + 体质火修正百分比) × (1 + 火灵根系数) + 功法项。
         // 单独运行时灵根系数 0.3、功法项 10、体质修正为 0，攻击量 23；全部系统检查连续运行时玩家带着前面检查留下的灵根与体质，
         // 所以输入取自实际的属性与体质，只核对公式。
-        double attackBase = (4 + PlayerAttributes.value(player, Stat.MANA_ATT)) * (Cultivation.tizhiDouble(player, "ManaAttCorrectPercentage") + 1);
-        attackBase = (attackBase + Cultivation.tizhiDouble(player, "FireAttCorrect")) * (Cultivation.tizhiDouble(player, "FireAttCorrectPercentage") + 1);
+        double attackBase = (4 + PlayerAttributes.value(player, Stat.MANA_ATT)) * (Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.MANA_ATT_CORRECT_PERCENTAGE) + 1);
+        attackBase = (attackBase + Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FIRE_ATT_CORRECT)) * (Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FIRE_ATT_CORRECT_PERCENTAGE) + 1);
         double attack = attackBase * (1 + PlayerAttributes.elementCoefficient(player, DamageElement.FIRE))
                 + PlayerAttributes.receivedElementBonus(golem, DamageElement.FIRE);
         near("玩家火伤害 攻击量 " + attack, attack * attack / (attack + 3), damage);
@@ -588,15 +596,17 @@ final class CombatCheck extends SystemCheck {
         mandrakeHigh.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.POISON_SHIDU), 400, 0));
         bystander = golem(player, 100, 5);
 
-        savedPoisonPct = Cultivation.tizhiDouble(player, "PoisonEffectPercentage");
-        savedLosePct = Cultivation.tizhiDouble(player, "PoisonLoseEfficacyPercentage");
-        savedCorpseLevel = Cultivation.tizhiDouble(player, "duyao20level");
+        savedPoisonPct = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POISON_EFFECT_PERCENTAGE);
+        savedLosePct = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POISON_LOSE_EFFICACY_PERCENTAGE);
+        savedCorpseLevel = Cultivation.tizhi(player).effects().corpsePoisonLevel();
         savedNaturalRegen = level.getGameRules().getBoolean(GameRules.RULE_NATURAL_REGENERATION);
         savedPoisonDifficulty = level.getDifficulty();
         savedPoisonMode = player.gameMode.getGameModeForPlayer();
-        Cultivation.setTizhiDouble(player, "PoisonEffectPercentage", 1.0);
-        Cultivation.setTizhiDouble(player, "PoisonLoseEfficacyPercentage", 0.0);
-        Cultivation.setTizhiDouble(player, "duyao20level", 0.0);
+        Cultivation.editTizhi(player, tizhi -> {
+            tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POISON_EFFECT_PERCENTAGE, 1.0);
+            tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POISON_LOSE_EFFICACY_PERCENTAGE, 0.0);
+            tizhi.setEffects(tizhi.effects().withCorpsePoisonLevel(0.0));
+        });
         level.getGameRules().getRule(GameRules.RULE_NATURAL_REGENERATION).set(false, player.server);
         level.getServer().setDifficulty(Difficulty.NORMAL, true);
         player.setGameMode(GameType.SURVIVAL);

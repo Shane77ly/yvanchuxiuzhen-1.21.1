@@ -73,8 +73,8 @@ final class BattleEffects {
                 StatusEffects.remove(entity, StatusEffects.BLEED);
             }
             CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
-            double count = state.tick("effect004tick") + 1;
-            entity.setData(CombatData.ENTITY_STATE, state.withTick("effect004tick", count));
+            double count = state.tick(CombatEntityState.TickCounter.BLEED) + 1;
+            entity.setData(CombatData.ENTITY_STATE, state.withTick(CombatEntityState.TickCounter.BLEED, count));
             double period = StatusEffects.has(entity, StatusEffects.POISON_JIANXUEFENGHOU) ? 20 - (StatusEffects.amplifier(entity, StatusEffects.POISON_JIANXUEFENGHOU) + 1) : 20;
             if (count >= period) {
                 entity.setHealth((float) (entity.getHealth() - (StatusEffects.amplifier(entity, StatusEffects.BLEED) + 1)));
@@ -82,7 +82,7 @@ final class BattleEffects {
                     level.sendParticles(Particles.type(entity.isInWaterOrBubble() ? "smokered" : "xvedi"), entity.getX(),
                             entity.getY() + entity.getBbHeight() / 2, entity.getZ(), StatusEffects.amplifier(entity, StatusEffects.BLEED) + 1, 0.3, 1, 0.3, 0);
                 }
-                entity.setData(CombatData.ENTITY_STATE, state.withTick("effect004tick", 0));
+                entity.setData(CombatData.ENTITY_STATE, state.withTick(CombatEntityState.TickCounter.BLEED, 0));
                 BloodStone.addBlood(entity.level(), BlockPos.containing(entity.getX(), entity.getY() - 0.5, entity.getZ()),
                         StatusEffects.amplifier(entity, StatusEffects.BLEED) + 1);
             }
@@ -97,7 +97,7 @@ final class BattleEffects {
     private static final class Illusion implements EffectBehavior {
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
-            if (EffectSupport.every(entity, "effect032", 20)) {
+            if (EffectSupport.every(entity, CombatEntityState.TickCounter.ILLUSION, 20)) {
                 String sound = ILLUSION_SOUNDS.get(Mth.nextInt(entity.getRandom(), 1, 20) - 1);
                 BlockPos at = BlockPos.containing(entity.getX() + Mth.nextInt(entity.getRandom(), -5, 5), entity.getY(),
                         entity.getZ() + Mth.nextInt(entity.getRandom(), -5, 5));
@@ -108,7 +108,7 @@ final class BattleEffects {
 
         @Override
         public void clientTick(LivingEntity entity, int amplifier) {
-            if (EffectSupport.every(entity, "effect032_client", 20)) {
+            if (EffectSupport.every(entity, CombatEntityState.TickCounter.ILLUSION_CLIENT, 20)) {
                 String sound = ILLUSION_SOUNDS.get(Mth.nextInt(entity.getRandom(), 1, 20) - 1);
                 double atX = entity.getX() + Mth.nextInt(entity.getRandom(), -5, 5);
                 double atZ = entity.getZ() + Mth.nextInt(entity.getRandom(), -5, 5);

@@ -85,7 +85,7 @@ public final class RetreatScreen extends AbstractContainerScreen<RetreatMenu> {
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(font, "寿命：" + DAYS.format(Cultivation.get(minecraft.player, CultivationValue.LIFETIME)) + "天", 161, 158, -6724096, false);
         if (menu.mode() != 7) {
-            graphics.drawString(font, DAYS.format(Cultivation.tizhiDouble(minecraft.player, "xiuliandaynum")), 240, 236, -6724096, false);
+            graphics.drawString(font, DAYS.format(Cultivation.tizhi(minecraft.player).schedule().retreatDays()), 240, 236, -6724096, false);
         }
         for (int index = 0; index < NAVIGATION.size(); index++) {
             graphics.drawString(font, Component.translatable("gui.yvanchuxiuzhen.player_gui_0" + menu.mode() + ".label_" + NAVIGATION.get(index)),

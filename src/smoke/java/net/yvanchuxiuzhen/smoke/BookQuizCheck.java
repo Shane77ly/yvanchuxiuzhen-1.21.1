@@ -83,7 +83,7 @@ final class BookQuizCheck extends SystemCheck {
                 default -> action(local, 8, player -> {
                     SkillBook book = Skills.book(player.getMainHandItem()).orElseThrow();
                     expectTrue(kind + "答满覆盖既有研习者并保留技能参数", book.ownedBy(player.getUUID())
-                            && book.level() == 40 && book.body().equals("五") && book.number("jinengmanaatt") == 3);
+                            && book.level() == 40 && book.body().equals("五") && book.manaAttack() == 3);
                     expectTrue(kind + "答满关闭且计数清零", !(player.containerMenu instanceof BookQuizMenu)
                             && BookQuizData.answerCount(player) == 0);
                     expectTrue(kind + "答满书组件双端一致", ItemStack.matches(player.getMainHandItem(), minecraft.player.getMainHandItem()));
@@ -259,8 +259,8 @@ final class BookQuizCheck extends SystemCheck {
 
     private static ItemStack skillBook(SkillKind kind) {
         ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "book_006")));
-        stack.set(SkillData.SKILL.get(), new SkillBook(kind, "答题检查技能", 1, 40, "五", "", Optional.of(UUID.randomUUID()),
-                "原研习者", Map.of("jinengmanaatt", 3.0), Map.of()));
+        stack.set(SkillData.SKILL.get(), SkillBook.fromRaw(kind, "答题检查技能", 1, 40, "五", "",
+                Map.of("jinengmanaatt", 3.0), Map.of()).withOwner(UUID.randomUUID(), "原研习者"));
         return stack;
     }
 

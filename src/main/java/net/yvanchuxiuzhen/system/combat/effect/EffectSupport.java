@@ -37,14 +37,14 @@ final class EffectSupport {
     }
 
     /** 每次调用计数加 1，到达阈值后清零并返回真。 */
-    static boolean every(LivingEntity entity, String key, int ticks) {
+    static boolean every(LivingEntity entity, CombatEntityState.TickCounter counter, int ticks) {
         CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
-        double count = state.tick(key) + 1;
+        double count = state.tick(counter) + 1;
         if (count >= ticks) {
-            entity.setData(CombatData.ENTITY_STATE, state.withTick(key, 0));
+            entity.setData(CombatData.ENTITY_STATE, state.withTick(counter, 0));
             return true;
         }
-        entity.setData(CombatData.ENTITY_STATE, state.withTick(key, count));
+        entity.setData(CombatData.ENTITY_STATE, state.withTick(counter, count));
         return false;
     }
 

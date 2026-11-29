@@ -32,9 +32,9 @@ public final class DungeonRewards {
     public static ItemStack create(DungeonRewardEntry entry) {
         Item item = BuiltInRegistries.ITEM.get(entry.itemId());
         ItemStack stack = switch (entry.payload()) {
-            case SkillPayload skill -> Skills.createBook(item, new SkillBook(
+            case SkillPayload skill -> Skills.createBook(item, SkillBook.fromRaw(
                     SkillKind.SPELL, skill.name(), skill.grade(), skill.level(), skill.body(),
-                    skill.intro(), Optional.empty(), "", skill.numbers(), skill.texts()));
+                    skill.intro(), skill.numbers(), skill.texts()));
             case BlueprintPayload blueprint -> {
                 List<BlueprintReward.Ingredient> ingredients = new ArrayList<>(9);
                 for (int i = 0; i < 9; i++) {

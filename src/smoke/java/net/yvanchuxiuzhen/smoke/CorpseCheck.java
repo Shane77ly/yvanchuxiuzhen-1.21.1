@@ -162,16 +162,16 @@ final class CorpseCheck extends ActionCheck {
                 new Action(6, player -> {
                     expectTrue("真实普攻击杀第一目标", !golem.isAlive());
                     SkillBook book = Skills.book(Skills.spell(player, 1)).orElseThrow();
-                    expect("修为加被杀实体的 LEVELnumber", 100.0, book.number("jinengExp"));
+                    expect("修为加被杀实体的 LEVELnumber", 100.0, book.spell().exp());
                     clearArea(player);
                     startGrowthKill(player);
                 }),
                 new Action(2, player -> {
                     expectTrue("真实普攻击杀第二目标", !golem.isAlive());
                     SkillBook book = Skills.book(Skills.spell(player, 1)).orElseThrow();
-                    expect("达到 品阶 × 30 后扣除", 80.0, book.number("jinengExp"));
-                    expect("等级加一", 1.0, book.number("LEVELnumber"));
-                    expect("品阶文字按等级改写", "黄阶一级", book.text("belongTopinjietext"));
+                    expect("达到 品阶 × 30 后扣除", 80.0, book.spell().exp());
+                    expect("等级加一", 1.0, book.spell().runtimeLevel());
+                    expect("品阶文字按等级改写", "黄阶一级", book.spell().gradeOverrideText());
                 }),
                 new Action(44, player -> {
                     clearArea(player);

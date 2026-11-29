@@ -87,7 +87,7 @@ final class WaterEntities {
                         if (!(other instanceof LivingEntity living && StatusEffects.has(living, StatusEffects.SUPER_ARMOR))) {
                             other.setDeltaMovement(new Vec3(caster.getLookAngle().x * 2, 0.7, caster.getLookAngle().z * 2));
                             if (reach == 5 && !(other instanceof ItemEntity)) {
-                                Cultivation.setTizhiString(caster, "mubiaouid", other.getStringUUID());
+                                Cultivation.setEffects(caster, e -> e.withTargetUuid(other.getStringUUID()));
                             }
                         }
                         ProjectileSupport.deal(level, other, caster, WATER, book.manaAttack(), book.damageMultiplier());

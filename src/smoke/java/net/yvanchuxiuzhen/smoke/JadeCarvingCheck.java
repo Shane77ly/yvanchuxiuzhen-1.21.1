@@ -28,6 +28,7 @@ import net.yvanchuxiuzhen.system.gongfa.api.Techniques;
 import net.yvanchuxiuzhen.system.material.api.MaterialInstance;
 import net.yvanchuxiuzhen.system.material.api.Materials;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
+import net.yvanchuxiuzhen.system.xiulian.api.KillElement;
 
 /** 受控璞玉雕琢、奇遇与客户端使用后的保存重进，不代表自然采矿。 */
 final class JadeCarvingCheck extends SystemCheck {
@@ -133,9 +134,9 @@ final class JadeCarvingCheck extends SystemCheck {
         inventory = player.getInventory().save(new ListTag());
         selected = player.getInventory().selected;
         mode = player.gameMode.getGameModeForPlayer();
-        chance = Cultivation.tizhiDouble(player, "jiyvgailv");
-        number = Cultivation.tizhiDouble(player, "qiyvbianhao");
-        soil = Cultivation.tizhiDouble(player, "killentitypointssoil");
+        chance = Cultivation.tizhi(player).effects().fortuneChance();
+        number = Cultivation.tizhi(player).effects().fortuneEventId();
+        soil = Cultivation.killStats(player, KillElement.SOIL).points();
         player.closeContainer();
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().selected = 0;
@@ -167,8 +168,8 @@ final class JadeCarvingCheck extends SystemCheck {
                     expectTrue(jade + " 批量品阶在来源范围内", qualityInRange(stack));
                 }
             }
-            expect(jade + " 潜行不刷新奇遇概率", 97, Cultivation.tizhiDouble(player, "jiyvgailv"));
-            expect(jade + " 潜行不刷新奇遇编号", 4, Cultivation.tizhiDouble(player, "qiyvbianhao"));
+            expect(jade + " 潜行不刷新奇遇概率", 97, Cultivation.tizhi(player).effects().fortuneChance());
+            expect(jade + " 潜行不刷新奇遇编号", 4, Cultivation.tizhi(player).effects().fortuneEventId());
         }
     }
 
@@ -189,8 +190,8 @@ final class JadeCarvingCheck extends SystemCheck {
             if (fortune == 5) expectTrue("奇遇5提高品阶并封顶", Materials.instance(output).quality() >= 1 && qualityInRange(output));
             if (fortune == 6) expect("奇遇6品阶为4", 4, Materials.instance(output).quality());
             if (fortune == 8) expect("奇遇8品阶为0", 0, Materials.instance(output).quality());
-            expect("物品奇遇优先且不刷新概率", 100, Cultivation.tizhiDouble(player, "jiyvgailv"));
-            expect("物品奇遇优先且不刷新体质编号", 99, Cultivation.tizhiDouble(player, "qiyvbianhao"));
+            expect("物品奇遇优先且不刷新概率", 100, Cultivation.tizhi(player).effects().fortuneChance());
+            expect("物品奇遇优先且不刷新体质编号", 99, Cultivation.tizhi(player).effects().fortuneEventId());
             expect("物品奇遇不触发体质功法掉落", 0, spawned.size());
         }
         reset(player, 168, 2, 3, 0, 0);
@@ -220,12 +221,12 @@ final class JadeCarvingCheck extends SystemCheck {
         checkSpawn(player, 103, "yvanchuxiuzhen:yaoshou_045", 1, true);
         checkSpawn(player, 104, "yvanchuxiuzhen:yaoshou_041", 1, true);
         checkSpawn(player, 105, "yvanchuxiuzhen:guchong_04", 1, true);
-        Cultivation.setTizhiDouble(player, "killentitypointssoil", 7);
+        Cultivation.setKillStats(player, KillElement.SOIL, Cultivation.killStats(player, KillElement.SOIL).kills(), 7);
         int[] totals = {17, 37, 77, 157};
         for (int fortune = 106; fortune <= 109; fortune++) {
             reset(player, 161, 2, fortune, 0, 0);
             use(player, false);
-            expect("奇遇 " + fortune + " 土属性熟练度", totals[fortune - 106], Cultivation.tizhiDouble(player, "killentitypointssoil"));
+            expect("奇遇 " + fortune + " 土属性熟练度", totals[fortune - 106], Cultivation.killStats(player, KillElement.SOIL).points());
         }
         discardSpawned();
     }
@@ -262,8 +263,8 @@ final class JadeCarvingCheck extends SystemCheck {
             expect("满包潜行整组成玉掉落实体", 64, drops.size());
             expectTrue("满包潜行整组扣除后手中为空", player.getMainHandItem().isEmpty());
             expectTrue("满包潜行整组其余主背包不变", filledSlotsIntact(player));
-            expect("满包潜行不刷新奇遇概率", 97, Cultivation.tizhiDouble(player, "jiyvgailv"));
-            expect("满包潜行不刷新奇遇编号", 4, Cultivation.tizhiDouble(player, "qiyvbianhao"));
+            expect("满包潜行不刷新奇遇概率", 97, Cultivation.tizhi(player).effects().fortuneChance());
+            expect("满包潜行不刷新奇遇编号", 4, Cultivation.tizhi(player).effects().fortuneEventId());
             expectTrue("满包潜行逐件成玉保留基础等级与品阶", drops.size() == 64 && jadeDropsValid(drops, 2));
             expectTrue("满包潜行逐件实体已入世界及拾取延迟40刻", helperDropsValid(player, drops, 64));
             discardSpawned();
@@ -297,8 +298,8 @@ final class JadeCarvingCheck extends SystemCheck {
                     && qualityInRange(reward.getFirst().getItem()));
         }
         expectTrue(label + "末枚璞玉消耗且其余主背包不变", player.getMainHandItem().isEmpty() && filledSlotsIntact(player));
-        expect(label + "物品编号不刷新体质概率", 100, Cultivation.tizhiDouble(player, "jiyvgailv"));
-        expect(label + "物品编号不刷新体质奇遇", 4, Cultivation.tizhiDouble(player, "qiyvbianhao"));
+        expect(label + "物品编号不刷新体质概率", 100, Cultivation.tizhi(player).effects().fortuneChance());
+        expect(label + "物品编号不刷新体质奇遇", 4, Cultivation.tizhi(player).effects().fortuneEventId());
         discardSpawned();
     }
 
@@ -420,8 +421,7 @@ final class JadeCarvingCheck extends SystemCheck {
         ItemStack input = new ItemStack(item("cailiao_" + jade + "02"), count);
         if (fortune > 0) Materials.setFortuneIndex(input, fortune);
         player.setItemInHand(InteractionHand.MAIN_HAND, input);
-        Cultivation.setTizhiDouble(player, "jiyvgailv", chance);
-        Cultivation.setTizhiDouble(player, "qiyvbianhao", number);
+        Cultivation.setEffects(player, e -> e.withFortune(chance, number));
     }
 
     private void use(ServerPlayer player, boolean sneaking) {
@@ -461,9 +461,10 @@ final class JadeCarvingCheck extends SystemCheck {
         player.getInventory().selected = selected;
         player.setGameMode(mode);
         player.setShiftKeyDown(false);
-        Cultivation.setTizhiDouble(player, "jiyvgailv", chance);
-        Cultivation.setTizhiDouble(player, "qiyvbianhao", number);
-        Cultivation.setTizhiDouble(player, "killentitypointssoil", soil);
+        Cultivation.editTizhi(player, tizhi -> {
+            tizhi.setEffects(tizhi.effects().withFortune(chance, number));
+            tizhi.setKillStats(KillElement.SOIL, tizhi.killStats(KillElement.SOIL).kills(), soil);
+        });
         player.inventoryMenu.broadcastChanges();
         prepared = false;
     }
@@ -481,8 +482,8 @@ final class JadeCarvingCheck extends SystemCheck {
     }
 
     private static boolean validFortune(ServerPlayer player) {
-        double chance = Cultivation.tizhiDouble(player, "jiyvgailv");
-        double number = Cultivation.tizhiDouble(player, "qiyvbianhao");
+        double chance = Cultivation.tizhi(player).effects().fortuneChance();
+        double number = Cultivation.tizhi(player).effects().fortuneEventId();
         return chance >= 1 && chance <= 100 && number >= 1 && number <= 109;
     }
 

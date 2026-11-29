@@ -60,8 +60,8 @@ public final class EconomyItems {
                 yield stack;
             }
             case ShopCatalogDefinition.SkillPayload skill -> {
-                SkillBook book = new SkillBook(skill.skillKind(), skill.name(), skill.grade(), skill.level(),
-                        skill.body(), skill.intro(), Optional.empty(), "", skill.numbers(), skill.texts());
+                SkillBook book = SkillBook.fromRaw(skill.skillKind(), skill.name(), skill.grade(), skill.level(),
+                        skill.body(), skill.intro(), skill.numbers(), skill.texts());
                 ItemStack stack = Skills.createBook(item, book);
                 stack.setCount(stackCount);
                 yield stack;

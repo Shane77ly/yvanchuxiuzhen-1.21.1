@@ -22,7 +22,9 @@ import net.yvanchuxiuzhen.system.gongfa.api.Techniques;
 import net.yvanchuxiuzhen.system.guchong.api.GuchongEncounters;
 import net.yvanchuxiuzhen.system.material.api.JadeCarvingEvent;
 import net.yvanchuxiuzhen.system.material.api.Materials;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
+import net.yvanchuxiuzhen.system.xiulian.api.KillElement;
 
 /** 璞玉雕琢及其跨系统奇遇，按来源次序交付奖励和刷新体质字段。 */
 public final class JadeCarvingFlow {
@@ -156,8 +158,9 @@ public final class JadeCarvingFlow {
         }
         int grade = quality();
         double itemFortune = Materials.fortuneIndex(input);
-        boolean active = itemFortune >= 1 || Cultivation.tizhiDouble(player, "jiyvgailv") >= 94;
-        double fortune = itemFortune >= 1 ? itemFortune : Cultivation.tizhiDouble(player, "qiyvbianhao");
+        ConstitutionState.RuntimeEffects effects = Cultivation.tizhi(player).effects();
+        boolean active = itemFortune >= 1 || effects.fortuneChance() >= 94;
+        double fortune = itemFortune >= 1 ? itemFortune : effects.fortuneEventId();
         if (active) {
             if (fortune == 1) level += 2;
             else if (fortune == 2) level += 5;
@@ -173,8 +176,8 @@ public final class JadeCarvingFlow {
         }
         giveJade(player, number, level, grade);
         if (itemFortune <= 0) {
-            Cultivation.setTizhiDouble(player, "jiyvgailv", new Random().nextInt(1, 101));
-            Cultivation.setTizhiDouble(player, "qiyvbianhao", new Random().nextInt(1, 110));
+            Random random = new Random();
+            Cultivation.setEffects(player, e -> e.withFortune(random.nextInt(1, 101), random.nextInt(1, 110)));
         }
         input.shrink(1);
     }
@@ -225,7 +228,7 @@ public final class JadeCarvingFlow {
         } else if (fortune >= 106 && fortune <= 109 && fortune == Math.rint(fortune)) {
             int index = (int) fortune - 106;
             int amount = 10 << index;
-            Cultivation.setTizhiDouble(player, "killentitypointssoil", Cultivation.tizhiDouble(player, "killentitypointssoil") + amount);
+            Cultivation.recordKillStats(player, KillElement.SOIL, 0, amount);
             player.displayClientMessage(Component.literal(SOIL_MESSAGES[index]), false);
         }
     }

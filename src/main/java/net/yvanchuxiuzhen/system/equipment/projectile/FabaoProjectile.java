@@ -239,7 +239,7 @@ public final class FabaoProjectile extends AbstractArrow implements ItemSupplier
             returned.applyComponents(refinement.getComponentsPatch());
             if (blockHit) {
                 EquipmentRefinement current = returned.getOrDefault(EquipmentData.REFINEMENT.get(), EquipmentRefinement.EMPTY);
-                returned.set(EquipmentData.REFINEMENT.get(), current.withFlag("tebiefabao", true));
+                returned.set(EquipmentData.REFINEMENT.get(), current.withSpecialArtifact(true));
                 if (kind.ordinal() >= Kind.FABAO_005.ordinal()) {
                     for (int i = 0; i < poison.length; i++) {
                         if (poison[i] != 0) returned.enchant(level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchants.key(ENCHANTMENTS[i])), poison[i]);

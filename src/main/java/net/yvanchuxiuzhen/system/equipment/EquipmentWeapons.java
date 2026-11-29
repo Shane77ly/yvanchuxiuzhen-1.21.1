@@ -61,9 +61,9 @@ public final class EquipmentWeapons {
             return;
         }
         if (player instanceof ServerPlayer serverPlayer && HOSSUS.contains(held.getPath())) {
-            double remaining = Cultivation.tizhiDouble(player, "fuchenshiyongtick");
+            double remaining = Cultivation.tizhi(player).schedule().whiskCooldown();
             if (remaining >= 1) {
-                Cultivation.setTizhiDouble(serverPlayer, "fuchenshiyongtick", remaining - 1);
+                Cultivation.setSchedule(serverPlayer, s -> s.withWhiskCooldown(remaining - 1));
             }
         } else if (BOWS.contains(held.getPath())) {
             ItemStack selected = Skills.arrow(player);
@@ -95,10 +95,10 @@ public final class EquipmentWeapons {
             return;
         }
         double cost = Cultivation.get(player, CultivationValue.LEVEL_NUMBER) * 2 + 2;
-        if (Cultivation.tizhiDouble(player, "fuchenshiyongtick") < 1 && Cultivation.get(player, CultivationValue.POWER) >= cost) {
+        if (Cultivation.tizhi(player).schedule().whiskCooldown() < 1 && Cultivation.get(player, CultivationValue.POWER) >= cost) {
             Fuchen.shoot(player, .5f, 10, .1f);
             Cultivation.add(player, CultivationValue.POWER, -cost);
-            Cultivation.setTizhiDouble(player, "fuchenshiyongtick", 20);
+            Cultivation.setSchedule(player, s -> s.withWhiskCooldown(20));
             wear(player, event.stack());
         }
     }
@@ -121,7 +121,7 @@ public final class EquipmentWeapons {
 
     public static void cancelBow(ServerPlayer player) {
         setRightClicking(player, false);
-        Cultivation.setTizhiDouble(player, "lagongtick", 0);
+        Cultivation.setMovement(player, m -> m.withDrawTicks(0));
     }
 
     private static ToolMachineEntity.Kind toolKind(ItemStack stack) {
@@ -149,7 +149,8 @@ public final class EquipmentWeapons {
 
     private static void bow(ServerPlayer player, ItemStack selected) {
         int kind = kind(selected);
-        double charge = Cultivation.tizhiDouble(player, "lagongtick");
+        var movement = Cultivation.tizhi(player).movement();
+        double charge = movement.drawTicks();
         if (rightClicking(player)) {
             double speed = 3 + Enchants.mainHand(player, Enchantments.QUICK_CHARGE);
             if (Cultivation.get(player, CultivationValue.LEVEL_NUMBER) >= 5 && player.isShiftKeyDown()
@@ -157,15 +158,17 @@ public final class EquipmentWeapons {
                 speed++;
             }
             if (charge < 100) {
-                Cultivation.setTizhiDouble(player, "lagongtick", charge + speed * (player.getMainHandItem().is(SPEED_BOW) ? 1 : .5));
-            } else if (!Cultivation.tizhiBoolean(player, "manxvli")) {
+                double nextCharge = charge + speed * (player.getMainHandItem().is(SPEED_BOW) ? 1 : .5);
+                Cultivation.setMovement(player, m -> m.withDrawTicks(nextCharge));
+            } else if (!movement.fullCharge()) {
                 player.serverLevel().sendParticles(Particles.type("xvliman"), player.getX(), player.getY() + 1.5, player.getZ(), 1, 0, 0, 0, 0);
                 sound(player, ModId.VALUE + ":bowxvliman", 1, 1.5);
-                Cultivation.setTizhiBoolean(player, "manxvli", true);
+                Cultivation.setMovement(player, m -> m.withBowFlags(m.arrowSkill(), true));
             }
         } else if (charge > 0) {
             double feather = Enchants.mainHand(player, Enchants.key("qingyv"));
-            Cultivation.setTizhiBoolean(player, "arrowskill", true);
+            boolean fullCharge = movement.fullCharge();
+            Cultivation.setMovement(player, m -> m.withBowFlags(true, m.fullCharge()));
             wear(player, player.getMainHandItem());
             boolean infinity = Enchants.mainHand(player, Enchantments.INFINITY) > 0;
             if (kind >= 0) {
@@ -182,7 +185,7 @@ public final class EquipmentWeapons {
             AbstractArrow arrow = switch (kind) {
                 case 0 -> ordinaryArrow(player);
                 case 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 -> Skills.createArrow(player, kind, kind == 3 || kind == 4 || kind == 6 ? 1 : 0, 0,
-                        Cultivation.tizhiBoolean(player, "manxvli"), infinity);
+                        fullCharge, infinity);
                 default -> null;
             };
             if (arrow != null) {
@@ -196,7 +199,7 @@ public final class EquipmentWeapons {
                 arrow.shoot(direction.x, direction.y, direction.z, velocity, 0);
                 player.serverLevel().addFreshEntity(arrow);
             }
-            Cultivation.setTizhiDouble(player, "lagongtick", 0);
+            Cultivation.setMovement(player, m -> m.withDrawTicks(0));
             if (kind == 2) {
                 double cost = Cultivation.get(player, CultivationValue.LEVEL_NUMBER) * 5;
                 Cultivation.add(player, CultivationValue.POWER, -cost);
@@ -236,7 +239,7 @@ public final class EquipmentWeapons {
 
     /** 来源的 addParticle 只在客户端生成本地蓄力粒子；不转为服务端广播。 */
     private static void chargeParticles(Player player) {
-        for (int i = 0; i < Math.round(Cultivation.tizhiDouble(player, "lagongtick") / 20); i++) {
+        for (int i = 0; i < Math.round(Cultivation.tizhi(player).movement().drawTicks() / 20); i++) {
             Vec3 at = player.position().add(player.getRandom().nextDouble() * 4 - 2, 1 + player.getRandom().nextDouble() * 4 - 2,
                     player.getRandom().nextDouble() * 4 - 2);
             Vec3 motion = player.position().add(0, 1, 0).subtract(at).scale(.5);

@@ -46,8 +46,8 @@ final class Fabao013Check extends ActionCheck {
                     originalPosition = player.position();
                     originalYaw = player.getYRot();
                     originalPitch = player.getXRot();
-                    originalMark = Cultivation.tizhiBoolean(player, "kaqiangpanding");
-                    Cultivation.setTizhiBoolean(player, "kaqiangpanding", false);
+                    originalMark = Cultivation.tizhi(player).effects().gunStuck();
+                    Cultivation.setEffects(player, e -> e.withGunStuck(false));
                     player.getInventory().clearContent();
                     tool = item("fabao_013");
                     player.setItemInHand(InteractionHand.MAIN_HAND, tool);
@@ -63,7 +63,7 @@ final class Fabao013Check extends ActionCheck {
                                     && coords(player).y() == 100
                                     && coords(player).z() == -3.5
                                     && player.getCooldowns().isOnCooldown(tool.getItem())
-                                    && Cultivation.tizhiBoolean(player, "kaqiangpanding"));
+                                    && Cultivation.tizhi(player).effects().gunStuck());
                     reloadTool(player);
                 }),
                 new Action(2, player -> {
@@ -96,17 +96,17 @@ final class Fabao013Check extends ActionCheck {
                     StatusEffects.remove(player, StatusEffects.SILENCE);
                 }),
                 new Action(2, player -> {
-                    Cultivation.setTizhiBoolean(player, "kaqiangpanding", true);
+                    Cultivation.setEffects(player, e -> e.withGunStuck(true));
                     player.connection.teleport(1.5, 80, 1.5, 0, 0);
                     player.level().setBlock(player.blockPosition(), Blocks.STONE.defaultBlockState(), 2);
                     NeoForge.EVENT_BUS.post(new CultivationSecondEvent(player));
                     expectTrue("落点被占用时向上推出并清除标记",
-                            player.getY() >= 81 && !Cultivation.tizhiBoolean(player, "kaqiangpanding"));
+                            player.getY() >= 81 && !Cultivation.tizhi(player).effects().gunStuck());
                 }),
                 new Action(2, player -> {
-                    Cultivation.setTizhiBoolean(player, "kaqiangpanding", true);
+                    Cultivation.setEffects(player, e -> e.withGunStuck(true));
                     NeoForge.EVENT_BUS.post(new CultivationSecondEvent(player));
-                    expectTrue("空位不推出但保留标记", Cultivation.tizhiBoolean(player, "kaqiangpanding"));
+                    expectTrue("空位不推出但保留标记", Cultivation.tizhi(player).effects().gunStuck());
                 })
         );
     }
@@ -132,7 +132,7 @@ final class Fabao013Check extends ActionCheck {
     protected void cleanup(ServerPlayer player) {
         player.getInventory().clearContent();
         player.getCooldowns().removeCooldown(item("fabao_013").getItem());
-        Cultivation.setTizhiBoolean(player, "kaqiangpanding", originalMark);
+        Cultivation.setEffects(player, e -> e.withGunStuck(originalMark));
         if (originalLevel != null) {
             player.teleportTo(originalLevel, originalPosition.x, originalPosition.y, originalPosition.z, originalYaw, originalPitch);
         }

@@ -24,6 +24,8 @@ import net.yvanchuxiuzhen.system.attribute.api.EntityAttributes;
 import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
 import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.guchong.api.GuchongRuntimeState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
 import net.yvanchuxiuzhen.system.guchong.content.TaoguanBlockEntity;
 import net.yvanchuxiuzhen.system.guchong.content.TaoguanJarState;
@@ -43,7 +45,7 @@ final class RenjianWildJarWitness {
     private final RenjianLocustCombatWitness combat;
     private ServerPlayer observer;
     private ItemStack capturedStack;
-    private CompoundTag insect;
+    private SlotEntry insect;
     private UUID wildUuid;
     private ItemStack handJar = ItemStack.EMPTY;
     private String jarId = "";
@@ -79,7 +81,7 @@ final class RenjianWildJarWitness {
     void capture(UUID uuid, ItemStack stack) {
         wildUuid = uuid;
         capturedStack = stack.copy();
-        insect = GuchongJarData.read(stack);
+        insect = GuchongJarData.read(stack).insect();
     }
     boolean packed() { return !jarId.isEmpty(); }
     boolean menuVerified() { return !handJar.isEmpty(); }
@@ -146,9 +148,9 @@ final class RenjianWildJarWitness {
                     && inventoryFlies == 0) {
                 handJar = held;
             } else if (player.containerMenu == player.inventoryMenu && held == handJar && inventoryFlies == 0) {
-                CompoundTag packed = GuchongJarData.read(held);
-                if (matches(packed, "0") && !packed.getString("guguanuuid").isEmpty()) {
-                    jarId = packed.getString("guguanuuid");
+                GuchongState packed = GuchongJarData.read(held);
+                if (matches(packed.slot(0)) && !packed.jarUuid().isEmpty()) {
+                    jarId = packed.jarUuid();
                     report.add("INFO REPLAY_JAR_MENU wild=" + wildUuid + " jar=" + jarId + " slot=0 capturedComponentsMatch=true inventory=1->0");
                 }
             }
@@ -157,7 +159,7 @@ final class RenjianWildJarWitness {
         if (groundJar == null) {
             if (placement != null && level.getBlockEntity(placement) instanceof TaoguanBlockEntity candidate
                     && candidate.grade() == 1 && jarId.equals(candidate.jarData().uuid)
-                    && candidate.getItem(0).getCount() == 1 && matches(GuchongJarData.read(candidate.getItem(0)), "")
+                    && candidate.getItem(0).getCount() == 1 && matches(GuchongJarData.read(candidate.getItem(0)).insect())
                     && player.getMainHandItem() != handJar) {
                 groundJar = candidate;
                 report.add("INFO 同一罐经顶面实放，捕获的飞蝗仍在槽0：" + placement);
@@ -165,10 +167,10 @@ final class RenjianWildJarWitness {
             return;
         }
         if (level.getBlockEntity(placement) != groundJar) return;
-        CompoundTag slot = GuchongJarData.read(groundJar.getItem(0));
+        SlotEntry slot = GuchongJarData.read(groundJar.getItem(0)).insect();
         if (!fed && bloodCount > 0 && blood.getCount() == bloodCount - 1
-                && slot.getBoolean("guchongxvnfu") && player.getStringUUID().equals(slot.getString("belongToMasterUUID"))
-                && matchesStats(slot, "") && slot.getDouble("health_Num") == insect.getDouble("health_Num")) {
+                && slot.tamed() && player.getStringUUID().equals(slot.ownerUuid())
+                && matchesStats(slot) && slot.health() == insect.health()) {
             fed = true;
             report.add("INFO 真实精血右键扣1，原槽0飞蝗认当前玩家");
         }
@@ -210,9 +212,9 @@ final class RenjianWildJarWitness {
             releasedBeforeSave = true;
             return;
         }
-        CompoundTag slot = GuchongJarData.read(savedSlot);
+        SlotEntry slot = GuchongJarData.read(savedSlot).insect();
         EntityStats flyStats = EntityAttributes.get(fly);
-        if (!matchesEntityStats(flyStats) || fly.getHealth() != slot.getInt("health_Num")) return;
+        if (!matchesEntityStats(flyStats) || fly.getHealth() != (int) slot.health()) return;
         Animal animal = eligibleAnimals(level, source).stream().filter(candidate -> candidate.getStringUUID().equals(target))
                 .findFirst().orElse(null);
         if (animal == null || (controlledTarget != null && !controlledTarget.equals(animal.getUUID()))) return;
@@ -233,22 +235,21 @@ final class RenjianWildJarWitness {
         return jar.jarData().released || jar.jarData().releasedCount != 0;
     }
 
-    private boolean matches(CompoundTag data, String slot) {
-        return matchesStats(data, slot) && !data.getBoolean("guchongxvnfu" + slot)
-                && data.getDouble("health_Num" + slot) == insect.getDouble("health_Num");
+    private boolean matches(SlotEntry data) {
+        return matchesStats(data) && !data.tamed() && data.health() == insect.health();
     }
 
     private boolean matchesEntityStats(EntityStats stats) {
-        return stats.level() == insect.getDouble("LEVELnumber")
-                && stats.stat(Stat.ATTACK) == insect.getDouble("attack_Num")
-                && stats.stat(Stat.MOVE_SPEED) == insect.getDouble("speed_number");
+        return stats.level() == insect.stats().level()
+                && stats.stat(Stat.ATTACK) == insect.stats().stat(Stat.ATTACK)
+                && stats.stat(Stat.MOVE_SPEED) == insect.stats().stat(Stat.MOVE_SPEED);
     }
 
-    private boolean matchesStats(CompoundTag data, String slot) {
-        return FLY.toString().equals(data.getString("guchongid" + slot))
-                && data.getDouble("LEVELnumber" + slot) == insect.getDouble("LEVELnumber")
-                && data.getDouble("attack_Num" + slot) == insect.getDouble("attack_Num")
-                && data.getDouble("speed_number" + slot) == insect.getDouble("speed_number");
+    private boolean matchesStats(SlotEntry data) {
+        return FLY.toString().equals(data.insectId())
+                && data.stats().level() == insect.stats().level()
+                && data.stats().stat(Stat.ATTACK) == insect.stats().stat(Stat.ATTACK)
+                && data.stats().stat(Stat.MOVE_SPEED) == insect.stats().stat(Stat.MOVE_SPEED);
     }
 
     private static ResourceLocation itemId(ItemStack stack) { return BuiltInRegistries.ITEM.getKey(stack.getItem()); }

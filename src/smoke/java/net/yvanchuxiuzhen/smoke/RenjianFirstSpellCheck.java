@@ -322,7 +322,7 @@ final class RenjianFirstSpellCheck {
         if (!(cost > 0)) throw new IllegalStateException("金芒术需要非零实际费用才能验证不足分支");
         // 不让每秒恢复覆盖不足和扣费两端的快照；只在观察窗口抵消灵力恢复贡献。
         double naturalRecovery = PlayerAttributes.value(player, Stat.POWER_REC)
-                + PlayerAttributes.value(player, Stat.POWER_MAX) * Cultivation.tizhiDouble(player, "PowerRestorePercentage");
+                + PlayerAttributes.value(player, Stat.POWER_MAX) * Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POWER_RESTORE_PERCENTAGE);
         PlayerAttributes.setContribution(player, RECOVERY_CONTROL, new Contribution(Layer.BONUS, Map.of(Stat.POWER_REC, -naturalRecovery)));
         Cultivation.set(player, CultivationValue.POWER, 0);
         shooter = player;
@@ -365,8 +365,8 @@ final class RenjianFirstSpellCheck {
 
     private static double expectedCost(ServerPlayer player) {
         // 来源系数为 1；原版无附魔木剑无炼器组件，不提供额外 mana_Att。
-        return (PlayerAttributes.baseValue(player, Stat.MANA_ATT) + Cultivation.tizhiDouble(player, "SkillConsumePower"))
-                * (1 + Cultivation.tizhiDouble(player, "SkillConsumePowerPercentage"));
+        return (PlayerAttributes.baseValue(player, Stat.MANA_ATT) + Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SKILL_CONSUME_POWER))
+                * (1 + Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SKILL_CONSUME_POWER_PERCENTAGE));
     }
 
     private void beforeUse(PlayerInteractEvent.RightClickItem event) {
@@ -376,7 +376,7 @@ final class RenjianFirstSpellCheck {
             beforePower = power(shooter);
             beforeCooldown = Skills.cooldown(shooter, SkillElement.GOLD);
             expectedCooldown = 100 * (1 - PlayerAttributes.value(shooter, Stat.COOLDOWN_REDUCTION))
-                    * (1 + Cultivation.tizhiDouble(shooter, "SkillColdCorrectPercentage"));
+                    * (1 + Cultivation.modifier(shooter, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SKILL_COLD_CORRECT_PERCENTAGE));
         }
     }
 

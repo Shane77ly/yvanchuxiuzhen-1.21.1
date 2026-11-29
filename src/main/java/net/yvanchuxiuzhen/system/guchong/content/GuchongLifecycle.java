@@ -1,7 +1,6 @@
 package net.yvanchuxiuzhen.system.guchong.content;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -12,6 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import net.yvanchuxiuzhen.system.attribute.api.EntityAttributes;
 import net.yvanchuxiuzhen.system.guchong.GuchongSetup;
 import net.yvanchuxiuzhen.system.guchong.api.GuchongRuntimeState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.data.GuchongData;
 import net.yvanchuxiuzhen.system.guchong.entity.GuchongBehavior;
 import net.yvanchuxiuzhen.system.guchong.entity.GuchongEntity;
@@ -27,25 +28,25 @@ public final class GuchongLifecycle {
         GuchongEntity insect = (GuchongEntity) GuchongSetup.entityType(entityId).get().create(level);
         if (insect == null) return false;
         insect.moveTo(pos.getX() + .5, pos.getY(), pos.getZ() + .5, level.random.nextFloat() * 360F, 0);
-        CompoundTag source = GuchongJarData.read(stack);
-        if (source.getBoolean("guchongxvnfu")) {
+        SlotEntry source = GuchongJarData.read(stack).insect();
+        if (source.tamed()) {
             EntityAttributes.update(insect, stats -> stats
-                    .withRealmName(source.getString("LEVELname"))
-                    .withLevel(source.getDouble("LEVELnumber")));
+                    .withRealmName(source.stats().realmName())
+                    .withLevel(source.stats().level()));
             insect.setData(GuchongData.RUNTIME, insect.getData(GuchongData.RUNTIME).withTamed(true));
             insect.setCustomName(Component.literal(stack.getDisplayName().getString()));
             insect.tame(owner);
             Relations.setTeam(insect, Relations.team(owner));
-            GuchongJarData.restoreEntityAttributes(source, "", insect, false);
+            GuchongJarData.restoreEntityAttributes(source, insect, false);
         }
         GuchongJarRuntime.finishSpawn(level, insect);
         return true;
     }
 
     /** 手持蛊罐或蛊笛释放：对应手持罐与 GuchongAnniuzhixing 的共同来源字段。 */
-    public static Entity releaseOwnedJar(ServerLevel level, Player owner, CompoundTag jar, int slot, double yOffset, boolean tamed) {
-        String suffix = Integer.toString(slot);
-        Entity insect = GuchongJarRuntime.create(level, jar.getString("guchongid" + suffix));
+    public static Entity releaseOwnedJar(ServerLevel level, Player owner, GuchongState jar, int slot, double yOffset, boolean tamed) {
+        SlotEntry entry = jar.slot(slot);
+        Entity insect = GuchongJarRuntime.create(level, entry.insectId());
         if (insect == null) return null;
         insect.moveTo(owner.getX(), owner.getY() + yOffset, owner.getZ(), level.random.nextFloat() * 360F, 0);
         Relations.shareEntityAllegiance(owner, insect);
@@ -60,41 +61,41 @@ public final class GuchongLifecycle {
             living.yHeadRotO = living.getYRot();
         }
         insect.setDeltaMovement(owner.getLookAngle().x, owner.getLookAngle().y + 1, owner.getLookAngle().z);
-        GuchongJarData.copyEntityProgress(jar, suffix, insect, false);
+        GuchongJarData.copyEntityProgress(entry, insect);
         insect.setData(GuchongData.RUNTIME, insect.getData(GuchongData.RUNTIME)
-                .withJar(jar.getString("guguanuuid"), slot)
+                .withJar(jar.jarUuid(), slot)
                 .withTamed(tamed)
-                .withOwnerUuid(jar.getString("belongToMasterUUID" + suffix)));
-        insect.setCustomName(Component.literal(jar.getString("guchongname" + suffix).replace("[", "").replace("]", "")));
+                .withOwnerUuid(entry.ownerUuid()));
+        insect.setCustomName(Component.literal(entry.insectName().replace("[", "").replace("]", "")));
         if (insect instanceof TamableAnimal tamable) tamable.tame(owner);
-        GuchongJarData.restoreEntityAttributes(jar, suffix, insect, false);
+        GuchongJarData.restoreEntityAttributes(entry, insect, false);
         GuchongJarRuntime.finishSpawn(level, insect);
         return insect;
     }
 
     /** 地上蛊罐自然释放：保留看家、回罐坐标和目标UUID等罐专属字段。 */
     public static boolean releaseGroundJar(ServerLevel level, BlockPos pos, TaoguanJarState blockData,
-            CompoundTag source, int slot, Entity target) {
-        Entity insect = GuchongJarRuntime.create(level, source.getString("guchongid"));
+            SlotEntry source, int slot, Entity target) {
+        Entity insect = GuchongJarRuntime.create(level, source.insectId());
         if (insect == null) return false;
         insect.moveTo(pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5, level.random.nextFloat() * 360F, 0);
-        GuchongJarData.copyEntityProgress(source, "", insect, true);
+        GuchongJarData.copyEntityProgress(source, insect);
         // 来源两次对空字符串执行替换，虫物品字段为空与非空时结果不同。
-        String name = "".replace(source.getString("guchongname"), "[");
+        String name = "".replace(source.insectName(), "[");
         name = "".replace(name, "]");
         insect.setCustomName(Component.literal(name));
-        if (GuchongBehavior.findEntity(level, source.getString("belongToMasterUUID")) instanceof Player owner
+        if (GuchongBehavior.findEntity(level, source.ownerUuid()) instanceof Player owner
                 && insect instanceof TamableAnimal tamable) tamable.tame(owner);
         insect.setData(GuchongData.RUNTIME, new GuchongRuntimeState(
                 true,
-                source.getString("belongToMasterUUID"),
+                source.ownerUuid(),
                 "",
                 slot,
                 true,
                 pos,
                 target.getStringUUID()));
-        Relations.shareBlockAllegiance(blockData.friendTeams, insect, source.getString("team"));
-        GuchongJarData.restoreEntityAttributes(source, "", insect, true);
+        Relations.shareBlockAllegiance(blockData.friendTeams, insect, source.team());
+        GuchongJarData.restoreEntityAttributes(source, insect, true);
         GuchongJarRuntime.finishSpawn(level, insect);
         return true;
     }

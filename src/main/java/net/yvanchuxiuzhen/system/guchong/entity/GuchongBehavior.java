@@ -3,7 +3,6 @@ package net.yvanchuxiuzhen.system.guchong.entity;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -20,6 +19,8 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.system.guchong.api.GuchongRuntimeState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarRuntime;
 import net.yvanchuxiuzhen.system.guchong.content.TaoguanBlockEntity;
@@ -80,12 +81,10 @@ public final class GuchongBehavior {
             if (inventory == null) continue;
             for (int slot = 0; slot < inventory.getSlots(); slot++) {
                 ItemStack jar = inventory.getStackInSlot(slot).copy();
-                CompoundTag item = GuchongJarData.read(jar);
-                if (!jar.is(JARS) || !item.getString("guguanuuid").equals(state.jarUuid())) continue;
-                String suffix = Integer.toString(state.jarSlot());
-                GuchongJarData.clear(item, suffix);
-                item.putString("guguanuuid" + suffix, "");
-                decrement(item);
+                GuchongState item = GuchongJarData.read(jar);
+                if (!jar.is(JARS) || !item.jarUuid().equals(state.jarUuid())) continue;
+                item = item.withSlot(state.jarSlot(), SlotEntry.EMPTY);
+                item = decrement(item);
                 jar.setCount(1);
                 GuchongJarData.write(jar, item);
                 if (inventory instanceof IItemHandlerModifiable modifiable) modifiable.setStackInSlot(slot, jar);
@@ -106,12 +105,12 @@ public final class GuchongBehavior {
         level.sendBlockUpdated(home, jar.getBlockState(), jar.getBlockState(), 3);
     }
 
-    private static void decrement(CompoundTag data) {
-        data.putDouble("shifangnum", data.getDouble("shifangnum") - 1);
-        if (data.getDouble("shifangnum") < 1) {
-            data.putDouble("shifangnum", 0);
-            data.putBoolean("shifangguchong", false);
+    private static GuchongState decrement(GuchongState data) {
+        double nextCount = data.releasedCount() - 1;
+        if (nextCount < 1) {
+            return data.withReleasedCount(0).withReleased(false);
         }
+        return data.withReleasedCount(nextCount);
     }
 
     public static void interactJar(Level level, BlockPos pos, Player player, InteractionHand hand) {

@@ -30,8 +30,10 @@ final class XiulianOperationsCheck extends SystemCheck {
                 Cultivation.set(player, CultivationValue.LEVEL_NUMBER, 2);
                 Cultivation.set(player, CultivationValue.SKILL_POINTS, 2);
                 Cultivation.set(player, CultivationValue.SKILL_POINTS_HEALTH_MAX, 0);
-                Cultivation.setTizhiDouble(player, "ShouyvanAddSkillCorrect", 0);
-                Cultivation.setTizhiDouble(player, "ShouyvanAddSkillCorrectPercentage", 0);
+                Cultivation.editTizhi(player, tizhi -> {
+                    tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SHOUYUAN_ADD_SKILL_CORRECT, 0);
+                    tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.SHOUYUAN_ADD_SKILL_CORRECT_PERCENTAGE, 0);
+                });
                 double healthBase = PlayerAttributes.baseValue(player, Stat.HEALTH_MAX);
                 player.setHealth(5);
                 Cultivation.spendSkillPoint(player, SkillPoint.HEALTH_MAX);
@@ -62,7 +64,7 @@ final class XiulianOperationsCheck extends SystemCheck {
                 Item token = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "ling_09"));
                 player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(token));
                 token.use(player.level(), player, InteractionHand.MAIN_HAND);
-                expectTrue("升仙令 记下 shengxianling", Cultivation.tizhiBoolean(player, "shengxianling"));
+                expectTrue("升仙令 记下 shengxianling", Cultivation.tizhi(player).schedule().ascensionToken());
                 expectTrue("升仙令 漂浮", player.hasEffect(MobEffects.LEVITATION));
                 player.removeAllEffects();
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);

@@ -82,7 +82,7 @@ public final class BirthScreen extends AbstractContainerScreen<BirthMenu> {
         guiGraphics.drawString(font, "§0剩余随机次数：" + whole(Cultivation.get(player, CultivationValue.RANDOMLIFT)), 276, 165, GRAY, false);
         for (int i = 0; i < ROOT_LABELS.size(); i++) {
             String text = ROOT_LABELS.get(i) + whole(Cultivation.get(player, BirthSelection.ROOTS.get(i)));
-            if (Cultivation.tizhiBoolean(player, BirthSelection.LOCK_KEYS.get(i))) {
+            if (Cultivation.tizhi(player).locks().isRootLocked(BirthSelection.ROOTS.get(i))) {
                 text += "§0(已锁定)";
             }
             guiGraphics.drawString(font, text, 195, 183 + i * 18, GRAY, false);

@@ -27,10 +27,9 @@ import net.yvanchuxiuzhen.system.xiulian.data.CultivationData;
 public final class BirthSelection {
     /** 按钮编号与来源 {@code PlayerJoinGUIButtonMessage} 一致：0–4 锁定金水木火土，5 随机，6 上一个出身，7 下一个出身。 */
     public static final int BUTTONS = 8;
-    /** 金、水、木、火、土灵根与对应的锁定键（来源 {@code tizhiitem} 的 {@code Lock*}）。 */
+    /** 金、水、木、火、土灵根与对应的锁定字段。 */
     public static final List<CultivationValue> ROOTS = List.of(CultivationValue.ROOT_GOLD, CultivationValue.ROOT_WATER,
             CultivationValue.ROOT_TREE, CultivationValue.ROOT_FIRE, CultivationValue.ROOT_SOIL);
-    public static final List<String> LOCK_KEYS = List.of("LockGold", "LockWater", "LockTree", "LockFire", "LockSoil");
     private static final String ROLL_OBJECTIVE = "suijishu";
 
     private BirthSelection() {
@@ -75,7 +74,7 @@ public final class BirthSelection {
 
     public static void press(ServerPlayer player, int button) {
         if (button < 5) {
-            toggleLock(player, LOCK_KEYS.get(button));
+            toggleLock(player, ROOTS.get(button));
             return;
         }
         switch (button) {
@@ -91,12 +90,12 @@ public final class BirthSelection {
     }
 
     /** 已锁定时解锁并返还一次锁定次数；未锁定且有剩余次数时锁定（来源 {@code liftlock}）。 */
-    private static void toggleLock(ServerPlayer player, String key) {
-        if (Cultivation.tizhiBoolean(player, key)) {
-            Cultivation.setTizhiBoolean(player, key, false);
+    private static void toggleLock(ServerPlayer player, CultivationValue root) {
+        if (Cultivation.tizhi(player).locks().isRootLocked(root)) {
+            Cultivation.setLocks(player, locks -> locks.withRootLocked(root, false));
             Cultivation.add(player, CultivationValue.LIFTLOCK, 1);
         } else if (Cultivation.get(player, CultivationValue.LIFTLOCK) > 0) {
-            Cultivation.setTizhiBoolean(player, key, true);
+            Cultivation.setLocks(player, locks -> locks.withRootLocked(root, true));
             Cultivation.add(player, CultivationValue.LIFTLOCK, -1);
         }
     }
@@ -110,13 +109,13 @@ public final class BirthSelection {
             player.displayClientMessage(Component.literal("§4已无刷新次数"), false);
             return;
         }
-        for (int i = 0; i < ROOTS.size(); i++) {
-            if (!Cultivation.tizhiBoolean(player, LOCK_KEYS.get(i))) {
-                rollRoot(player, ROOTS.get(i));
+        for (CultivationValue root : ROOTS) {
+            if (!Cultivation.tizhi(player).locks().isRootLocked(root)) {
+                rollRoot(player, root);
             }
         }
         updateYinyang(player);
-        if (!Cultivation.tizhiBoolean(player, "tizhilock")) {
+        if (!Cultivation.tizhi(player).locks().constitutionLock()) {
             Scoreboard scoreboard = player.getScoreboard();
             Objective objective = scoreboard.getObjective(ROLL_OBJECTIVE);
             if (objective == null) {
@@ -137,14 +136,16 @@ public final class BirthSelection {
     private static void apply(ServerPlayer player, ServerLevel sourceLevel) {
         NeoForge.EVENT_BUS.post(new BirthInitialRewardsEvent(player, sourceLevel));
         Constitution constitution = Constitution.applied(Cultivation.get(player, CultivationText.CONSTITUTION));
-        Cultivation.setTizhiBoolean(player, constitution.openKey(), true);
-        for (Constitution.Bonus bonus : constitution.bonuses()) {
-            Cultivation.setTizhiDouble(player, bonus.key(), Cultivation.tizhiDouble(player, bonus.key()) + bonus.amount());
-        }
+        Cultivation.editTizhi(player, tizhi -> {
+            tizhi.setConstitutionOpened(constitution.openId(), true);
+            for (Constitution.Bonus bonus : constitution.bonuses()) {
+                tizhi.addModifier(bonus.modifier(), bonus.amount());
+            }
+            tizhi.setDantian(tizhi.dantian().withConstitutionCount(tizhi.dantian().constitutionCount() + 1));
+        });
         if (constitution == Constitution.YINYANG) {
             Cultivation.add(player, CultivationValue.EXPERIENCE_RATE, Constitution.YINYANG_EXPERIENCE_RATE);
         }
-        Cultivation.setTizhiDouble(player, "tizhinumber", Cultivation.tizhiDouble(player, "tizhinumber") + 1);
     }
 
     /** 管理命令重置灵根（来源 {@code Rebirthinxiuxianfalse}）：五行各取 0–9 的随机整数（不读游戏规则），重算阴阳。 */

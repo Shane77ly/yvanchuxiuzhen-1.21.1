@@ -34,6 +34,7 @@ import net.yvanchuxiuzhen.system.cooking.content.WineVesselBlockEntity;
 import net.yvanchuxiuzhen.system.cooking.data.CookingRuleDefinition.WineEffectEntry;
 import net.yvanchuxiuzhen.system.cooking.data.CookingTableRecipes;
 import net.yvanchuxiuzhen.system.gongfa.api.Techniques;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 
@@ -97,14 +98,13 @@ public final class WineRuntime {
     }
 
     public static void snapshot(ServerPlayer player, ItemStack stack) {
-        Cultivation.editTizhi(player, data -> {
-            data.setText("jiuniangid", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-            data.setNumber("agenum", age(stack));
-        });
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        double years = age(stack);
+        Cultivation.setEffects(player, e -> e.withWine(id, years));
     }
 
     public static void drink(ServerPlayer player) {
-        double years = Cultivation.tizhiDouble(player, "agenum");
+        double years = Cultivation.tizhi(player).effects().wineAge();
         double duration = 400 + 20 * years;
         int amplifier = 0;
         int[] thresholds = {2560, 1280, 640, 320, 160, 80, 40, 20, 10};
@@ -118,7 +118,7 @@ public final class WineRuntime {
         }
         final double effectiveDuration = duration;
         final int scaledAmplifier = amplifier;
-        String wine = Cultivation.tizhiString(player, "jiuniangid");
+        String wine = Cultivation.tizhi(player).effects().wineItemId();
         CookingTableRecipes.wineDrink(wine).ifPresent(rule -> {
             boolean blood = rule.bloodExperience() > 0
                     && BLOOD_TECHNIQUES.contains(Techniques.main(player).map(book -> book.definition().name()).orElse(""));
@@ -138,8 +138,8 @@ public final class WineRuntime {
                 if (rule.experience() > 0) experience(player, rule.experience());
             }
         });
-        double tolerance = 100 + Cultivation.tizhiDouble(player, "AlcoholPatience");
-        tolerance += tolerance * Cultivation.tizhiDouble(player, "AlcoholPatiencePercentage");
+        double tolerance = 100 + Cultivation.modifier(player, ConstitutionModifier.ALCOHOL_PATIENCE);
+        tolerance += tolerance * Cultivation.modifier(player, ConstitutionModifier.ALCOHOL_PATIENCE_PERCENTAGE);
         if (Alcohol.amount(player) >= tolerance) {
             effect(player, MobEffects.CONFUSION, Math.floor(12 * Alcohol.amount(player)), 0);
         }

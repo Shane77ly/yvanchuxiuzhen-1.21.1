@@ -48,8 +48,7 @@ final class SkillParticleCheck extends SystemCheck {
             onServer(player -> {
                 Arena.level(player);
                 player.connection.teleport(player.getX(), player.getY(), player.getZ(), 0, 0);
-                Cultivation.setTizhiBoolean(player, "arrowskill", true);
-                Cultivation.setTizhiBoolean(player, "manxvli", true);
+                Cultivation.setMovement(player, m -> m.withBowFlags(true, true));
                 SkillProjectile arrow = SkillSetup.<SkillProjectile>entityType("projectile_skill_arrow_02").get().create(player.serverLevel());
                 arrow.setOwner(player);
                 arrow.setBaseDamage(8);
@@ -118,7 +117,7 @@ final class SkillParticleCheck extends SystemCheck {
         onServer(player -> {
             expectTrue("第02箭不套用增伤模式且保留玩家施放标记", spirit.getBaseDamage() == 8
                     && spirit.skillName().isEmpty()
-                    && Cultivation.tizhiBoolean(player, "arrowskill") && Cultivation.tizhiBoolean(player, "manxvli"));
+                    && Cultivation.tizhi(player).movement().arrowSkill() && Cultivation.tizhi(player).movement().fullCharge());
             expectTrue("共用火球弹体真实命中后不留下生物身上的箭", target.getHealth() < 100 && target.getArrowCount() == 0);
             expectTrue("火球范围循环只伤直接命中目标，邻近非友方傀儡保持满血", bystander.getHealth() == 100);
         });

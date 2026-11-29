@@ -3,7 +3,6 @@ package net.yvanchuxiuzhen.system.guchong.content;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
@@ -20,6 +19,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.system.guchong.api.GuchongRuntimeState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
 import net.yvanchuxiuzhen.system.guchong.data.GuchongData;
 import net.yvanchuxiuzhen.system.guchong.entity.Guchong01Entity;
 import net.yvanchuxiuzhen.system.guchong.entity.Guchong03Entity;
@@ -46,10 +46,10 @@ public final class GuchongFluteRuntime {
             for (int index = 0; index < inventory.getSlots(); index++) {
                 ItemStack jar = inventory.getStackInSlot(index).copy();
                 if (!jar.is(JARS)) continue;
-                CompoundTag data = GuchongJarData.read(jar);
-                if (!runtime.jarUuid().equals(data.getString("guguanuuid"))) continue;
-                GuchongJarData.capture(insect, data, Relations.team(player));
-                if (data.getDouble("shifangnum") < 1) data.putBoolean("shifangguchong", false);
+                GuchongState data = GuchongJarData.read(jar);
+                if (!runtime.jarUuid().equals(data.jarUuid())) continue;
+                data = GuchongJarData.capture(insect, data, Relations.team(player));
+                if (data.releasedCount() < 1) data = data.withReleased(false);
                 insect.discard();
                 writeJar(inventory, index, jar, data);
                 break;
@@ -61,40 +61,37 @@ public final class GuchongFluteRuntime {
     public static void activate(ServerLevel level, Player player, GuchongReleaseMenu menu, int selected) {
         IItemHandler inventory = player.getCapability(Capabilities.ItemHandler.ENTITY, null);
         if (inventory == null) return;
-        String uuid = GuchongJarData.read(menu.getSlot(selected).getItem()).getString("guguanuuid");
+        String uuid = GuchongJarData.read(menu.getSlot(selected).getItem()).jarUuid();
         double count = 0;
         for (int index = 0; index < inventory.getSlots(); index++) {
             ItemStack jar = inventory.getStackInSlot(index).copy();
             if (!jar.is(JARS)) continue;
-            CompoundTag data = GuchongJarData.read(jar);
-            if (!data.getString("guguanuuid").equals(uuid)) continue;
-            if (!data.getBoolean("shifangguchong")) {
+            GuchongState data = GuchongJarData.read(jar);
+            if (!data.jarUuid().equals(uuid)) continue;
+            if (!data.released()) {
                 int grade = TaoguanItem.grade(jar);
                 int capacity = grade == 1 ? 1 : grade == 2 ? 4 : 9;
                 for (int slot = 0; slot < capacity; slot++) {
-                    String suffix = Integer.toString(slot);
-                    if (!data.getString("belongToMasterUUID" + suffix).equals(player.getStringUUID())) continue;
+                    if (!data.slot(slot).ownerUuid().equals(player.getStringUUID())) continue;
                     spawn(level, player, data, slot);
                     count++;
                 }
                 if (count >= 1) {
-                    data.putBoolean("shifangguchong", true);
-                    data.putDouble("shifangnum", count);
+                    data = data.withReleased(true).withReleasedCount(count);
                     writeJar(inventory, index, jar, data);
                     menu.updateDisplayedJar(player, selected, data, true);
                     break;
                 }
             } else {
-                count = data.getDouble("shifangnum");
+                count = data.releasedCount();
                 for (Entity insect : nearby(level, player)) {
                     if (!(insect instanceof Guchong01Entity || insect instanceof Guchong03Entity || insect instanceof Guchong04Entity)) continue;
-                    if (!insect.getData(GuchongData.RUNTIME).jarUuid().equals(data.getString("guguanuuid"))) continue;
-                    GuchongJarData.capture(insect, data, Relations.team(player));
-                    count = data.getDouble("shifangnum");
+                    if (!insect.getData(GuchongData.RUNTIME).jarUuid().equals(data.jarUuid())) continue;
+                    data = GuchongJarData.capture(insect, data, Relations.team(player));
+                    count = data.releasedCount();
                     insect.discard();
                     if (count < 1) {
-                        data.putBoolean("shifangguchong", false);
-                        data.putDouble("shifangnum", 0);
+                        data = data.withReleased(false).withReleasedCount(0);
                         writeJar(inventory, index, jar, data);
                         menu.updateDisplayedJar(player, selected, data, false);
                         break;
@@ -104,16 +101,17 @@ public final class GuchongFluteRuntime {
         }
     }
 
-    private static void spawn(ServerLevel level, Player player, CompoundTag jar, int slot) {
-        GuchongLifecycle.releaseOwnedJar(level, player, jar, slot, 1, jar.getBoolean("guchongxvnfu" + slot));
+    private static void spawn(ServerLevel level, Player player, GuchongState jar, int slot) {
+        GuchongLifecycle.releaseOwnedJar(level, player, jar, slot, 1, jar.slot(slot).tamed());
     }
+
     private static List<Entity> nearby(ServerLevel level, Player player) {
         Vec3 center = player.position();
         return level.getEntitiesOfClass(Entity.class, new AABB(center, center).inflate(8), entity -> true)
                 .stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).toList();
     }
 
-    private static void writeJar(IItemHandler inventory, int index, ItemStack jar, CompoundTag data) {
+    private static void writeJar(IItemHandler inventory, int index, ItemStack jar, GuchongState data) {
         jar.setCount(1);
         GuchongJarData.write(jar, data);
         if (inventory instanceof IItemHandlerModifiable modifiable) modifiable.setStackInSlot(index, jar);

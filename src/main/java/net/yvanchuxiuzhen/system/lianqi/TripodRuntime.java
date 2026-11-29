@@ -113,7 +113,7 @@ public final class TripodRuntime {
                 message(player, "§4规则禁止升级。");
             } else if (!hasMaterial(furnace)) {
                 message(player, "§4至少需要一个炼器材料。");
-            } else if (Equipment.refiningMaterials(furnace.getItem(0)).text("fabaotype").isEmpty()) {
+            } else if (Equipment.refiningMaterials(furnace.getItem(0)).identity().type().isEmpty()) {
                 message(player, "§4此物并不是由炼器鼎制作，也没有炼制痕迹，无法为其升级。");
             } else {
                 message(player, "开始炼制");

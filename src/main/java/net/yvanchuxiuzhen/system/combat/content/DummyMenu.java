@@ -15,16 +15,16 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.yvanchuxiuzhen.system.attribute.api.EntityAttributes;
 import net.yvanchuxiuzhen.system.attribute.api.Stat;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 
 /**
  * 木人桩设置界面的菜单（来源 {@code MurenzhuangGuiMenu}）：四格装备槽（头、胸、腿、脚，坐标 7/25/43/61, 10，不限制物品）
- * 与玩家物品栏。打开时装入木人桩当前的装备，并把木人桩的三项防御基值抄进玩家体质的 {@code attack_Def}、{@code mana_Def}、
- * {@code soul_Def}（界面标签据此显示）；关闭时把四格装备穿回木人桩，不退还玩家。菜单记下木人桩的实体编号，按钮在服务端据此找到它。
+ * 与玩家物品栏。打开时装入木人桩当前的装备，并把木人桩的三项防御基值抄进玩家体质防御快照（界面标签据此显示）；
+ * 关闭时把四格装备穿回木人桩，不退还玩家。菜单记下木人桩的实体编号，按钮在服务端据此找到它。
  */
 public final class DummyMenu extends AbstractContainerMenu {
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-    private static final String[] DEFENSE_KEYS = {"attack_Def", "mana_Def", "soul_Def"};
     private static final Stat[] DEFENSE_STATS = {Stat.ATTACK_DEF, Stat.MANA_DEF, Stat.SOUL_DEF};
     private final Container equipment;
     private final int dummyId;
@@ -55,9 +55,10 @@ public final class DummyMenu extends AbstractContainerMenu {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        for (int index = 0; index < DEFENSE_KEYS.length; index++) {
-            Cultivation.setTizhiDouble(serverPlayer, DEFENSE_KEYS[index], EntityAttributes.stat(dummy, DEFENSE_STATS[index]));
-        }
+        Cultivation.editTizhi(serverPlayer, tizhi -> tizhi.setDummy(new ConstitutionState.DummyDefense(
+                EntityAttributes.stat(dummy, Stat.ATTACK_DEF),
+                EntityAttributes.stat(dummy, Stat.MANA_DEF),
+                EntityAttributes.stat(dummy, Stat.SOUL_DEF))));
         SimpleContainer equipment = new SimpleContainer(4);
         for (int slot = 0; slot < 4; slot++) {
             ItemStack worn = dummy.getItemBySlot(ARMOR[slot]).copy();
@@ -81,7 +82,7 @@ public final class DummyMenu extends AbstractContainerMenu {
         }
         double value = number(text);
         EntityAttributes.setStat(dummy, DEFENSE_STATS[button], value);
-        Cultivation.setTizhiDouble(player, DEFENSE_KEYS[button], value);
+        Cultivation.editTizhi(player, tizhi -> tizhi.setDummy(tizhi.dummy().withIndex(button, value)));
     }
 
     private static double number(String text) {

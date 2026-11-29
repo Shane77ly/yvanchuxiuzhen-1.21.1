@@ -53,8 +53,7 @@ public final class SkillArrows {
         SkillProjectile arrow = SkillSetup.<SkillProjectile>entityType(id(kind)).get().create(owner.serverLevel()).launchedWith(knockback, pierce);
         arrow.setOwner(owner);
         arrow.setInfinity(infinity);
-        Cultivation.setTizhiBoolean(owner, "arrowskill", true);
-        Cultivation.setTizhiBoolean(owner, "manxvli", fullCharge);
+        Cultivation.setMovement(owner, m -> m.withBowFlags(true, fullCharge));
         return arrow;
     }
 
@@ -68,10 +67,10 @@ public final class SkillArrows {
             if (kind == 2 || arrow.initialized()) {
                 return;
             }
-            if (owner instanceof ServerPlayer player && Cultivation.tizhiBoolean(player, "arrowskill")) {
+            if (owner instanceof ServerPlayer player && Cultivation.tizhi(player).movement().arrowSkill()) {
                 boolean control = ModifierKeys.ctrl(player);
                 boolean alt = ModifierKeys.alt(player);
-                boolean full = Cultivation.tizhiBoolean(player, "manxvli");
+                boolean full = Cultivation.tizhi(player).movement().fullCharge();
                 boolean sneak = player.isShiftKeyDown();
                 String selected = switch (kind) {
                     case 1, 8, 10 -> control ? "箭雨" : alt && full ? "增伤" : "";
@@ -95,8 +94,7 @@ public final class SkillArrows {
                     player.setDeltaMovement(player.getLookAngle().scale(-1));
                 }
                 arrow.setCanDrop(true);
-                Cultivation.setTizhiBoolean(player, "arrowskill", false);
-                Cultivation.setTizhiBoolean(player, "manxvli", false);
+                Cultivation.setMovement(player, m -> m.withBowFlags(false, false));
             }
             arrow.markInitialized();
         }

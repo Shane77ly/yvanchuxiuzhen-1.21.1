@@ -708,9 +708,7 @@ final class EquipmentProductCheck extends ActionCheck {
                     p.getInventory().setItem(10, quality);
                     p.getInventory().setItem(11, refiningMaterial(2, 2));
                     ItemStack damaged = new ItemStack(Items.IRON_SWORD);
-                    EquipmentRefinement.Mutable refinement = EquipmentRefinement.mutable();
-                    refinement.putInt("item_level_num", 2);
-                    damaged.set(EquipmentData.REFINEMENT.get(), refinement.toImmutable());
+                    damaged.set(EquipmentData.REFINEMENT.get(), EquipmentRefinement.EMPTY.withItemLevelNum(2));
                     damaged.setDamageValue(200);
                     p.getInventory().setItem(12, damaged);
                     p.inventoryMenu.broadcastChanges();
@@ -822,8 +820,8 @@ final class EquipmentProductCheck extends ActionCheck {
                     expectTrue("自然图纸台开窗填一百九十一栈目录，空料刷新保留来源四十一级超品", p.containerMenu instanceof BlueprintTableMenu
                             && minecraft.screen instanceof BlueprintTableScreen && p.containerMenu.slots.size() == 259 && filled == 191
                             && table.getItem(13).is(alchemyItem("cailiao_001", 1).getItem()) && table.getItem(204).isEmpty()
-                            && table.previewData().integer("item_level_num") == 41
-                            && table.previewData().text("item_level").equals("超品")
+                            && table.previewData().identity().itemLevelNum() == 41
+                            && table.previewData().identity().itemLevel().equals("超品")
                             && !p.containerMenu.getSlot(13).mayPlace(table.getItem(13)) && p.containerMenu.getSlot(13).mayPickup(p));
                     table.setItem(0, refiningMaterial(1, 2));
                     ItemStack medium = new ItemStack(Items.PAPER, 3);
@@ -906,11 +904,12 @@ final class EquipmentProductCheck extends ActionCheck {
                 new Action(6, p -> {
                     ItemStack result = p.getOffhandItem();
                     EquipmentRefinement raw = result.getOrDefault(EquipmentData.REFINEMENT.get(), EquipmentRefinement.EMPTY);
+                    EquipmentRefinement.EnchantmentSlot fumo1 = raw.enchantment(1);
                     expectTrue("毒材真实右键空气淬副手耗一件，一级附魔与先增总数后写fumo1完整同步", p.getMainHandItem().getCount() == 1
                             && EnchantmentHelper.getItemEnchantmentLevel(poisonEnchantment(p), result) == 1
-                            && raw.integer("fumozongshu") == 1 && raw.text("fumo1").equals("sinomeninevine")
-                            && raw.text("fumo1kongjian").equals(ModId.VALUE) && raw.integer("fumo1num") == 100
-                            && raw.text("fumo0").isEmpty() && ItemStack.matches(result, minecraft.player.getOffhandItem()));
+                            && raw.enchantmentCount() == 1 && fumo1.name().equals("sinomeninevine")
+                            && fumo1.namespace().equals(ModId.VALUE) && (int) fumo1.levelValue() == 100
+                            && raw.enchantment(0).name().isEmpty() && ItemStack.matches(result, minecraft.player.getOffhandItem()));
                 }));
     }
 

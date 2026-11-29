@@ -26,14 +26,16 @@ import net.yvanchuxiuzhen.system.skill.api.Skills;
 import net.yvanchuxiuzhen.system.skill.data.SkillData;
 import net.yvanchuxiuzhen.system.skill.data.SkillMovementState;
 import net.yvanchuxiuzhen.system.skill.data.SkillState;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 
 /** 身法输入到服务端和本人位移的主路径，以及飞行扣费、严格资源门槛与禁空；不重复旧神通。 */
 final class SkillMovementCheck extends SystemCheck {
     private static final String FLIGHT_DEATH_CONTRIBUTION = "smoke:skillmovement_flight_death";
-    private static final String[] TIZHI = {"flyxiaohaotick", "lvekongspeed", "superjet", "LevelNumberCorrect"};
-    private final double[] oldTizhi = new double[TIZHI.length];
+    private ConstitutionState.MovementFlight oldMovement;
+    private double oldLevelNumberCorrect;
     private SkillState original;
     private SkillMovementState originalMovement;
     private ItemStack chest;
@@ -42,7 +44,6 @@ final class SkillMovementCheck extends SystemCheck {
     private double rank;
     private double startZ;
     private boolean flying;
-    private boolean gliding;
     private boolean mayFly;
     private boolean abilityFlying;
     private ActionCheck actions;
@@ -60,10 +61,10 @@ final class SkillMovementCheck extends SystemCheck {
                     power = Cultivation.get(p, CultivationValue.POWER);
                     rank = Cultivation.get(p, CultivationValue.LEVEL_NUMBER);
                     flying = Skills.flying(p);
-                    gliding = Cultivation.tizhiBoolean(p, "lvekong");
                     mayFly = p.getAbilities().mayfly;
                     abilityFlying = p.getAbilities().flying;
-                    for (int i = 0; i < TIZHI.length; i++) oldTizhi[i] = Cultivation.tizhiDouble(p, TIZHI[i]);
+                    oldMovement = Cultivation.tizhi(p).movement();
+                    oldLevelNumberCorrect = Cultivation.modifier(p, ConstitutionModifier.LEVEL_NUMBER_CORRECT);
                     p.setData(SkillData.MOVEMENT, SkillMovementState.EMPTY);
                     Arena.level(p);
                     p.connection.teleport(p.getX(), p.getY(), p.getZ(), 0, 0);
@@ -86,7 +87,7 @@ final class SkillMovementCheck extends SystemCheck {
                     Skills.setFlight(p, ItemStack.EMPTY);
                     Cultivation.set(p, CultivationValue.LEVEL_NUMBER, 31);
                     Cultivation.set(p, CultivationValue.POWER, 200);
-                    Cultivation.setTizhiDouble(p, "LevelNumberCorrect", 0);
+                    Cultivation.setModifier(p, ConstitutionModifier.LEVEL_NUMBER_CORRECT, 0);
                     tap("fanjian");
                 }),
                 new Action(8, p -> {
@@ -96,24 +97,20 @@ final class SkillMovementCheck extends SystemCheck {
                     armor.enchant(p.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchants.key("flying")), 1);
                     p.setItemSlot(EquipmentSlot.CHEST, armor);
                     Cultivation.set(p, CultivationValue.POWER, 100);
-                    Cultivation.setTizhiDouble(p, "flyxiaohaotick", 19);
-                    Cultivation.setTizhiDouble(p, "lvekongspeed", 2);
-                    Cultivation.setTizhiDouble(p, "superjet", 1.2);
-                    Cultivation.setTizhiBoolean(p, "lvekong", true);
+                    Cultivation.setMovement(p, m -> m.withFlyDrainTick(19).withSwoop(true, 2, 1.2));
                     SkillFlight.tick(p);
                     expect("每秒按附魔、掠空与档位扣费，喷射先清零不另扣", 84.4, Cultivation.get(p, CultivationValue.POWER));
-                    expectTrue("掠空叠加档位和一次喷射速度", Math.abs(p.getDeltaMovement().length() - 3.2) < .001 && Cultivation.tizhiDouble(p, "superjet") == 0);
+                    expectTrue("掠空叠加档位和一次喷射速度", Math.abs(p.getDeltaMovement().length() - 3.2) < .001 && Cultivation.tizhi(p).movement().superJet() == 0);
                     Cultivation.set(p, CultivationValue.POWER, 4);
                     SkillFlight.tick(p);
                     expectTrue("灵力等于基础消耗时停止飞行", !Skills.flying(p) && !p.getAbilities().mayfly && !p.getAbilities().flying);
                     Cultivation.set(p, CultivationValue.POWER, 200);
                     Skills.toggleFlight(p);
-                    Cultivation.setTizhiBoolean(p, "lvekong", true);
-                    Cultivation.setTizhiDouble(p, "lvekongspeed", 2);
+                    Cultivation.setMovement(p, m -> m.withSwoop(true, 2, m.superJet()));
                     StatusEffects.add(p, StatusEffects.NO_FLY, 40, 0);
                 }),
                 new Action(8, p -> expectTrue("禁空每刻关闭轻功并清空掠空速度且同步本人", !Skills.flying(p) && !Skills.flying(minecraft.player) && !p.getAbilities().mayfly
-                        && !Cultivation.tizhiBoolean(p, "lvekong") && Cultivation.tizhiDouble(p, "lvekongspeed") == 0)),
+                        && !Cultivation.tizhi(p).movement().swoopActive() && Cultivation.tizhi(p).movement().swoopSpeed() == 0)),
                 new Action(1, p -> {
                     StatusEffects.remove(p, StatusEffects.NO_FLY);
                     Skills.setFlight(p, owned(p, SkillKind.FLIGHT, "yvanchuxiuzhen:book_012 御风 1 1 无 飞行。 4 1.5 云雾"));
@@ -182,8 +179,12 @@ final class SkillMovementCheck extends SystemCheck {
         player.removeEffect(MobEffects.MOVEMENT_SPEED);
         player.setData(SkillData.STATE, original);
         Skills.setFlying(player, flying);
-        Cultivation.setTizhiBoolean(player, "lvekong", gliding);
-        for (int i = 0; i < TIZHI.length; i++) Cultivation.setTizhiDouble(player, TIZHI[i], oldTizhi[i]);
+        Cultivation.editTizhi(player, tizhi -> {
+            tizhi.setMovement(tizhi.movement()
+                    .withFlyDrainTick(oldMovement.flyDrainTick())
+                    .withSwoop(oldMovement.swoopActive(), oldMovement.swoopSpeed(), oldMovement.superJet()));
+            tizhi.setModifier(ConstitutionModifier.LEVEL_NUMBER_CORRECT, oldLevelNumberCorrect);
+        });
         Cultivation.set(player, CultivationValue.POWER, power);
         Cultivation.set(player, CultivationValue.LEVEL_NUMBER, rank);
         player.setData(SkillData.MOVEMENT, originalMovement);

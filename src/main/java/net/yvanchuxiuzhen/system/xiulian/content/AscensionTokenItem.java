@@ -27,7 +27,7 @@ public final class AscensionTokenItem extends ContentItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         if (player instanceof ServerPlayer serverPlayer) {
-            Cultivation.setTizhiBoolean(serverPlayer, "shengxianling", true);
+            Cultivation.setSchedule(serverPlayer, s -> s.withAscensionToken(true));
             player.addEffect(new MobEffectInstance(MobEffects.LEVITATION, TICKS, 5, false, false));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, TICKS, 20, false, false));
         }

@@ -62,9 +62,9 @@ final class YuanyingCheck extends SystemCheck {
         script(report, levelId,
                 new Action(8, p -> {
                     for (int i = 0; i < VALUES.length; i++) originalValues[i] = Cultivation.get(p, VALUES[i]);
-                    originalCorrection = Cultivation.tizhiDouble(p, "LevelNumberCorrect");
-                    originalTimer = Cultivation.tizhiDouble(p, "jishiqi");
-                    originalOut = Cultivation.tizhiBoolean(p, "yvanyingchuqiao");
+                    originalCorrection = Cultivation.modifier(p, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT);
+                    originalTimer = Cultivation.tizhi(p).schedule().timer();
+                    originalOut = Cultivation.tizhi(p).movement().yuanyingOut();
                     originalMode = p.gameMode.getGameModeForPlayer();
                     originalHealth = p.getHealth();
                     originalX = p.getX();
@@ -79,21 +79,21 @@ final class YuanyingCheck extends SystemCheck {
                     p.setGameMode(GameType.SURVIVAL);
                     Arena.level(p);
                     Cultivation.set(p, CultivationValue.LEVEL_NUMBER, 30);
-                    Cultivation.setTizhiDouble(p, "LevelNumberCorrect", 0);
+                    Cultivation.setModifier(p, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT, 0);
                     Cultivation.set(p, CultivationValue.SOUL, 10000);
-                    Cultivation.setTizhiBoolean(p, "yvanyingchuqiao", false);
+                    Cultivation.setMovement(p, m -> m.withYuanyingOrigin(false, m.chuqiaoX(), m.chuqiaoY(), m.chuqiaoZ(), m.chuqiaoMode()));
                     Skills.toggleYuanying(p);
                     expect("境界不足时不能出窍", 0, bodies(p).size());
                 }),
                 new Action(24, p -> {
                     Cultivation.set(p, CultivationValue.LEVEL_NUMBER, 31);
                     Cultivation.set(p, CultivationValue.SOUL, 10000);
-                    Cultivation.setTizhiDouble(p, "jishiqi", p.level().getDayTime());
+                    Cultivation.setSchedule(p, s -> s.withTimer(p.level().getDayTime()));
                     double before = Cultivation.get(p, CultivationValue.SOUL);
                     Skills.toggleYuanying(p);
                     soulAfterCast = Cultivation.get(p, CultivationValue.SOUL);
                     expectTrue("达到元婴期后扣神识并生成本体元婴",
-                            Cultivation.tizhiBoolean(p, "yvanyingchuqiao") && p.gameMode.getGameModeForPlayer() == GameType.SPECTATOR
+                            Cultivation.tizhi(p).movement().yuanyingOut() && p.gameMode.getGameModeForPlayer() == GameType.SPECTATOR
                                     && bodies(p).size() == 1 && Cultivation.get(p, CultivationValue.SOUL) < before - 61);
                 }),
                 new Action(8, p -> {
@@ -108,13 +108,13 @@ final class YuanyingCheck extends SystemCheck {
                 new Action(8, p -> pressReturn()),
                 new Action(8, p -> {
                     expectTrue("旁观状态点击归窍按钮后恢复原位置与生存模式",
-                            !Cultivation.tizhiBoolean(p, "yvanyingchuqiao") && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
+                            !Cultivation.tizhi(p).movement().yuanyingOut() && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
                                     && bodies(p).isEmpty() && p.position().distanceToSqr(originalX, originalY, originalZ) < 0.01);
                 }),
                 new Action(8, p -> {
                     Cultivation.set(p, CultivationValue.SOUL, 0);
                     Skills.toggleYuanying(p);
-                    expectTrue("神识不足时不能再次出窍", !Cultivation.tizhiBoolean(p, "yvanyingchuqiao")
+                    expectTrue("神识不足时不能再次出窍", !Cultivation.tizhi(p).movement().yuanyingOut()
                             && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL);
                 })
         );
@@ -151,7 +151,7 @@ final class YuanyingCheck extends SystemCheck {
                     double before = Cultivation.get(p, CultivationValue.LIFETIME);
                     boolean hurt = body.hurt(body.damageSources().generic(), body.getMaxHealth() * 2);
                     expectTrue("元婴本体真实伤害致死后清出窍并杀死主人，重生前不额外扣一年寿元", hurt && !body.isAlive() && !p.isAlive()
-                            && !Cultivation.tizhiBoolean(p, "yvanyingchuqiao") && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
+                            && !Cultivation.tizhi(p).movement().yuanyingOut() && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
                             && Cultivation.get(p, CultivationValue.LIFETIME) == before);
                 });
                 yield true;
@@ -163,7 +163,7 @@ final class YuanyingCheck extends SystemCheck {
                     Arena.level(p);
                     Cultivation.set(p, CultivationValue.LIFETIME, 10000);
                     Cultivation.set(p, CultivationValue.SOUL, 10000);
-                    Cultivation.setTizhiDouble(p, "jishiqi", p.level().getDayTime());
+                    Cultivation.setSchedule(p, s -> s.withTimer(p.level().getDayTime()));
                     returnPosition = p.position();
                     Skills.toggleYuanying(p);
                     p.setGameMode(GameType.SURVIVAL);
@@ -172,7 +172,7 @@ final class YuanyingCheck extends SystemCheck {
                     LivingDeathEvent event = new LivingDeathEvent(p, p.damageSources().mobAttack(new Zombie(EntityType.ZOMBIE, p.level())));
                     NeoForge.EVENT_BUS.post(event);
                     expectTrue("死亡事件先归窍并扣除365寿元，恢复生存模式与保存坐标",
-                            !Cultivation.tizhiBoolean(p, "yvanyingchuqiao") && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
+                            !Cultivation.tizhi(p).movement().yuanyingOut() && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
                                     && Cultivation.get(p, CultivationValue.LIFETIME) == before - 365
                                     && p.position().distanceToSqr(returnPosition) < 0.01 && bodies(p).isEmpty());
                     p.kill();
@@ -186,7 +186,7 @@ final class YuanyingCheck extends SystemCheck {
                     Arena.level(p);
                     PlayerAttributes.setContribution(p, CONTRIBUTION, new Contribution(Layer.BASE, Map.of(Stat.SOUL_MAX, 1_000_000.0)));
                     Cultivation.set(p, CultivationValue.SOUL, 1_000_000);
-                    Cultivation.setTizhiDouble(p, "jishiqi", p.level().getDayTime());
+                    Cultivation.setSchedule(p, s -> s.withTimer(p.level().getDayTime()));
                     returnPosition = p.position();
                     Skills.toggleYuanying(p);
                     savedBodyId = bodies(p).getFirst().getUUID();
@@ -197,7 +197,7 @@ final class YuanyingCheck extends SystemCheck {
             case 6 -> {
                 if (local < 50) yield false;
                 onServer(p -> {
-                    expectTrue("断开前服务端出窍标记仍有效", Cultivation.tizhiBoolean(p, "yvanyingchuqiao"));
+                    expectTrue("断开前服务端出窍标记仍有效", Cultivation.tizhi(p).movement().yuanyingOut());
                     expectTrue("断开前服务端仍为旁观模式", p.isSpectator());
                     expectTrue("断开前离开本体且原UUID元婴身份有效", p.position().distanceToSqr(returnPosition) > 9
                             && p.serverLevel().getEntity(savedBodyId) instanceof Yuanying body && p.getUUID().equals(body.ownerId()));
@@ -214,8 +214,8 @@ final class YuanyingCheck extends SystemCheck {
                     expect("重登后修炼境界仍为元婴期", 31, Cultivation.get(p, CultivationValue.LEVEL_NUMBER));
                     expectTrue("重登后服务端仍为旁观模式", p.isSpectator());
                     expectTrue("重登后客户端同步旁观模式", minecraft.player.isSpectator());
-                    expectTrue("重登后服务端出窍标记持久化", Cultivation.tizhiBoolean(p, "yvanyingchuqiao"));
-                    expectTrue("重登后客户端同步出窍标记", Cultivation.tizhiBoolean(minecraft.player, "yvanyingchuqiao"));
+                    expectTrue("重登后服务端出窍标记持久化", Cultivation.tizhi(p).movement().yuanyingOut());
+                    expectTrue("重登后客户端同步出窍标记", Cultivation.tizhi(minecraft.player).movement().yuanyingOut());
                     expectTrue("重登后原UUID元婴实体存在", p.serverLevel().getEntity(savedBodyId) instanceof Yuanying);
                     if (p.serverLevel().getEntity(savedBodyId) instanceof Yuanying body) {
                         expect("重登后元婴主人UUID", p.getUUID(), body.ownerId());
@@ -228,7 +228,7 @@ final class YuanyingCheck extends SystemCheck {
             }
             case 10 -> {
                 if (local < 10) yield false;
-                onServer(p -> expectTrue("点击归窍按钮前仍保持重登后的出窍状态", Cultivation.tizhiBoolean(p, "yvanyingchuqiao")
+                onServer(p -> expectTrue("点击归窍按钮前仍保持重登后的出窍状态", Cultivation.tizhi(p).movement().yuanyingOut()
                         && p.isSpectator() && p.serverLevel().getEntity(savedBodyId) instanceof Yuanying body
                         && p.getUUID().equals(body.ownerId())));
                 pressReturn();
@@ -236,8 +236,8 @@ final class YuanyingCheck extends SystemCheck {
             }
             case 11 -> {
                 if (local < 10) yield false;
-                onServer(p -> expectTrue("重登后出窍状态经真实归窍按钮恢复保存坐标及生存模式，并移除原本体", !Cultivation.tizhiBoolean(p, "yvanyingchuqiao")
-                        && !Cultivation.tizhiBoolean(minecraft.player, "yvanyingchuqiao") && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
+                onServer(p -> expectTrue("重登后出窍状态经真实归窍按钮恢复保存坐标及生存模式，并移除原本体", !Cultivation.tizhi(p).movement().yuanyingOut()
+                        && !Cultivation.tizhi(minecraft.player).movement().yuanyingOut() && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL
                         && !minecraft.player.isSpectator() && p.position().distanceToSqr(returnPosition) < .01
                         && minecraft.player.position().distanceToSqr(returnPosition) < .01 && p.serverLevel().getEntity(savedBodyId) == null));
                 yield true;
@@ -246,7 +246,7 @@ final class YuanyingCheck extends SystemCheck {
                 if (local < 40) yield false;
                 onServer(p -> {
                     Arena.level(p);
-                    Cultivation.setTizhiDouble(p, "jishiqi", p.level().getDayTime());
+                    Cultivation.setSchedule(p, s -> s.withTimer(p.level().getDayTime()));
                     crossDimensionOrigin = p.level().dimension();
                     returnPosition = p.position();
                     Skills.toggleYuanying(p);
@@ -267,7 +267,7 @@ final class YuanyingCheck extends SystemCheck {
                 if (local < 10) yield false;
                 onServer(p -> {
                     expect("跨维度归窍后仍在目标维度", Level.NETHER, p.level().dimension());
-                    expectTrue("跨维度归窍使用原保存坐标并清除出窍标记", !Cultivation.tizhiBoolean(p, "yvanyingchuqiao")
+                    expectTrue("跨维度归窍使用原保存坐标并清除出窍标记", !Cultivation.tizhi(p).movement().yuanyingOut()
                             && p.gameMode.getGameModeForPlayer() == GameType.SURVIVAL && p.position().distanceToSqr(returnPosition) < 0.01);
                     expectTrue("跨维度归窍不在目标维度删除元婴", bodies(p).isEmpty());
                     ServerLevel origin = p.server.getLevel(crossDimensionOrigin);
@@ -299,7 +299,7 @@ final class YuanyingCheck extends SystemCheck {
         PlayerAttributes.clearContribution(p, CONTRIBUTION);
         discardBody(p.serverLevel(), savedBodyId);
         if (crossDimensionOrigin != null) discardBody(p.server.getLevel(crossDimensionOrigin), crossDimensionBodyId);
-        if (Cultivation.tizhiBoolean(p, "yvanyingchuqiao")) {
+        if (Cultivation.tizhi(p).movement().yuanyingOut()) {
             Skills.toggleYuanying(p);
         }
         ServerLevel original = p.server.getLevel(originalDimension);
@@ -319,9 +319,11 @@ final class YuanyingCheck extends SystemCheck {
         p.totalExperience = originalTotalExperience;
         p.experienceProgress = originalExperienceProgress;
         for (int i = 0; i < VALUES.length; i++) Cultivation.set(p, VALUES[i], originalValues[i]);
-        Cultivation.setTizhiDouble(p, "LevelNumberCorrect", originalCorrection);
-        Cultivation.setTizhiDouble(p, "jishiqi", originalTimer);
-        Cultivation.setTizhiBoolean(p, "yvanyingchuqiao", originalOut);
+        Cultivation.editTizhi(p, tizhi -> {
+            tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT, originalCorrection);
+            tizhi.setSchedule(tizhi.schedule().withTimer(originalTimer));
+            tizhi.setMovement(tizhi.movement().withYuanyingOrigin(originalOut, tizhi.movement().chuqiaoX(), tizhi.movement().chuqiaoY(), tizhi.movement().chuqiaoZ(), tizhi.movement().chuqiaoMode()));
+        });
         p.inventoryMenu.broadcastChanges();
     }
 

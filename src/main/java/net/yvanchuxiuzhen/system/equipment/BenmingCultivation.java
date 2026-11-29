@@ -13,6 +13,7 @@ import net.yvanchuxiuzhen.system.equipment.api.BenmingData;
 import net.yvanchuxiuzhen.system.equipment.api.Equipment;
 import net.yvanchuxiuzhen.system.equipment.data.EquipmentData;
 import net.yvanchuxiuzhen.system.xiulian.api.BenmingProgress;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationSecondEvent;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
@@ -38,7 +39,7 @@ final class BenmingCultivation {
 
         BenmingData progress = stack.getOrDefault(EquipmentData.BENMING.get(), BenmingData.initial());
         double levelLimit = Cultivation.get(player, CultivationValue.LEVEL_NUMBER)
-                + Cultivation.tizhiDouble(player, "LevelNumberCorrect");
+                + Cultivation.modifier(player, ConstitutionModifier.LEVEL_NUMBER_CORRECT);
         if (progress.level() < levelLimit) {
             if (progress.experienceMax() <= 0) {
                 progress = new BenmingData(progress.level(), progress.experience(), 2000 + progress.level() * 2000D);
@@ -67,20 +68,20 @@ final class BenmingCultivation {
     }
 
     private static double extraSpeed(ServerPlayer player, ItemStack stack) {
-        double speed = Cultivation.tizhiDouble(player, "WeaponCultivateSpeed");
-        if (stack.getItem() instanceof SwordItem) speed += Cultivation.tizhiDouble(player, "ShortWeaponCultivateSpeed");
-        if (stack.is(YISPEAR)) speed += Cultivation.tizhiDouble(player, "LongWeaponCultivateSpeed");
-        if (stack.is(YIBOW)) speed += Cultivation.tizhiDouble(player, "RemoteWeaponCultivateSpeed");
-        if (stack.is(DAOJIA)) speed += Cultivation.tizhiDouble(player, "TaoismWeaponCultivateSpeed");
-        if (stack.is(FOJIAO)) speed += Cultivation.tizhiDouble(player, "BuddhismWeaponCultivateSpeed");
-        if (stack.is(RUJIA)) speed += Cultivation.tizhiDouble(player, "ConfucianWeaponCultivateSpeed");
+        double speed = Cultivation.modifier(player, ConstitutionModifier.WEAPON_CULTIVATE_SPEED);
+        if (stack.getItem() instanceof SwordItem) speed += Cultivation.modifier(player, ConstitutionModifier.SHORT_WEAPON_CULTIVATE_SPEED);
+        if (stack.is(YISPEAR)) speed += Cultivation.modifier(player, ConstitutionModifier.LONG_WEAPON_CULTIVATE_SPEED);
+        if (stack.is(YIBOW)) speed += Cultivation.modifier(player, ConstitutionModifier.REMOTE_WEAPON_CULTIVATE_SPEED);
+        if (stack.is(DAOJIA)) speed += Cultivation.modifier(player, ConstitutionModifier.TAOISM_WEAPON_CULTIVATE_SPEED);
+        if (stack.is(FOJIAO)) speed += Cultivation.modifier(player, ConstitutionModifier.BUDDHISM_WEAPON_CULTIVATE_SPEED);
+        if (stack.is(RUJIA)) speed += Cultivation.modifier(player, ConstitutionModifier.CONFUCIAN_WEAPON_CULTIVATE_SPEED);
         return speed;
     }
 
     private static void increaseAttack(ServerPlayer player, ItemStack stack) {
-        boolean spell = Cultivation.tizhiBoolean(player, "benmingfabaojioupanduan");
+        boolean spell = Cultivation.tizhi(player).schedule().benmingCastToggle();
         EquipmentRefining.cultivateAttack(stack, spell);
-        Cultivation.setTizhiBoolean(player, "benmingfabaojioupanduan", !spell);
+        Cultivation.setSchedule(player, s -> s.withBenmingCastToggle(!spell));
     }
 
     private static void setProgress(ServerPlayer player, BenmingProgress next) {

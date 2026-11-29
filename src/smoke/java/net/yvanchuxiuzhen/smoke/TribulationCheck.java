@@ -47,7 +47,7 @@ final class TribulationCheck extends SystemCheck {
                 Cultivation.set(player, CultivationValue.EXPERIENCE, 1000);
                 Cultivation.set(player, CultivationValue.THUNDER, 2);
                 Cultivation.set(player, CultivationValue.MERITS, 100);
-                Cultivation.setTizhiDouble(player, "ThunderSufferingAttack", -28);
+                Cultivation.setModifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.THUNDER_SUFFERING_ATTACK, -28);
             });
             return true;
         }
@@ -75,7 +75,7 @@ final class TribulationCheck extends SystemCheck {
                 cloud.setRemainingCount(1);
                 cloud.setWindupTicks(61);
                 cloud.setBoltTicks(14);
-                Cultivation.setTizhiDouble(player, "jishiqi", player.level().getDayTime());
+                Cultivation.setSchedule(player, s -> s.withTimer(player.level().getDayTime()));
             });
             return true;
         }
@@ -84,10 +84,10 @@ final class TribulationCheck extends SystemCheck {
             onServer(player -> {
                 expectTrue("真实云 tick 的落雷经战斗监听造成伤害", target.getHealth() < target.getMaxHealth());
                 expectTrue("最后一组结束后云移除，设置进阶并关闭雷劫", cloud.isRemoved()
-                        && (Cultivation.tizhiBoolean(player, "jinji") || Cultivation.get(player, CultivationValue.LEVEL_NUMBER) == 21)
+                        && (Cultivation.tizhi(player).schedule().immediateBreakthrough() || Cultivation.get(player, CultivationValue.LEVEL_NUMBER) == 21)
                         && !Cultivation.thunderOpen(player)
                         && Cultivation.get(player, CultivationValue.THUNDER_MAX) == 0);
-                Cultivation.setTizhiBoolean(player, "jinji", false);
+                Cultivation.setSchedule(player, s -> s.withImmediateBreakthrough(false));
                 target.discard();
                 target = pig(player, player.position().add(0.5, 0, 0));
                 Cultivation.setThunderOpen(player, true);

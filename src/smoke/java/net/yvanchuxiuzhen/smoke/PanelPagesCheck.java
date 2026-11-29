@@ -134,15 +134,15 @@ final class PanelPagesCheck extends SystemCheck {
             }
             case 9 -> {
                 if (!retreat(6, "02到06")) return true;
-                expect("06初始设定天数", 0, Cultivation.tizhiDouble(minecraft.player, "xiuliandaynum"));
+                expect("06初始设定天数", 0, Cultivation.tizhi(minecraft.player).schedule().retreatDays());
                 button("增加一天").onPress();
                 button("增加十天").onPress();
                 button("增加一百天").onPress();
             }
             case 10 -> {
                 if (!retreat(6, "06日数增加后")) return true;
-                onServer(player -> expect("06三个增日按钮结算", 111, Cultivation.tizhiDouble(player, "xiuliandaynum")));
-                expect("06日数同步", 111, Cultivation.tizhiDouble(minecraft.player, "xiuliandaynum"));
+                onServer(player -> expect("06三个增日按钮结算", 111, Cultivation.tizhi(player).schedule().retreatDays()));
+                expect("06日数同步", 111, Cultivation.tizhi(minecraft.player).schedule().retreatDays());
                 screenshots.take("panel-page-06.png");
                 button("减少一天").onPress();
                 button("减少十天").onPress();
@@ -150,8 +150,8 @@ final class PanelPagesCheck extends SystemCheck {
             }
             case 11 -> {
                 if (!retreat(6, "06日数减少后")) return true;
-                onServer(player -> expect("06三个减日按钮结算", 0, Cultivation.tizhiDouble(player, "xiuliandaynum")));
-                expect("06减日同步", 0, Cultivation.tizhiDouble(minecraft.player, "xiuliandaynum"));
+                onServer(player -> expect("06三个减日按钮结算", 0, Cultivation.tizhi(player).schedule().retreatDays()));
+                expect("06减日同步", 0, Cultivation.tizhi(minecraft.player).schedule().retreatDays());
                 button("观想").onPress();
             }
             case 12 -> {

@@ -19,7 +19,6 @@ import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
  */
 public final class DummyScreen extends AbstractContainerScreen<DummyMenu> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "textures/screens/murenzhuang_gui.png");
-    private static final String[] KEYS = {"attack_Def", "mana_Def", "soul_Def"};
     private static final String[] LABELS = {"物理防御基值：", "法术防御基值：", "精神防御基值："};
     private final EditBox[] boxes = new EditBox[3];
 
@@ -60,7 +59,8 @@ public final class DummyScreen extends AbstractContainerScreen<DummyMenu> {
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         for (int row = 0; row < 3; row++) {
-            guiGraphics.drawString(font, LABELS[row] + Cultivation.tizhiDouble(minecraft.player, KEYS[row]), 6, 35 + row * 36, -16777216, false);
+            guiGraphics.drawString(font, LABELS[row] + Cultivation.tizhi(minecraft.player).dummy().byIndex(row),
+                    6, 35 + row * 36, -16777216, false);
         }
     }
 }

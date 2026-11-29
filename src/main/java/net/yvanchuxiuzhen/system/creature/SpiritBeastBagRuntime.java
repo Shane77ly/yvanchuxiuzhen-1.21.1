@@ -4,7 +4,6 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -43,15 +42,6 @@ import net.yvanchuxiuzhen.system.relation.api.Relations;
 public final class SpiritBeastBagRuntime {
     private static final TagKey<Item> BAGS = ItemTags.create(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "lingshoudai"));
     private static final TagKey<Item> DYES = ItemTags.create(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "ranliao"));
-    private static final List<Stat> STATS = List.of(
-            Stat.HEALTH_MAX, Stat.HEALTH_REC, Stat.POWER_MAX, Stat.POWER_REC, Stat.SOUL_MAX, Stat.SOUL_REC,
-            Stat.ATTACK, Stat.ATTACK_DEF, Stat.MANA_ATT, Stat.MANA_DEF, Stat.SOUL_ATT, Stat.SOUL_DEF, Stat.MOVE_SPEED);
-    private static final List<String> STAT_KEYS = List.of(
-            "health_Max", "health_Rec", "power_Max", "power_Rec", "soul_Max", "soul_Rec",
-            "attack_Num", "attack_Def", "mana_Att", "mana_Def", "soul_Att", "soul_Def", "speed_number");
-    private static final List<String> RATING_KEYS = List.of(
-            "health_Max_LEVEL", "health_Rec_LEVEL", "power_Max_LEVEL", "power_Rec_LEVEL", "soul_Max_LEVEL", "soul_Rec_LEVEL",
-            "attack_Num_LEVEL", "attack_Def_LEVEL", "mana_Att_LEVEL", "mana_Def_LEVEL", "soul_Att_LEVEL", "soul_Def_LEVEL", "speed_LEVEL");
     private static final List<Item> DYE_ITEMS = List.of(Items.WHITE_DYE, Items.ORANGE_DYE, Items.MAGENTA_DYE, Items.LIGHT_BLUE_DYE,
             Items.YELLOW_DYE, Items.LIME_DYE, Items.PINK_DYE, Items.GRAY_DYE, Items.LIGHT_GRAY_DYE, Items.CYAN_DYE,
             Items.PURPLE_DYE, Items.BLUE_DYE, Items.BROWN_DYE, Items.GREEN_DYE, Items.RED_DYE, Items.BLACK_DYE);
@@ -68,8 +58,8 @@ public final class SpiritBeastBagRuntime {
             YaoshouInteractions.interact(player, animal);
             return;
         }
-        CompoundTag data = read(bag);
-        String bagUuid = data.getString("lingshoudaiuuid");
+        SpiritBeastBagData data = read(bag);
+        String bagUuid = data.bagUuid();
         String creatureUuid = CreatureData.state(event.getTarget()).bagUuid();
         if (!creatureUuid.isEmpty() && !bagUuid.equals(creatureUuid)) {
             player.displayClientMessage(Component.translatable("message." + ModId.VALUE + ".spirit_beast_bag.wrong_bag"), false);
@@ -78,7 +68,7 @@ public final class SpiritBeastBagRuntime {
         capture(player, animal, bag, data, bagUuid, creatureUuid);
     }
 
-    private static void capture(Player player, TamableAnimal animal, ItemStack bag, CompoundTag data, String bagUuid, String creatureUuid) {
+    private static void capture(Player player, TamableAnimal animal, ItemStack bag, SpiritBeastBagData data, String bagUuid, String creatureUuid) {
         if (!animal.isOwnedBy(player)) {
             player.displayClientMessage(red("not_owner"), false);
             return;
@@ -88,60 +78,56 @@ public final class SpiritBeastBagRuntime {
             String alphabet = "abcdefjhigklmnopqrstuvwxyz";
             for (int index = 0; index < 8; index++) generated.append(alphabet.charAt(Mth.nextInt(RandomSource.create(), 0, 24)));
             bagUuid = generated.toString();
-            data.putString("lingshoudaiuuid", bagUuid);
+            data = data.withBagUuid(bagUuid);
             write(bag, data);
         }
-        if (!data.getString("yaoshouid").isEmpty() && !bagUuid.equals(creatureUuid)) {
+        if (!data.creatureId().isEmpty() && !bagUuid.equals(creatureUuid)) {
             player.displayClientMessage(red("occupied"), false);
             player.displayClientMessage(Component.translatable("message." + ModId.VALUE + ".spirit_beast_bag.bag_uuid", bagUuid), false);
             player.displayClientMessage(Component.translatable("message." + ModId.VALUE + ".spirit_beast_bag.creature_uuid", creatureUuid), false);
-            player.displayClientMessage(Component.translatable("message." + ModId.VALUE + ".spirit_beast_bag.creature_id", data.getString("yaoshouid")), false);
+            player.displayClientMessage(Component.translatable("message." + ModId.VALUE + ".spirit_beast_bag.creature_id", data.creatureId()), false);
             return;
         }
-        if (data.getBoolean("yaoshoushifang")) {
-            data.putBoolean("yaoshoushifang", false);
-            write(bag, data);
-        }
-        ResourceLocation type = BuiltInRegistries.ENTITY_TYPE.getKey(animal.getType());
+        double skin = data.skin();
         if ((animal instanceof Yaoshou001Entity || animal instanceof Yaoshou002Entity)
                 && animal.getAttribute(YaoshouAttributes.SKIN).getBaseValue() >= 1) {
-            data.putDouble("yaoshoupifuxianshi", animal.getAttribute(YaoshouAttributes.SKIN).getBaseValue());
-            write(bag, data);
+            skin = animal.getAttribute(YaoshouAttributes.SKIN).getBaseValue();
         }
-        data.putDouble("entitydaxiao", animal.getAttribute(YaoshouAttributes.SIZE).getBaseValue());
-        data.putString("yaoshouid", type.toString());
-        // 来源玩家变量仅附着真实玩家，妖兽读取该能力时取得默认空团队。
-        data.putString("team", "");
-        data.putString("yaoshouname", cleanName(animal.getDisplayName().getString()));
-        data.putBoolean("yaoshouxvnfu", true);
-        data.putString("belongToMasterUUID", player.getStringUUID());
+        double size = animal.getAttribute(YaoshouAttributes.SIZE).getBaseValue();
+        ResourceLocation type = BuiltInRegistries.ENTITY_TYPE.getKey(animal.getType());
         EntityStats stats = EntityAttributes.get(animal);
-        data.putDouble("LEVELnumber", stats.level());
-        data.putString("LEVELname", stats.realmName());
-        data.putDouble("experience_Max", stats.experienceMax());
-        data.putDouble("experience", stats.experience());
-        for (int i = 0; i < STATS.size(); i++) {
-            data.putDouble(STAT_KEYS.get(i), stats.stat(STATS.get(i)));
-            data.putString(RATING_KEYS.get(i), stats.rating(STATS.get(i)));
-        }
-        data.putDouble("health_Num", animal.getHealth());
         CreatureState state = CreatureData.state(animal);
-        if (!state.character().isEmpty()) {
-            data.putString("character", state.character());
-            data.putDouble("character_def", state.characterDef());
-            data.putDouble("character_att", state.characterAtt());
-            data.putDouble("character_interval", state.characterInterval());
-            data.putDouble("character_resist", state.characterResist());
-        }
-        write(bag, data);
+        String character = state.character().isEmpty() ? data.character() : state.character();
+        double charDef = state.character().isEmpty() ? data.charDef() : state.characterDef();
+        double charAtt = state.character().isEmpty() ? data.charAtt() : state.characterAtt();
+        double charInterval = state.character().isEmpty() ? data.charInterval() : state.characterInterval();
+        double charResist = state.character().isEmpty() ? data.charResist() : state.characterResist();
+        SpiritBeastBagData captured = new SpiritBeastBagData(
+                bagUuid,
+                type.toString(),
+                cleanName(animal.getDisplayName().getString()),
+                player.getStringUUID(),
+                "",
+                false,
+                true,
+                skin,
+                size,
+                animal.getHealth(),
+                character,
+                charDef,
+                charAtt,
+                charInterval,
+                charResist,
+                stats);
+        write(bag, captured);
         animal.discard();
     }
 
     public static void release(ServerLevel level, Player player, ItemStack bag) {
-        CompoundTag data = read(bag);
-        if (player.isShiftKeyDown() || !data.getString("belongToMasterUUID").equals(player.getStringUUID())
-                || data.getBoolean("yaoshoushifang")) return;
-        ResourceLocation id = ResourceLocation.parse(data.getString("yaoshouid"));
+        SpiritBeastBagData data = read(bag);
+        if (player.isShiftKeyDown() || !data.ownerUuid().equals(player.getStringUUID())
+                || data.released()) return;
+        ResourceLocation id = ResourceLocation.parse(data.creatureId());
         Entity stored = BuiltInRegistries.ENTITY_TYPE.get(id).create(level);
         if (stored != null) {
             BlockHitResult hit = level.clip(new ClipContext(player.getEyePosition(1.0F),
@@ -161,42 +147,41 @@ public final class SpiritBeastBagRuntime {
                 living.yHeadRotO = living.getYRot();
             }
             LivingEntity living = (LivingEntity) stored;
-            if (data.getDouble("yaoshoupifuxianshi") >= 1) living.getAttribute(YaoshouAttributes.SKIN).setBaseValue(data.getDouble("yaoshoupifuxianshi"));
-            living.getAttribute(YaoshouAttributes.SIZE).setBaseValue(data.getDouble("entitydaxiao"));
+            if (data.skin() >= 1) living.getAttribute(YaoshouAttributes.SKIN).setBaseValue(data.skin());
+            living.getAttribute(YaoshouAttributes.SIZE).setBaseValue(data.size());
+            EntityStats sourceStats = data.stats();
             EntityAttributes.update(stored, current -> {
-                EntityStats updated = current.withLevel(data.getDouble("LEVELnumber"))
-                        .withRealmName(data.getString("LEVELname"))
-                        .withExperienceMax(data.getDouble("experience_Max"))
-                        .withExperience(data.getDouble("experience"));
-                for (int i = 0; i < STATS.size(); i++) {
-                    updated = updated.withStat(STATS.get(i), data.getDouble(STAT_KEYS.get(i)))
-                            .withRating(STATS.get(i), data.getString(RATING_KEYS.get(i)));
+                EntityStats updated = current.withLevel(sourceStats.level())
+                        .withRealmName(sourceStats.realmName())
+                        .withExperienceMax(sourceStats.experienceMax())
+                        .withExperience(sourceStats.experience());
+                for (Stat stat : EntityAttributes.COMBAT_STATS) {
+                    updated = updated.withStat(stat, sourceStats.stat(stat))
+                            .withRating(stat, sourceStats.rating(stat));
                 }
                 return updated;
             });
-            stored.setCustomName(Component.literal(cleanName(data.getString("yaoshouname"))));
+            stored.setCustomName(Component.literal(cleanName(data.creatureName())));
             if (stored instanceof TamableAnimal animal) animal.tame(player);
             CreatureState state = CreatureData.state(stored);
-            state.setBagUuid(data.getString("lingshoudaiuuid"));
+            state.setBagUuid(data.bagUuid());
             state.setMasterUuid(player.getStringUUID());
-            living.getAttribute(Attributes.MAX_HEALTH).setBaseValue(data.getDouble("health_Max"));
-            living.setHealth((float) data.getDouble("health_Num"));
-            living.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(data.getDouble("attack_Num"));
-            living.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(data.getDouble("speed_number"));
-            if (!data.getString("character").isEmpty()) {
-                state.setCharacter(data.getString("character"));
-                state.setCharacterDef(data.getDouble("character_def"));
-                state.setCharacterAtt(data.getDouble("character_att"));
-                state.setCharacterInterval(data.getDouble("character_interval"));
-                state.setCharacterResist(data.getDouble("character_resist"));
+            living.getAttribute(Attributes.MAX_HEALTH).setBaseValue(sourceStats.stat(Stat.HEALTH_MAX));
+            living.setHealth((float) data.health());
+            living.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(sourceStats.stat(Stat.ATTACK));
+            living.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(sourceStats.stat(Stat.MOVE_SPEED));
+            if (!data.character().isEmpty()) {
+                state.setCharacter(data.character());
+                state.setCharacterDef(data.charDef());
+                state.setCharacterAtt(data.charAtt());
+                state.setCharacterInterval(data.charInterval());
+                state.setCharacterResist(data.charResist());
             }
             if (stored instanceof Mob mob) mob.finalizeSpawn(level, level.getCurrentDifficultyAt(stored.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
-            // 来源先恢复实体字段并执行初始化，再把当前主人的阵营与友方集合交给释放实体；
-            // 否则编号妖兽的来源初始化会用自身物种队伍覆盖释放者阵营。
             Relations.shareEntityAllegiance(player, stored);
             level.addFreshEntity(stored);
         }
-        bag.set(CreatureData.SPIRIT_BEAST_BAG.get(), bag.getOrDefault(CreatureData.SPIRIT_BEAST_BAG.get(), SpiritBeastBagData.EMPTY).withReleased(true));
+        write(bag, data.withReleased(true));
     }
 
     public static void dye(Player player, SpiritBeastBagDyeMenu menu) {
@@ -239,14 +224,13 @@ public final class SpiritBeastBagRuntime {
         return stack.getOrDefault(CreatureData.SPIRIT_BEAST_BAG.get(), SpiritBeastBagData.EMPTY).bagUuid();
     }
 
-    public static CompoundTag read(ItemStack stack) {
-        return stack.getOrDefault(CreatureData.SPIRIT_BEAST_BAG.get(), SpiritBeastBagData.EMPTY).toTag();
+    public static SpiritBeastBagData read(ItemStack stack) {
+        return stack.getOrDefault(CreatureData.SPIRIT_BEAST_BAG.get(), SpiritBeastBagData.EMPTY);
     }
 
-    public static void write(ItemStack stack, CompoundTag data) {
-        SpiritBeastBagData parsed = SpiritBeastBagData.fromTag(data);
-        if (parsed.isEmpty()) stack.remove(CreatureData.SPIRIT_BEAST_BAG.get());
-        else stack.set(CreatureData.SPIRIT_BEAST_BAG.get(), parsed);
+    public static void write(ItemStack stack, SpiritBeastBagData data) {
+        if (data == null || data.isEmpty()) stack.remove(CreatureData.SPIRIT_BEAST_BAG.get());
+        else stack.set(CreatureData.SPIRIT_BEAST_BAG.get(), data);
     }
 
     private static void tell(Player player, String key, boolean darkRed) {

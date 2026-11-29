@@ -86,11 +86,11 @@ final class SkillCheck extends SystemCheck {
                 expectTrue("无法识别的承载物品得到空栈", Skills.createBook(SkillKind.SPELL, List.of("minecraft:air", "x")).isEmpty());
                 ItemStack movement = book(SkillKind.MOVEMENT,
                         "yvanchuxiuzhen:book_012 分形捉影 21 11 无 双击W时快速弹射。 20 60 20 60 1.5 0 0 0 0");
-                expect("身法参数 shenfaWjump", 1.5, Skills.book(movement).orElseThrow().number("shenfaWjump"));
+                expect("身法参数 shenfaWjump", 1.5, Skills.book(movement).orElseThrow().movement().wJump());
                 ItemStack flight = book(SkillKind.FLIGHT, "yvanchuxiuzhen:book_012 御风 5 5 无 飞行。 2 1.5 云雾");
-                expect("轻功特效", "云雾", Skills.book(flight).orElseThrow().text("flyskilltexiao"));
+                expect("轻功特效", "云雾", Skills.book(flight).orElseThrow().flight().effect());
                 ItemStack weapon = book(SkillKind.WEAPON_ART, "yvanchuxiuzhen:book_012 劈砍 5 5 无 挥剑。 剑 sword01 10");
-                expect("武器技次数上限", 10.0, Skills.book(weapon).orElseThrow().number("smanshipnumMax"));
+                expect("武器技次数上限", 10.0, Skills.book(weapon).orElseThrow().weaponArt().maxStep());
 
                 Cultivation.set(player, CultivationValue.LEVEL_NUMBER, 0);
                 Cultivation.set(player, CultivationValue.ROOT_GOLD, 0);
@@ -202,9 +202,7 @@ final class SkillCheck extends SystemCheck {
                 expect("剑类技能手持斧不能施放", 100 - cost, Cultivation.get(player, CultivationValue.POWER));
 
                 ItemStack heavySword = new ItemStack(Items.GOLDEN_SWORD);
-                EquipmentRefinement.Mutable weight = EquipmentRefinement.EMPTY.toMutable();
-                weight.putInt("weightnum", 121);
-                heavySword.set(EquipmentData.REFINEMENT.get(), weight.toImmutable());
+                heavySword.set(EquipmentData.REFINEMENT.get(), EquipmentRefinement.EMPTY.withWeightNum(121));
                 player.setItemInHand(InteractionHand.MAIN_HAND, heavySword);
                 Cultivation.set(player, CultivationValue.POWER, 100);
                 player.setData(SkillData.COOLDOWNS, SkillCooldowns.EMPTY);

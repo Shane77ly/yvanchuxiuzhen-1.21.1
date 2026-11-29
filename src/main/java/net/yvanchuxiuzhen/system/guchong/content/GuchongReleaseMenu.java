@@ -1,7 +1,6 @@
 package net.yvanchuxiuzhen.system.guchong.content;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -12,6 +11,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
 
 /** 蛊笛六格展示菜单；页码和操作提示保存在当前主手，关闭时不回收展示副本。 */
 public final class GuchongReleaseMenu extends AbstractContainerMenu {
@@ -56,13 +56,12 @@ public final class GuchongReleaseMenu extends AbstractContainerMenu {
     /** 低于1的实际页码只在取展示范围时按第一页处理，不改写主手保存的页码。 */
     public void populate(Player player) {
         ItemStack flute = player.getMainHandItem();
-        CompoundTag state = GuchongJarData.read(flute);
+        GuchongState state = GuchongJarData.read(flute).withClearedDisplayLabels();
         for (int index = 0; index < DISPLAY_SLOTS; index++) {
-            state.putString("xianshiweizhi" + index, "");
             getSlot(index).set(ItemStack.EMPTY);
         }
-        double page = state.getDouble("pagenum");
-        double start = ((page >= 1 ? page : 1) - 1) * DISPLAY_SLOTS;
+        int page = state.pageNum();
+        int start = ((page >= 1 ? page : 1) - 1) * DISPLAY_SLOTS;
         IItemHandler inventory = player.getCapability(Capabilities.ItemHandler.ENTITY, null);
         if (inventory != null) {
             int jarIndex = 0;
@@ -72,7 +71,7 @@ public final class GuchongReleaseMenu extends AbstractContainerMenu {
                 if (!jar.is(GuchongFluteRuntime.JARS)) continue;
                 if (jarIndex >= start && jarIndex < start + DISPLAY_SLOTS) {
                     getSlot(displayIndex).set(jar.copyWithCount(1));
-                    state.putString("xianshiweizhi" + displayIndex, status(GuchongJarData.read(jar).getBoolean("shifangguchong")));
+                    state = state.withDisplayLabel(displayIndex, status(GuchongJarData.read(jar).released()));
                     displayIndex++;
                 } else if (jarIndex >= start + DISPLAY_SLOTS) {
                     break;
@@ -84,12 +83,11 @@ public final class GuchongReleaseMenu extends AbstractContainerMenu {
         broadcastChanges();
     }
 
-    public void updateDisplayedJar(Player player, int selected, CompoundTag data, boolean releasing) {
+    public void updateDisplayedJar(Player player, int selected, GuchongState data, boolean releasing) {
         ItemStack display = getSlot(selected).getItem();
-        if (!display.isEmpty()) GuchongJarData.write(display, data.copy());
+        if (!display.isEmpty()) GuchongJarData.write(display, data);
         ItemStack flute = player.getMainHandItem();
-        CompoundTag state = GuchongJarData.read(flute);
-        state.putString("xianshiweizhi" + selected, status(releasing));
+        GuchongState state = GuchongJarData.read(flute).withDisplayLabel(selected, status(releasing));
         GuchongJarData.write(flute, state);
     }
 
@@ -105,9 +103,7 @@ public final class GuchongReleaseMenu extends AbstractContainerMenu {
             populate(player);
         } else {
             ItemStack flute = player.getMainHandItem();
-            CompoundTag state = GuchongJarData.read(flute);
-            state.putDouble("anniunum", button - 2);
-            GuchongJarData.write(flute, state);
+            GuchongJarData.write(flute, GuchongJarData.read(flute).withButtonNum(button - 2));
             GuchongFluteRuntime.activate(owner.serverLevel(), owner, this, button - 2);
             broadcastChanges();
         }
@@ -123,12 +119,12 @@ public final class GuchongReleaseMenu extends AbstractContainerMenu {
             }
         }
         if (count < 1) return;
-        double pages = Math.ceil(count / (double) DISPLAY_SLOTS);
+        int pages = (int) Math.ceil(count / (double) DISPLAY_SLOTS);
         ItemStack flute = player.getMainHandItem();
-        CompoundTag state = GuchongJarData.read(flute);
-        double page = state.getDouble("pagenum");
-        state.putDouble("pagenum", button == 0 ? (page < pages ? page + 1 : 1) : (page > pages ? page - 1 : pages));
-        GuchongJarData.write(flute, state);
+        GuchongState state = GuchongJarData.read(flute);
+        int page = state.pageNum();
+        int nextPage = button == 0 ? (page < pages ? page + 1 : 1) : (page > pages ? page - 1 : pages);
+        GuchongJarData.write(flute, state.withPageNum(nextPage));
     }
 
     @Override

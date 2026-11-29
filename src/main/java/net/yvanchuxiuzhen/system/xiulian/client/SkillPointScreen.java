@@ -83,7 +83,7 @@ public final class SkillPointScreen extends AbstractContainerScreen<SkillPointMe
             SkillPoint point = POINTS.get(index);
             String key = "gui02jiadian0" + (index + 1);
             double current = point == SkillPoint.HEALTH_MAX ? player.getAttributeValue(Attributes.MAX_HEALTH) : PlayerAttributes.value(player, point.stat());
-            String text = Component.translatable(key).getString() + WHOLE.format(point.amount() + Cultivation.tizhiDouble(player, point.correctionKey()))
+            String text = Component.translatable(key).getString() + WHOLE.format(point.amount() + Cultivation.modifier(player, point.correction()))
                     + Component.translatable(key + "01").getString() + WHOLE.format(current)
                     + "(" + WHOLE.format(Cultivation.get(player, point.spent())) + ")";
             graphics.drawString(font, text, 174, 176 + index * 10, -10079488, false);
