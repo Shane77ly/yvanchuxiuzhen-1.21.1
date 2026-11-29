@@ -24,6 +24,7 @@ import net.yvanchuxiuzhen.system.combat.api.DamageCategory;
 import net.yvanchuxiuzhen.system.combat.api.SpellDamage;
 import net.yvanchuxiuzhen.system.particle.api.Particles;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 import net.yvanchuxiuzhen.system.yihuo.api.Yihuo;
@@ -63,7 +64,8 @@ public final class SkillMenuActions {
     }
 
     public static void explode(ServerPlayer player) {
-        double loss = Cultivation.tizhiDouble(player, "zibaonumber") <= 0 ? 3650 : Cultivation.tizhiDouble(player, "zibaokouchu") * 3;
+        var effects = Cultivation.tizhi(player).effects();
+        double loss = effects.selfDestructCount() <= 0 ? 3650 : effects.selfDestructCost() * 3;
         if (realm(player) < 21) {
             message(player, "§4此为自爆！当您等级达到结丹期以后才可使用，造成大范围高额法术伤害，自身也会死亡，并且会额外扣除" + whole(loss / 365) + "年寿元！");
             return;
@@ -92,10 +94,10 @@ public final class SkillMenuActions {
             SkillDelays.after(delay, () -> explosionParticles(level, player));
         }
         player.closeContainer();
-        double count = Cultivation.tizhiDouble(player, "zibaonumber") + 1;
-        Cultivation.setTizhiDouble(player, "zibaonumber", count);
-        loss = count <= 1 ? 3650 : Cultivation.tizhiDouble(player, "zibaokouchu") * 3;
-        Cultivation.setTizhiDouble(player, "zibaokouchu", loss);
+        double count = Cultivation.tizhi(player).effects().selfDestructCount() + 1;
+        loss = count <= 1 ? 3650 : Cultivation.tizhi(player).effects().selfDestructCost() * 3;
+        double finalLoss = loss;
+        Cultivation.setEffects(player, e -> e.withSelfDestruct(count, finalLoss));
         Cultivation.add(player, CultivationValue.LIFETIME, -loss);
         message(player, "§4寿元额外减少" + whole(loss / 365) + "年");
         player.kill();
@@ -133,7 +135,8 @@ public final class SkillMenuActions {
     }
 
     private static double realm(ServerPlayer player) {
-        return Cultivation.get(player, CultivationValue.LEVEL_NUMBER) + Cultivation.tizhiDouble(player, "LevelNumberCorrect");
+        return Cultivation.get(player, CultivationValue.LEVEL_NUMBER)
+                + Cultivation.modifier(player, ConstitutionModifier.LEVEL_NUMBER_CORRECT);
     }
 
     private static double middleY(ServerPlayer player) {

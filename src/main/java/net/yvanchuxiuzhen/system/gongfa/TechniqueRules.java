@@ -24,6 +24,7 @@ import net.yvanchuxiuzhen.system.gongfa.api.TechniqueStudiedEvent;
 import net.yvanchuxiuzhen.system.gongfa.api.Techniques;
 import net.yvanchuxiuzhen.system.gongfa.data.GongfaData;
 import net.yvanchuxiuzhen.system.particle.api.Particles;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 import net.yvanchuxiuzhen.system.xiulian.api.MainTechnique;
@@ -170,7 +171,8 @@ public final class TechniqueRules {
     /** 闭关吸纳元气时按境界修正和四十层限制给功法经验，不检查研习者。 */
     static void onCultivationExperience(ServerPlayer player, double experience) {
         Optional<TechniqueBook> found = Techniques.main(player);
-        double cap = Cultivation.get(player, CultivationValue.LEVEL_NUMBER) + Cultivation.tizhiDouble(player, "LevelNumberCorrect");
+        double cap = Cultivation.get(player, CultivationValue.LEVEL_NUMBER)
+                + Cultivation.modifier(player, ConstitutionModifier.LEVEL_NUMBER_CORRECT);
         if (found.isPresent() && found.get().level() < cap && found.get().level() < 40) {
             addExperience(player, experience * 1.5);
         }
@@ -217,7 +219,8 @@ public final class TechniqueRules {
         double experience = book.definition().grade() * (book.level() + 1) * 2.5;
         player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.gongfa.training.progress",
                 WHOLE.format(Cultivation.get(player, CultivationValue.CULTIVATION_DAYS)), WHOLE.format(experience)), true);
-        double cap = Cultivation.get(player, CultivationValue.LEVEL_NUMBER) + Cultivation.tizhiDouble(player, "LevelNumberCorrect");
+        double cap = Cultivation.get(player, CultivationValue.LEVEL_NUMBER)
+                + Cultivation.modifier(player, ConstitutionModifier.LEVEL_NUMBER_CORRECT);
         if (book.level() < cap && book.level() < 40 && addExperience(player, experience)) {
             PlayerAttributes.recalculate(player);
         }
@@ -225,7 +228,7 @@ public final class TechniqueRules {
 
     private static void stop(ServerPlayer player, String translationKey) {
         player.displayClientMessage(Component.translatable(translationKey), false);
-        Cultivation.setTizhiString(player, "xiuliankaiguan", "");
+        Cultivation.setSchedule(player, s -> s.withSwitchMode(""));
         Cultivation.set(player, CultivationValue.CULTIVATION_DAYS, 0);
     }
 }

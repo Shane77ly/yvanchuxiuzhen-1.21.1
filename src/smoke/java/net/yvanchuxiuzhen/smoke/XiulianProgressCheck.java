@@ -52,7 +52,7 @@ final class XiulianProgressCheck extends SystemCheck {
                     expect("待吸收修为转入", 50 * Cultivation.get(player, CultivationValue.EXPERIENCE_RATE), Cultivation.get(player, CultivationValue.EXPERIENCE));
                     expect("待吸收修为清空", 0, Cultivation.get(player, CultivationValue.EXPERIENCE_STAND));
                     XiulianWorldData.get(player.server).setDailyExperience(30);
-                    Cultivation.setTizhiDouble(player, "dailyexperience", 0);
+                    Cultivation.setSchedule(player, s -> s.withDailyExperience(0));
                     Cultivation.set(player, CultivationValue.EXPERIENCE_RATE, 1);
                     experienceBefore = Cultivation.get(player, CultivationValue.EXPERIENCE);
                     Cultivation.set(player, CultivationValue.EXPERIENCE_STAND, 50);
@@ -64,13 +64,15 @@ final class XiulianProgressCheck extends SystemCheck {
                 }
                 onServer(player -> {
                     expect("每日上限截断", experienceBefore + 30, Cultivation.get(player, CultivationValue.EXPERIENCE));
-                    expect("当日已获修为", 30, Cultivation.tizhiDouble(player, "dailyexperience"));
+                    expect("当日已获修为", 30, Cultivation.tizhi(player).schedule().dailyExperience());
                     XiulianWorldData.get(player.server).setDailyExperience(0);
                     Cultivation.set(player, CultivationValue.LEVEL_NUMBER, 0);
-                    Cultivation.setTizhiDouble(player, "LevelupCorrectHealth", 3);
-                    Cultivation.setTizhiDouble(player, "LevelupCorrectManadef", 2);
-                    Cultivation.setTizhiDouble(player, "LevelupCorrectSoulatt", 4);
-                    Cultivation.setTizhiDouble(player, "LevelupCorrectSouldef", 5);
+                    Cultivation.editTizhi(player, tizhi -> {
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVELUP_CORRECT_HEALTH, 3);
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVELUP_CORRECT_MANADEF, 2);
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVELUP_CORRECT_SOUL_ATT, 4);
+                        tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVELUP_CORRECT_SOULDEF, 5);
+                    });
                     Cultivation.set(player, CultivationValue.EXPERIENCE, 1100);
                     experienceBefore = Cultivation.get(player, CultivationValue.LIFETIME);
                 });
@@ -86,11 +88,11 @@ final class XiulianProgressCheck extends SystemCheck {
                     expect("突破 新所需修为 (100 + 1 × 100) × 10 × 0.2", 400, Cultivation.get(player, CultivationValue.EXPERIENCE_MAX));
                     expect("突破 寿元 +7300", experienceBefore + 7300, Cultivation.get(player, CultivationValue.LIFETIME));
                     expect("升级修正 生命成长", 23, PlayerAttributes.baseValue(player, Stat.HEALTH_MAX));
-                    expect("升级文字 第 1 行", "进阶练气", Cultivation.tizhiString(player, "uplevelxianshi1"));
-                    expect("升级文字 第 3 行", "属性点获得：5", Cultivation.tizhiString(player, "uplevelxianshi3"));
-                    expect("升级文字 第 5 行", "§f血量上限:§a+3", Cultivation.tizhiString(player, "uplevelxianshi5"));
-                    expect("Q22 升级文字 第 9 行法术防御正向增量", " §f法术防御:§a+2", Cultivation.tizhiString(player, "uplevelxianshi9"));
-                    expect("Q22 升级文字 第 10 行神识攻防标签", "§f神识攻击:§a+4 §f神识防御:§a+5", Cultivation.tizhiString(player, "uplevelxianshi10"));
+                    expect("升级文字 第 1 行", "进阶练气", Cultivation.tizhi(player).levelUp().line(1));
+                    expect("升级文字 第 3 行", "属性点获得：5", Cultivation.tizhi(player).levelUp().line(3));
+                    expect("升级文字 第 5 行", "§f血量上限:§a+3", Cultivation.tizhi(player).levelUp().line(5));
+                    expect("Q22 升级文字 第 9 行法术防御正向增量", " §f法术防御:§a+2", Cultivation.tizhi(player).levelUp().line(9));
+                    expect("Q22 升级文字 第 10 行神识攻防标签", "§f神识攻击:§a+4 §f神识防御:§a+5", Cultivation.tizhi(player).levelUp().line(10));
                 });
             }
             case 4 -> {
@@ -140,7 +142,7 @@ final class XiulianProgressCheck extends SystemCheck {
                     Cultivation.setMainTechnique(player, new MainTechnique(true, true, "聚元功", "无", 2, 3));
                     Cultivation.set(player, CultivationValue.CULTIVATION_DAYS, 3);
                     Cultivation.set(player, CultivationValue.CULTIVATION_COOLDOWN, 0);
-                    Cultivation.setTizhiString(player, "xiuliankaiguan", "修炼");
+                    Cultivation.setSchedule(player, s -> s.withSwitchMode("修炼"));
                     experienceBefore = Cultivation.get(player, CultivationValue.LIFETIME);
                 });
             }
@@ -154,7 +156,7 @@ final class XiulianProgressCheck extends SystemCheck {
                     expect("闭关每天寿元减 1", experienceBefore - (3 - days), Cultivation.get(player, CultivationValue.LIFETIME));
                     expect("闭关冷却随天数增加", 3 - days, Cultivation.get(player, CultivationValue.CULTIVATION_COOLDOWN));
                     player.stopRiding();
-                    Cultivation.setTizhiString(player, "xiuliankaiguan", "");
+                    Cultivation.setSchedule(player, s -> s.withSwitchMode(""));
                     Cultivation.set(player, CultivationValue.CULTIVATION_DAYS, 0);
                     Cultivation.setMainTechnique(player, MainTechnique.NONE);
                 });

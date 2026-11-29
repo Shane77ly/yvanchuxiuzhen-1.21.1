@@ -47,23 +47,20 @@ public record LianqiBlueprint(String name, String nameComponentJson, String desc
     /** 转为供装备炼制消费的强类型参数快照。 */
     public EquipmentRefinement toRefinement() {
         EquipmentRefinement.Mutable target = EquipmentRefinement.mutable();
-        target.putString("tuzhiname", name);
-        if (!nameComponentJson.isEmpty()) target.putString("tuzhiname_component", nameComponentJson);
-        target.putString("fabaoid", itemId);
-        target.putString("fabaoshuoming", itemDescription);
-        if (!itemDescriptionComponentJson.isEmpty()) target.putString("fabaoshuoming_component", itemDescriptionComponentJson);
-        target.putString("fabaotype", type);
-        target.putString("item_level", levelText);
-        target.putInt("item_level_num", level);
-        if (!sourceCarrierId.isEmpty()) target.putString("belongToItemID", sourceCarrierId);
-        for (int index = 0; index < ingredients.size(); index++) {
-            Ingredient slot = ingredients.get(index);
-            String key = "cailiao0" + index;
-            if (!slot.id().isEmpty()) target.putString(key, slot.id());
-            if (!slot.name().isEmpty()) target.putString(key + "name", slot.name());
-            if (!slot.nameComponentJson().isEmpty()) target.putString(key + "name_component", slot.nameComponentJson());
-            if (slot.count() > 0) target.putInt(key + "num", slot.count());
+        target.setRecipeName(name);
+        target.setRecipeNameComponent(nameComponentJson);
+        target.setItemId(itemId);
+        target.setDescription(itemDescription);
+        target.setDescriptionComponent(itemDescriptionComponentJson);
+        target.setType(type);
+        target.setItemLevel(levelText);
+        target.setItemLevelNum(level);
+        target.setSourceCarrierId(sourceCarrierId);
+        List<EquipmentRefinement.IngredientSlot> list = new java.util.ArrayList<>(ingredients.size());
+        for (Ingredient slot : ingredients) {
+            list.add(new EquipmentRefinement.IngredientSlot(slot.id(), slot.name(), slot.nameComponentJson(), slot.count()));
         }
+        target.setRecipeIngredients(list);
         return target.toImmutable();
     }
 

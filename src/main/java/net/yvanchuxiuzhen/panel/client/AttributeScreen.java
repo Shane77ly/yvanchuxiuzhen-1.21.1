@@ -15,6 +15,7 @@ import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.client.TextureButton;
 import net.yvanchuxiuzhen.system.attribute.api.PlayerAttributes;
 import net.yvanchuxiuzhen.system.attribute.api.Stat;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 
@@ -83,11 +84,12 @@ public final class AttributeScreen extends AbstractContainerScreen<PlayerPanelMe
         graphics.drawString(font, realm + " " + player.getDisplayName().getString() + "§b(" + WHOLE.format(Cultivation.get(player, CultivationValue.EXPERIENCE))
                 + "/" + WHOLE.format(Cultivation.get(player, CultivationValue.EXPERIENCE_MAX)) + ")", 169, 162, -3368704, false);
         List<String> lines = List.of(
-                "气血：" + WHOLE.format(player.getHealth()) + "/" + WHOLE.format(player.getMaxHealth()) + recovery(player, Stat.HEALTH_REC, "HealthRestorePercentage"),
+                "气血：" + WHOLE.format(player.getHealth()) + "/" + WHOLE.format(player.getMaxHealth())
+                        + recovery(player, Stat.HEALTH_REC, ConstitutionModifier.HEALTH_RESTORE_PERCENTAGE),
                 "灵力：" + WHOLE.format(Cultivation.get(player, CultivationValue.POWER_DISPLAY)) + "/" + WHOLE.format(PlayerAttributes.value(player, Stat.POWER_MAX))
-                        + recovery(player, Stat.POWER_REC, "PowerRestorePercentage"),
+                        + recovery(player, Stat.POWER_REC, ConstitutionModifier.POWER_RESTORE_PERCENTAGE),
                 "精力：" + WHOLE.format(Cultivation.get(player, CultivationValue.SOUL_DISPLAY)) + "/" + PlayerAttributes.value(player, Stat.SOUL_MAX)
-                        + recovery(player, Stat.SOUL_REC, "JingliRestorePercentage"),
+                        + recovery(player, Stat.SOUL_REC, ConstitutionModifier.JINGLI_RESTORE_PERCENTAGE),
                 attack(player, "物理", Stat.ATTACK, Stat.ATTACK_DEF), attack(player, "法术", Stat.MANA_ATT, Stat.MANA_DEF),
                 attack(player, "精神", Stat.SOUL_ATT, Stat.SOUL_DEF), signed(Cultivation.get(player, CultivationValue.VIGOROUS), "罡气", "罡煞等分", "煞气"));
         for (int index = 0; index < lines.size(); index++) graphics.drawString(font, lines.get(index), 174, 176 + index * 10, TEXT, false);
@@ -104,8 +106,8 @@ public final class AttributeScreen extends AbstractContainerScreen<PlayerPanelMe
         }
     }
 
-    private static String recovery(Player player, Stat stat, String percentage) {
-        return "(" + PlayerAttributes.value(player, stat) + ")(" + WHOLE.format(Cultivation.tizhiDouble(player, percentage) * 100) + "%)";
+    private static String recovery(Player player, Stat stat, ConstitutionModifier percentage) {
+        return "(" + PlayerAttributes.value(player, stat) + ")(" + WHOLE.format(Cultivation.modifier(player, percentage) * 100) + "%)";
     }
 
     private static String attack(Player player, String name, Stat attack, Stat defense) {

@@ -39,20 +39,20 @@ public final class SkillMovement {
         if (book == null || !book.ownedBy(player.getUUID())) return;
         SkillMovementState state = player.getData(SkillData.MOVEMENT);
         if (input == Input.JUMP) {
-            if (book.number("shenfajumptick") > 0 && repeated(player, "JUMP")
-                    && state.cooldownTicks() <= book.number("shenfajumptickMax")) {
+            if (book.movement().jumpTick() > 0 && repeated(player, "JUMP")
+                    && state.cooldownTicks() <= book.movement().jumpTickMax()) {
                 move(player, new Vec3(0, .6, 0));
                 state = player.getData(SkillData.MOVEMENT);
-                player.setData(SkillData.MOVEMENT, state.withCooldownTicks(state.cooldownTicks() + book.number("shenfajumptick")));
+                player.setData(SkillData.MOVEMENT, state.withCooldownTicks(state.cooldownTicks() + book.movement().jumpTick()));
                 SkillFlight.cloudRing(player, 36, 10, .3, 0, .1);
             }
             return;
         }
-        double distance = book.number("shenfa" + input + "jump");
+        double distance = book.movement().directionJump(input.name());
         if (input != Input.W && distance <= 0) return;
         if (!repeated(player, input.name())) return;
         state = player.getData(SkillData.MOVEMENT);
-        if (distance > 0 && state.cooldownTicks() <= book.number("shenfatickMax")) {
+        if (distance > 0 && state.cooldownTicks() <= book.movement().tickMax()) {
             double yaw = player.getYRot() + switch (input) {
                 case W -> 0;
                 case S -> 180;
@@ -63,10 +63,10 @@ public final class SkillMovement {
             double angle = yaw * (input == Input.W ? 3.14 : Math.PI) / 180;
             move(player, new Vec3(-distance * Math.sin(angle), .4, distance * Math.cos(angle)));
             player.causeFoodExhaustion(.1f);
-            player.setData(SkillData.MOVEMENT, state.withCooldownTicks(state.cooldownTicks() + book.number("shenfatick")));
+            player.setData(SkillData.MOVEMENT, state.withCooldownTicks(state.cooldownTicks() + book.movement().tick()));
         }
-        if (input == Input.W && book.number("shenfaWspeed") > 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, (int) book.number("shenfaWspeed") - 1, false, false));
+        if (input == Input.W && book.movement().wSpeed() > 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 160, (int) book.movement().wSpeed() - 1, false, false));
         }
     }
 

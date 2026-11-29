@@ -8,6 +8,7 @@ import net.yvanchuxiuzhen.system.fulu.FuluSetup;
 import net.yvanchuxiuzhen.system.fulu.content.TalismanBeast;
 import net.yvanchuxiuzhen.system.fulu.content.TalismanProjectile;
 import net.yvanchuxiuzhen.system.fulu.data.FuluCasterState;
+import net.yvanchuxiuzhen.system.fulu.data.FuluCasterState.ActiveEffect;
 import net.yvanchuxiuzhen.system.fulu.data.FuluData;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
 
@@ -28,14 +29,14 @@ public final class NpcTalismans {
     /** 来源Npcskill0302启用持续喷火，同时增加正在生效的符箓计数。 */
     public static void activateFlameJet(Entity caster, double grade) {
         FuluCasterState state = caster.getData(FuluData.CASTER);
-        caster.setData(FuluData.CASTER, state.withEffect("02", true, grade, state.effectTick("02"))
+        caster.setData(FuluData.CASTER, state.withEffect(ActiveEffect.FLAME_JET, true, grade, state.effectTick(ActiveEffect.FLAME_JET))
                 .withActiveCount(state.activeCount() + 1));
     }
 
     /** 来源Npcskill0303只设置风压标记与品阶，不增加正在生效的符箓计数。 */
     public static void activateWindPressure(Entity caster, double grade) {
         FuluCasterState state = caster.getData(FuluData.CASTER);
-        caster.setData(FuluData.CASTER, state.withEffect("03", true, grade, state.effectTick("03")));
+        caster.setData(FuluData.CASTER, state.withEffect(ActiveEffect.WIND_PRESSURE, true, grade, state.effectTick(ActiveEffect.WIND_PRESSURE)));
     }
 
     /** 来源Npcskill0304发射穿透十的气剑；箭首刻读取并清除施放者暂存品阶。 */

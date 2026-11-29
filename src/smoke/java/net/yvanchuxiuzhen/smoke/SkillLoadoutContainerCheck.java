@@ -134,7 +134,7 @@ final class SkillLoadoutContainerCheck extends SystemCheck {
 
     private static ItemStack book(SkillKind kind, String name) {
         ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "book_006")));
-        stack.set(SkillData.SKILL.get(), new SkillBook(kind, name, 1, 1, "无", "", Optional.empty(), "",
+        stack.set(SkillData.SKILL.get(), SkillBook.fromRaw(kind, name, 1, 1, "无", "",
                 kind == SkillKind.SPELL ? Map.of("Firecolddown", 2.0) : Map.of(), Map.of()));
         return stack;
     }

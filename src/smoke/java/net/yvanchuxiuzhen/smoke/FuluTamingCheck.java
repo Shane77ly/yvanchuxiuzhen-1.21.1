@@ -175,8 +175,8 @@ final class FuluTamingCheck extends SystemCheck {
         ctrl = ModifierKeys.ctrl(player);
         alt = ModifierKeys.alt(player);
         soul = Cultivation.get(player, CultivationValue.SOUL);
-        fixed = Cultivation.tizhiDouble(player, "FuluConsumeJingli");
-        percentage = Cultivation.tizhiDouble(player, "FuluConsumeJingliPercentage");
+        fixed = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI);
+        percentage = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE);
         casterSnapshot = player.getData(FuluData.CASTER);
         controlOwnerSnapshot = player.getData(FuluData.CONTROL_OWNER);
         player.setGameMode(GameType.SURVIVAL);
@@ -194,8 +194,8 @@ final class FuluTamingCheck extends SystemCheck {
         player.setYBodyRot(0);
         PlayerAttributes.setContribution(player, "smoke:fulu18", new Contribution(Layer.BASE, Map.of(Stat.SOUL_MAX, 1000.0)));
         Cultivation.editTizhi(player, data -> {
-            data.setNumber("FuluConsumeJingli", 0);
-            data.setNumber("FuluConsumeJingliPercentage", 0);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI, 0);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, 0);
         });
         ItemStack talisman = new ItemStack(BuiltInRegistries.ITEM.get(id("itemfulu_18")), 3);
         Fulu.setTalisman(talisman, new TalismanInstance(2, "", 0, 0));
@@ -364,8 +364,8 @@ final class FuluTamingCheck extends SystemCheck {
         PlayerAttributes.clearContribution(player, "smoke:fulu18");
         Cultivation.set(player, CultivationValue.SOUL, soul);
         Cultivation.editTizhi(player, data -> {
-            data.setNumber("FuluConsumeJingli", fixed);
-            data.setNumber("FuluConsumeJingliPercentage", percentage);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI, fixed);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, percentage);
         });
         player.setData(FuluData.CASTER, casterSnapshot);
         player.setData(FuluData.CONTROL_OWNER, controlOwnerSnapshot);

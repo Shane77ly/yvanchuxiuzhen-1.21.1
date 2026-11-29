@@ -27,6 +27,7 @@ import net.yvanchuxiuzhen.system.combat.api.Enchants;
 import net.yvanchuxiuzhen.system.combat.api.LethalDamageEvent;
 import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 
 /**
@@ -133,13 +134,13 @@ public final class HurtStage {
         double resistance;
         if (victim instanceof Player player) {
             defense = PlayerAttributes.baseValue(player, Stat.ATTACK_DEF);
-            resistance = Cultivation.tizhiDouble(player, "AttackDefCorrectPercentage") + 1;
+            resistance = Cultivation.modifier(player, ConstitutionModifier.ATTACK_DEF_CORRECT_PERCENTAGE) + 1;
         } else {
             defense = EntityAttributes.stat(victim, Stat.ATTACK_DEF);
             resistance = 1;
         }
         double attackScale = attacker instanceof Player attackerPlayer
-                ? Cultivation.tizhiDouble(attackerPlayer, "AttackAttCorrectPercentage") + 1
+                ? Cultivation.modifier(attackerPlayer, ConstitutionModifier.ATTACK_ATT_CORRECT_PERCENTAGE) + 1
                 : 1;
         int pojia = attacker instanceof LivingEntity living ? Enchants.mainHand(living, Enchants.key("pojia")) : 0;
         double breakArmor = Math.max(0, 1 - pojia * 0.1);

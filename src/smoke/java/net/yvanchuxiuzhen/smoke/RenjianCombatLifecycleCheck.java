@@ -27,7 +27,6 @@ import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 /** 可控的原版怪物近战、战斗恢复中断与同档重进；不写入战斗记分板。 */
 final class RenjianCombatLifecycleCheck extends SystemCheck {
     private static final BlockPos ARENA = new BlockPos(8, 180, 8);
-    private static final String POWER_RESTORE = "PowerRestorePercentage";
     private final BooleanSupplier readyToExit;
     private final Runnable recordBeforeSave;
     private UUID playerId;
@@ -116,7 +115,7 @@ final class RenjianCombatLifecycleCheck extends SystemCheck {
                 onServer(player -> {
                     expect("重开战斗终点服务端记分", 0, sample(player).active());
                     expect("重开战斗终点服务端计数", 0, sample(player).count());
-                    Cultivation.setTizhiDouble(player, POWER_RESTORE, 0);
+                    Cultivation.setModifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POWER_RESTORE_PERCENTAGE, 0);
                 });
                 stop(null);
             }
@@ -160,7 +159,7 @@ final class RenjianCombatLifecycleCheck extends SystemCheck {
         expect("受击前为凡人", 0, Cultivation.get(player, CultivationValue.LEVEL_NUMBER));
         expect("受击前战斗已消退", 0, sample(player).active());
         // 只提供非零且不触碰上限的恢复样本，恢复本身仍由每秒例程执行。
-        Cultivation.setTizhiDouble(player, POWER_RESTORE, 0.01);
+        Cultivation.setModifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.POWER_RESTORE_PERCENTAGE, 0.01);
         Cultivation.set(player, CultivationValue.POWER, 0);
         player.setHealth(player.getMaxHealth());
         float health = player.getHealth();
@@ -219,7 +218,7 @@ final class RenjianCombatLifecycleCheck extends SystemCheck {
 
     private static Sample sample(ServerPlayer player) {
         return new Sample(score(player, "zdztbegin"), score(player, "zdzttick"), player.getLastHurtByMobTimestamp(),
-                Cultivation.get(player, CultivationValue.POWER), Cultivation.tizhiDouble(player, "jishiqi"));
+                Cultivation.get(player, CultivationValue.POWER), Cultivation.tizhi(player).schedule().timer());
     }
 
     private static int score(Player player, String name) {

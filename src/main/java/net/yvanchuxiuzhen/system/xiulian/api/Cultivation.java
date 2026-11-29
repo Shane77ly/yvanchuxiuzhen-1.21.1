@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -71,7 +72,7 @@ public final class Cultivation {
             data.set(text, text.initial());
         }
         data.setThunderOpen(false);
-        double extraLocks = data.tizhi().number("liftlockewai");
+        double extraLocks = data.tizhi().locks().extraLocks();
         data.set(CultivationValue.LIFTLOCK, 1 + extraLocks);
         data.growth().keySet().removeAll(REINCARNATION_GROWTH);
         PlayerAttributes.setContribution(player, GROWTH_SOURCE, new Contribution(Layer.BASE, data.growth()));
@@ -89,7 +90,7 @@ public final class Cultivation {
         }
         ConstitutionState tizhi = data.tizhi();
         tizhi.clear();
-        tizhi.setNumber("liftlockewai", extraLocks);
+        tizhi.setLocks(tizhi.locks().withExtraLocks(extraLocks));
         player.syncData(XiulianAttachments.CULTIVATION);
         BirthSelection.openAfterReincarnation(player);
     }
@@ -172,41 +173,63 @@ public final class Cultivation {
         player.syncData(XiulianAttachments.CULTIVATION);
     }
 
-    /**
-     * 体质与修正值（来源 {@code tizhiitem} 的标签，键见 {@code docs/systems/xiulian/ledger/tizhiitem_keys.csv}）。
-     * 其他系统读取修正值（如 {@code GoldAttCorrectPercentage}）与写入自己的键都经这里。
-     */
-    public static double tizhiDouble(Player player, String key) {
-        return player.getData(XiulianAttachments.CULTIVATION).tizhi().number(key);
+    /** 只读或内部同步用途的体质强类型档案；外部系统修改请用 {@link #editTizhi} 或对应强类型写操作。 */
+    public static ConstitutionState tizhi(Player player) {
+        return player.getData(XiulianAttachments.CULTIVATION).tizhi();
     }
 
-    public static void setTizhiDouble(ServerPlayer player, String key, double value) {
-        player.getData(XiulianAttachments.CULTIVATION).tizhi().setNumber(key, value);
-        player.syncData(XiulianAttachments.CULTIVATION);
-    }
-
-    public static boolean tizhiBoolean(Player player, String key) {
-        return player.getData(XiulianAttachments.CULTIVATION).tizhi().flag(key);
-    }
-
-    public static void setTizhiBoolean(ServerPlayer player, String key, boolean value) {
-        player.getData(XiulianAttachments.CULTIVATION).tizhi().setFlag(key, value);
-        player.syncData(XiulianAttachments.CULTIVATION);
-    }
-
-    /** 在同一次同步内修改体质键值表的多个键；用于逐刻推进计数的持续效果，避免每个键各发一次同步。 */
+    /** 在同一次同步内修改体质强类型状态的多个字段；写入后同步给本人。 */
     public static void editTizhi(ServerPlayer player, Consumer<ConstitutionState> edit) {
         edit.accept(player.getData(XiulianAttachments.CULTIVATION).tizhi());
         player.syncData(XiulianAttachments.CULTIVATION);
     }
 
-    public static String tizhiString(Player player, String key) {
-        return player.getData(XiulianAttachments.CULTIVATION).tizhi().text(key);
+    public static double modifier(Player player, ConstitutionModifier modifier) {
+        return tizhi(player).modifier(modifier);
     }
 
-    public static void setTizhiString(ServerPlayer player, String key, String value) {
-        player.getData(XiulianAttachments.CULTIVATION).tizhi().setText(key, value);
-        player.syncData(XiulianAttachments.CULTIVATION);
+    public static void setModifier(ServerPlayer player, ConstitutionModifier modifier, double value) {
+        editTizhi(player, tizhi -> tizhi.setModifier(modifier, value));
+    }
+
+    public static void addModifier(ServerPlayer player, ConstitutionModifier modifier, double delta) {
+        editTizhi(player, tizhi -> tizhi.addModifier(modifier, delta));
+    }
+
+    public static boolean hasConstitution(Player player, int id) {
+        return tizhi(player).hasConstitution(id);
+    }
+
+    public static void setConstitutionOpened(ServerPlayer player, int id, boolean opened) {
+        editTizhi(player, tizhi -> tizhi.setConstitutionOpened(id, opened));
+    }
+
+    public static ConstitutionState.ElementKillCount killStats(Player player, KillElement element) {
+        return tizhi(player).killStats(element);
+    }
+
+    public static void recordKillStats(ServerPlayer player, KillElement element, double killDelta, double pointsDelta) {
+        editTizhi(player, tizhi -> tizhi.addKillStats(element, killDelta, pointsDelta));
+    }
+
+    public static void setKillStats(ServerPlayer player, KillElement element, double kills, double points) {
+        editTizhi(player, tizhi -> tizhi.setKillStats(element, kills, points));
+    }
+
+    public static void setSchedule(ServerPlayer player, UnaryOperator<ConstitutionState.CultivationSchedule> updater) {
+        editTizhi(player, tizhi -> tizhi.setSchedule(updater.apply(tizhi.schedule())));
+    }
+
+    public static void setEffects(ServerPlayer player, UnaryOperator<ConstitutionState.RuntimeEffects> updater) {
+        editTizhi(player, tizhi -> tizhi.setEffects(updater.apply(tizhi.effects())));
+    }
+
+    public static void setMovement(ServerPlayer player, UnaryOperator<ConstitutionState.MovementFlight> updater) {
+        editTizhi(player, tizhi -> tizhi.setMovement(updater.apply(tizhi.movement())));
+    }
+
+    public static void setLocks(ServerPlayer player, UnaryOperator<ConstitutionState.BirthLocks> updater) {
+        editTizhi(player, tizhi -> tizhi.setLocks(updater.apply(tizhi.locks())));
     }
 
     /** 主修功法信息，由 gongfa 在功法栏变化、功法升级与登录时提交。 */

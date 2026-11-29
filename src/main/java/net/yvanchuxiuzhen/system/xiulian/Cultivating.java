@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.yvanchuxiuzhen.platform.ModId;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationExperienceEvent;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
@@ -55,17 +56,18 @@ final class Cultivating {
         }
         MainTechnique technique = Cultivation.mainTechnique(player);
         double cooldown = Cultivation.get(player, CultivationValue.CULTIVATION_COOLDOWN);
+        double extraThreshold = Cultivation.modifier(player, ConstitutionModifier.XIULIAN_COLD_SHANGXIAN_CORRECT);
         if (technique.present() && player.isPassenger() && cooldown < 100) {
             cultivate(player, technique);
         } else if (!technique.present()) {
             removeCultivationEffects(player);
             stop(player, "结束修炼");
-        } else if (cooldown >= 100 + Cultivation.tizhiDouble(player, "XiulianColdShangxianCorrect")) {
+        } else if (cooldown >= 100 + extraThreshold) {
             BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, CULTIVATION_SURGE_EFFECT))
                     .ifPresent(effect -> player.addEffect(new MobEffectInstance(effect, 2400, 1)));
             player.displayClientMessage(Component.literal("你感到心湖泛起汹涌的力量，让你无法进入修炼状态，不如趁着力量上涌时外出游历一番。"), false);
-            player.displayClientMessage(Component.literal("【" + (cooldown - (100 + Cultivation.tizhiDouble(player, "XiulianColdShangxianCorrect"))) * 15 + "秒】"), false);
-            Cultivation.setTizhiString(player, "xiuliankaiguan", "");
+            player.displayClientMessage(Component.literal("【" + (cooldown - (100 + extraThreshold)) * 15 + "秒】"), false);
+            Cultivation.setSchedule(player, s -> s.withSwitchMode(""));
             Cultivation.set(player, CultivationValue.CULTIVATION_DAYS, 0);
         } else {
             stop(player, "结束修炼");
@@ -124,11 +126,13 @@ final class Cultivating {
                 extra = grade * 4;
             }
         }
-        if (Cultivation.tizhiDouble(player, "Xiuliansudu") != 0) {
-            extra += Cultivation.tizhiDouble(player, "Xiuliansudu");
+        double speedFlat = Cultivation.modifier(player, ConstitutionModifier.XIULIANSUDU);
+        if (speedFlat != 0) {
+            extra += speedFlat;
         }
-        if (Cultivation.tizhiDouble(player, "XiuliansuduPercentage") != 0) {
-            extra += Cultivation.tizhiDouble(player, "XiuliansuduPercentage") * Cultivation.get(player, CultivationValue.EXPERIENCE_MAX);
+        double speedPct = Cultivation.modifier(player, ConstitutionModifier.XIULIANSUDU_PERCENTAGE);
+        if (speedPct != 0) {
+            extra += speedPct * Cultivation.get(player, CultivationValue.EXPERIENCE_MAX);
         }
         String days = WHOLE.format(Cultivation.get(player, CultivationValue.CULTIVATION_DAYS));
         player.displayClientMessage(Component.literal("§f距离出关" + days + "天（§b吸纳天地元气" + WHOLE.format(gained)
@@ -182,7 +186,7 @@ final class Cultivating {
 
     private static void stop(ServerPlayer player, String message) {
         player.displayClientMessage(Component.literal(message), false);
-        Cultivation.setTizhiString(player, "xiuliankaiguan", "");
+        Cultivation.setSchedule(player, s -> s.withSwitchMode(""));
         Cultivation.set(player, CultivationValue.CULTIVATION_DAYS, 0);
     }
 }

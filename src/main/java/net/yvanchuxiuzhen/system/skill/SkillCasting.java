@@ -26,6 +26,7 @@ import net.yvanchuxiuzhen.system.skill.api.WeaponStatEvent;
 import net.yvanchuxiuzhen.system.skill.data.SkillCooldowns;
 import net.yvanchuxiuzhen.system.skill.data.SkillData;
 import net.yvanchuxiuzhen.system.skill.data.SkillState;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 
@@ -119,11 +120,11 @@ public final class SkillCasting {
     private static double cost(Player player, ItemStack held, SkillBook book) {
         WeaponStatEvent weapon = NeoForge.EVENT_BUS.post(new WeaponStatEvent(held, "mana_Att"));
         double cost = (PlayerAttributes.baseValue(player, Stat.MANA_ATT) + weapon.total()) * book.consumption();
-        double fixed = Cultivation.tizhiDouble(player, "SkillConsumePower");
+        double fixed = Cultivation.modifier(player, ConstitutionModifier.SKILL_CONSUME_POWER);
         if (fixed != 0) {
             cost += fixed;
         }
-        double percentage = Cultivation.tizhiDouble(player, "SkillConsumePowerPercentage");
+        double percentage = Cultivation.modifier(player, ConstitutionModifier.SKILL_CONSUME_POWER_PERCENTAGE);
         if (percentage != 0) {
             cost *= percentage + 1;
         }
@@ -160,9 +161,9 @@ public final class SkillCasting {
      */
     private static void accumulateCooldowns(ServerPlayer player, SkillBook book) {
         double reduction = PlayerAttributes.value(player, Stat.COOLDOWN_REDUCTION);
-        double fixed = Cultivation.tizhiDouble(player, "ColddownCorrect");
-        double percentage = Cultivation.tizhiDouble(player, "ColddownCorrectPercentage");
-        double skillPercentage = Cultivation.tizhiDouble(player, "SkillColdCorrectPercentage");
+        double fixed = Cultivation.modifier(player, ConstitutionModifier.COLDDOWN_CORRECT);
+        double percentage = Cultivation.modifier(player, ConstitutionModifier.COLDDOWN_CORRECT_PERCENTAGE);
+        double skillPercentage = Cultivation.modifier(player, ConstitutionModifier.SKILL_COLD_CORRECT_PERCENTAGE);
         SkillCooldowns cooldowns = player.getData(SkillData.COOLDOWNS);
         boolean recover = false;
         for (SkillElement element : SkillElement.values()) {
@@ -197,27 +198,27 @@ public final class SkillCasting {
 
     /** 缩短冷却后的体质恢复：生命、灵力、神识的固定值与占上限百分比。 */
     private static void recover(ServerPlayer player) {
-        double health = Cultivation.tizhiDouble(player, "SkillRestoreHealth");
+        double health = Cultivation.modifier(player, ConstitutionModifier.SKILL_RESTORE_HEALTH);
         if (health != 0) {
             player.setHealth((float) (player.getHealth() + health));
         }
-        double healthPercentage = Cultivation.tizhiDouble(player, "SkillRestoreHealthPercentage");
+        double healthPercentage = Cultivation.modifier(player, ConstitutionModifier.SKILL_RESTORE_HEALTH_PERCENTAGE);
         if (healthPercentage != 0) {
             player.setHealth((float) (player.getHealth() + player.getMaxHealth() * healthPercentage));
         }
-        double power = Cultivation.tizhiDouble(player, "SkillRestorePower");
+        double power = Cultivation.modifier(player, ConstitutionModifier.SKILL_RESTORE_POWER);
         if (power != 0) {
             Cultivation.add(player, CultivationValue.POWER, power);
         }
-        double powerPercentage = Cultivation.tizhiDouble(player, "SkillRestorePowerPercentage");
+        double powerPercentage = Cultivation.modifier(player, ConstitutionModifier.SKILL_RESTORE_POWER_PERCENTAGE);
         if (powerPercentage != 0) {
             Cultivation.add(player, CultivationValue.POWER, PlayerAttributes.value(player, Stat.POWER_MAX) * powerPercentage);
         }
-        double soul = Cultivation.tizhiDouble(player, "SkillRestoreJingli");
+        double soul = Cultivation.modifier(player, ConstitutionModifier.SKILL_RESTORE_JINGLI);
         if (soul != 0) {
             Cultivation.add(player, CultivationValue.SOUL, soul);
         }
-        double soulPercentage = Cultivation.tizhiDouble(player, "SkillRestoreJingliPercentage");
+        double soulPercentage = Cultivation.modifier(player, ConstitutionModifier.SKILL_RESTORE_JINGLI_PERCENTAGE);
         if (soulPercentage != 0) {
             Cultivation.add(player, CultivationValue.SOUL, PlayerAttributes.value(player, Stat.SOUL_MAX) * soulPercentage);
         }

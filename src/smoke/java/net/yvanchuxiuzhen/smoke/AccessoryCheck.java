@@ -58,6 +58,7 @@ import net.yvanchuxiuzhen.system.skill.api.Skills;
 import net.yvanchuxiuzhen.system.skill.api.WeaponStatEvent;
 import net.yvanchuxiuzhen.system.skill.data.SkillData;
 import net.yvanchuxiuzhen.system.skill.data.SkillState;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 import net.yvanchuxiuzhen.system.xiulian.content.DantianMenu;
@@ -67,9 +68,8 @@ import net.yvanchuxiuzhen.system.xiulian.network.XiulianButtonPayload;
 final class AccessoryCheck extends SystemCheck {
     private static final String CONTRIBUTION = "smoke:accessories";
     private static final CultivationValue[] VALUES = {CultivationValue.POWER, CultivationValue.SOUL, CultivationValue.POWER_DISPLAY, CultivationValue.SOUL_DISPLAY};
-    private static final String[] TIZHI = {"flyxiaohaotick", "lvekongspeed", "superjet"};
     private final double[] oldValues = new double[VALUES.length];
-    private final double[] oldTizhi = new double[TIZHI.length];
+    private ConstitutionState.MovementFlight oldMovement;
     private final List<ItemStack> inventory = new ArrayList<>();
     private final List<ItemStack> products = new ArrayList<>();
     private final Screenshots screenshots;
@@ -78,7 +78,6 @@ final class AccessoryCheck extends SystemCheck {
     private GameType gameMode;
     private int page;
     private int entered = -1;
-    private boolean gliding;
     private BlockPos chest;
     private BlockPos jewelryPos;
     private BlockState jewelryState;
@@ -138,7 +137,7 @@ final class AccessoryCheck extends SystemCheck {
                         && near(PlayerAttributes.value(p, Stat.COOLDOWN_REDUCTION), .06));
                 p.setGameMode(GameType.SURVIVAL);
                 Cultivation.set(p, CultivationValue.POWER, 100);
-                Cultivation.setTizhiDouble(p, "flyxiaohaotick", 19);
+                Cultivation.setMovement(p, m -> m.withFlyDrainTick(19));
                 Skills.setFlying(p, true);
                 SkillFlight.tick(p);
                 expectTrue("已保存四槽合计飞行7级，单次12灵力扣费降为7.8", NeoForge.EVENT_BUS.post(new FlightEnchantmentEvent(p)).levels() == 7
@@ -319,16 +318,14 @@ final class AccessoryCheck extends SystemCheck {
         skill = Skills.state(p);
         gameMode = p.gameMode.getGameModeForPlayer();
         for (int i = 0; i < VALUES.length; i++) oldValues[i] = Cultivation.get(p, VALUES[i]);
-        for (int i = 0; i < TIZHI.length; i++) oldTizhi[i] = Cultivation.tizhiDouble(p, TIZHI[i]);
-        gliding = Cultivation.tizhiBoolean(p, "lvekong");
+        oldMovement = Cultivation.tizhi(p).movement();
         for (int i = 0; i < p.getInventory().getContainerSize(); i++) inventory.add(p.getInventory().getItem(i).copy());
         p.getInventory().clearContent();
         p.setData(EquipmentData.ACCESSORIES, new AccessoryData());
         p.setData(PanelNavigation.PAGE, 0);
         p.setData(SkillData.STATE, SkillState.EMPTY);
         PlayerAttributes.setContribution(p, CONTRIBUTION, new Contribution(Layer.BASE, Map.of(Stat.POWER_MAX, 1000.0)));
-        for (String key : TIZHI) Cultivation.setTizhiDouble(p, key, 0);
-        Cultivation.setTizhiBoolean(p, "lvekong", false);
+        Cultivation.setMovement(p, m -> m.withFlyDrainTick(0).withSwoop(m.swoopActive(), 0, 0).withAirStep(false));
         products.add(product(p, "YVANCHUXIUZHEN:HEADORNAMENTS_01 无 无 头饰 上品 2.8 health_Max double 5.5 yvanchuxiuzhen flying 2 yvanchuxiuzhen colddown 3"));
         products.add(product(p, "yvanchuxiuzhen:necklaceornaments_01 项坠 无 项坠 中品 3 power_Max double 6.25 mana_Att double 17.5 custom_key char 保留"));
         products.add(product(p, "yvanchuxiuzhen:handornaments_01 手饰 无 手饰 下品 1 health_Rec double .25 yvanchuxiuzhen flying 4 yvanchuxiuzhen colddown 1"));
@@ -428,8 +425,9 @@ final class AccessoryCheck extends SystemCheck {
         p.getInventory().clearContent();
         for (int i = 0; i < inventory.size(); i++) p.getInventory().setItem(i, inventory.get(i));
         for (int i = 0; i < VALUES.length; i++) Cultivation.set(p, VALUES[i], oldValues[i]);
-        for (int i = 0; i < TIZHI.length; i++) Cultivation.setTizhiDouble(p, TIZHI[i], oldTizhi[i]);
-        Cultivation.setTizhiBoolean(p, "lvekong", gliding);
+        Cultivation.setMovement(p, m -> m.withFlyDrainTick(oldMovement.flyDrainTick())
+                .withSwoop(m.swoopActive(), oldMovement.swoopSpeed(), oldMovement.superJet())
+                .withAirStep(oldMovement.airStep()));
         PlayerAttributes.clearContribution(p, CONTRIBUTION);
         p.inventoryMenu.broadcastChanges();
     }

@@ -1,7 +1,6 @@
 package net.yvanchuxiuzhen.system.guchong.content;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -11,6 +10,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
 
 /** 三档蛊罐菜单：开启重建临时虫槽，关闭时按来源写入当前主手蛊罐。 */
 public final class TaoguanMenu extends AbstractContainerMenu {
@@ -35,7 +35,7 @@ public final class TaoguanMenu extends AbstractContainerMenu {
         }
         for (int column = 0; column < 9; column++) addSlot(new Slot(inventory, column, 8 + column * 18, 142));
         if (!inventory.player.level().isClientSide()) {
-            CompoundTag jar = GuchongJarData.read(inventory.player.getMainHandItem());
+            GuchongState jar = GuchongJarData.read(inventory.player.getMainHandItem());
             for (int slot = 0; slot < TaoguanItem.capacity(TaoguanItem.grade(inventory.player.getMainHandItem())); slot++) {
                 ItemStack insect = GuchongJarData.unpack(jar, slot, true);
                 if (!insect.isEmpty()) slots.get(slot).set(insect);
@@ -53,8 +53,8 @@ public final class TaoguanMenu extends AbstractContainerMenu {
         ItemStack jar = player.getMainHandItem();
         int capacity = TaoguanItem.capacity(TaoguanItem.grade(jar));
         if (capacity == 0) return;
-        CompoundTag data = GuchongJarData.read(jar);
-        for (int slot = 0; slot < capacity; slot++) GuchongJarData.pack(slots.get(slot).getItem(), data, slot, false);
+        GuchongState data = GuchongJarData.read(jar);
+        for (int slot = 0; slot < capacity; slot++) data = GuchongJarData.pack(slots.get(slot).getItem(), data, slot, false);
         GuchongJarData.write(jar, data);
     }
 

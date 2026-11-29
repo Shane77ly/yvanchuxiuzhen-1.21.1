@@ -3,7 +3,6 @@ package net.yvanchuxiuzhen.system.guchong.client;
 import java.text.DecimalFormat;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
@@ -14,7 +13,10 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.yvanchuxiuzhen.platform.client.AnimatedEntityRenderer;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
+import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.guchong.GuchongSetup;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.entity.GuchongCreatures;
 import net.yvanchuxiuzhen.system.guchong.entity.Guchong05Entity;
 import net.yvanchuxiuzhen.system.guchong.entity.GuchongEntity;
@@ -58,22 +60,22 @@ public final class GuchongClientSetup {
             return;
         }
         int capacity = TaoguanItem.capacity(TaoguanItem.grade(stack));
-        CompoundTag data = GuchongJarData.read(stack);
+        GuchongState data = GuchongJarData.read(stack);
         List<Component> lines = event.getToolTip();
-        if (data.getBoolean("shifangguchong")) {
+        if (data.released()) {
             lines.add(Component.literal("§e待收回"));
         }
         String viewer = event.getEntity().getStringUUID();
         for (int slot = 0; slot < capacity; slot++) {
-            String suffix = Integer.toString(slot);
-            String name = data.getString("guchongname" + suffix);
+            SlotEntry entry = data.slot(slot);
+            String name = entry.insectName();
             if (!name.isEmpty()) {
-                String prefix = !data.getString("belongToMasterUUID" + suffix).equals(viewer) ? "§4*" : "";
-                lines.add(Component.literal(prefix + "§6" + name + "§b" + data.getString("LEVELname" + suffix)
-                        + "§f血量（" + WHOLE.format(data.getDouble("health_Num" + suffix)) + "/"
-                        + WHOLE.format(data.getDouble("health_Max" + suffix)) + "）修为（"
-                        + WHOLE.format(data.getDouble("experience" + suffix)) + "/"
-                        + WHOLE.format(data.getDouble("experience_Max" + suffix)) + "）"));
+                String prefix = !entry.ownerUuid().equals(viewer) ? "§4*" : "";
+                lines.add(Component.literal(prefix + "§6" + name + "§b" + entry.stats().realmName()
+                        + "§f血量（" + WHOLE.format(entry.health()) + "/"
+                        + WHOLE.format(entry.stats().stat(Stat.HEALTH_MAX)) + "）修为（"
+                        + WHOLE.format(entry.stats().experience()) + "/"
+                        + WHOLE.format(entry.stats().experienceMax()) + "）"));
             } else {
                 lines.add(Component.literal("§f空"));
             }

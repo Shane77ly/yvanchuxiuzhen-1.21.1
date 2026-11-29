@@ -106,8 +106,8 @@ public final class TreasureRewards {
                 yield applyCount(stack, technique.count(), random);
             }
             case SkillReward skill -> {
-                SkillBook book = new SkillBook(skill.skillKind(), skill.name(), skill.grade(), skill.level(),
-                        skill.body(), skill.intro(), Optional.empty(), "", skill.numbers(), skill.texts());
+                SkillBook book = SkillBook.fromRaw(skill.skillKind(), skill.name(), skill.grade(), skill.level(),
+                        skill.body(), skill.intro(), skill.numbers(), skill.texts());
                 ItemStack stack = Skills.createBook(BuiltInRegistries.ITEM.get(skill.item()), book);
                 yield applyCount(stack, skill.count(), random);
             }

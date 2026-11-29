@@ -171,11 +171,11 @@ final class MaterialUnlockCheck extends SystemCheck {
                 MaterialAnalysis.CODEC.encodeStart(NbtOps.INSTANCE, unlocked).getOrThrow()).getOrThrow());
         MaterialRevealedEntry originalEntry = new MaterialRevealedEntry("prior", "old", true, "原介绍");
         MaterialRevealedEntry trailing = new MaterialRevealedEntry("minecraft", "mending", true, "尾项");
-        MaterialAnalysis originalData = new MaterialAnalysis(Map.of(ITEM, 2), Map.of(ITEM, 2),
-                Map.of(ITEM, List.of(originalEntry, trailing)), List.of("existing"), true);
+        MaterialAnalysis originalData = new MaterialAnalysis(Map.of(ITEM,
+                new MaterialAnalysis.ItemProgress(2, 2, List.of(originalEntry, trailing))), List.of("existing"), true);
         MaterialAnalysis replaced = originalData.unlock(definition(List.of(new MaterialDefinition.Entry("attribute", "healthnum", "4"))));
         expect("覆盖定义同时保留来源残留前缀附魔与尾项", List.of(
-                new MaterialRevealedEntry("prior", "healthnum", true, "增加4点"), trailing), replaced.revealed().get(ITEM));
+                new MaterialRevealedEntry("prior", "healthnum", true, "增加4点"), trailing), replaced.item(ITEM).revealed());
         expectTrue("覆盖定义重写进度且保留已有全局标记", replaced.progress(ITEM) == 1 && replaced.maximum(ITEM) == 1
                 && replaced.specialTraits().equals(List.of("existing")) && replaced.yihuoInitialized());
         expect("解锁生成新值且不修改原记录", originalEntry, originalData.revealed(ITEM).getFirst());

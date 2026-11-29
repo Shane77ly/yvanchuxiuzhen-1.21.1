@@ -37,6 +37,7 @@ import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.creature.CreatureSetup;
 import net.yvanchuxiuzhen.system.creature.SpiritBeastBagRuntime;
+import net.yvanchuxiuzhen.system.creature.api.SpiritBeastBagData;
 import net.yvanchuxiuzhen.system.creature.client.SpiritBeastBagDyeScreen;
 import net.yvanchuxiuzhen.system.creature.content.SpiritBeastBagDyeMenu;
 import net.yvanchuxiuzhen.system.creature.content.SpiritBeastDyeToolInventory;
@@ -60,7 +61,7 @@ final class SpiritBeastBagCheck extends SystemCheck {
     private final List<ItemStack> inventory = new ArrayList<>();
     private final List<UUID> entities = new ArrayList<>();
     private final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
-    private final CompoundTag expectedFields = specimenFields();
+    private SpiritBeastBagData expectedFields = specimenFields();
     private int executed = -1;
     private Vec3 originalPosition;
     private float yaw;
@@ -175,9 +176,8 @@ final class SpiritBeastBagCheck extends SystemCheck {
         CreatureData.state(active).setBagUuid("");
 
         ItemStack occupied = item("lingshoudai_02");
-        CompoundTag occupiedData = new CompoundTag();
-        occupiedData.putString("lingshoudaiuuid", "occupied_bag");
-        occupiedData.putString("yaoshouid", ModId.VALUE + ":yaoshou_002");
+        SpiritBeastBagData occupiedData = new SpiritBeastBagData(
+                "occupied_bag", ModId.VALUE + ":yaoshou_002", "", "", "", false, false, 0, 0, 0, "", 0, 0, 0, 0, EntityStats.EMPTY);
         SpiritBeastBagRuntime.write(occupied, occupiedData);
         player.setItemInHand(InteractionHand.MAIN_HAND, occupied);
         capture(player, active);
@@ -198,19 +198,18 @@ final class SpiritBeastBagCheck extends SystemCheck {
         empty.set(DataComponents.CUSTOM_NAME, Component.literal("[灵兽样本]"));
         player.setItemInHand(InteractionHand.MAIN_HAND, empty);
         capture(player, active);
-        bagUuid = data(empty).getString("lingshoudaiuuid");
+        bagUuid = data(empty).bagUuid();
         expectTrue("原生潜行交互收纳有效妖兽并保留袋实例", active.isRemoved() && empty.getCount() == 1
                 && bagUuid.length() == 8 && bagUuid.chars().allMatch(value -> "abcdefjhigklmnopqrstuvwxy".indexOf(value) >= 0));
-        expectTrue("收纳注册身份主人与剥离括号名称", data(empty).getString("yaoshouid").equals(ModId.VALUE + ":yaoshou_001")
-                && data(empty).getString("belongToMasterUUID").equals(player.getStringUUID())
-                && data(empty).getString("yaoshouname").equals("袋中花妖") && data(empty).getBoolean("yaoshouxvnfu"));
-        expectTrue("收纳保持来源空玩家能力团队及选定字段边界", data(empty).getString("team").isEmpty()
-                && !data(empty).contains("caijinumber") && !data(empty).contains("yaodandiaoluo"));
+        expectTrue("收纳注册身份主人与剥离括号名称", data(empty).creatureId().equals(ModId.VALUE + ":yaoshou_001")
+                && data(empty).ownerUuid().equals(player.getStringUUID())
+                && data(empty).creatureName().equals("袋中花妖") && data(empty).tamed());
+        expectTrue("收纳保持来源空玩家能力团队及选定字段边界", data(empty).team().isEmpty());
         verifyFields(data(empty), "收纳");
-        expect("收纳当前生命", 37.5, data(empty).getDouble("health_Num"));
-        expect("收纳生命恢复", 2.25, data(empty).getDouble("health_Rec"));
-        expect("收纳体型", 1.7, data(empty).getDouble("entitydaxiao"));
-        expect("收纳皮肤", 3, data(empty).getDouble("yaoshoupifuxianshi"));
+        expect("收纳当前生命", 37.5, data(empty).health());
+        expect("收纳生命恢复", 2.25, data(empty).stats().stat(Stat.HEALTH_REC));
+        expect("收纳体型", 1.7, data(empty).size());
+        expect("收纳皮肤", 3, data(empty).skin());
         player.inventoryMenu.broadcastChanges();
     }
 
@@ -218,21 +217,19 @@ final class SpiritBeastBagCheck extends SystemCheck {
         ItemStack bag = player.getMainHandItem();
         player.setShiftKeyDown(true);
         use(player, InteractionHand.MAIN_HAND);
-        expectTrue("潜行普通右键不释放", beasts(player).isEmpty() && !data(bag).getBoolean("yaoshoushifang"));
-        CompoundTag wrongOwner = data(bag);
-        wrongOwner.putString("belongToMasterUUID", "wrong_owner");
-        SpiritBeastBagRuntime.write(bag, wrongOwner);
+        expectTrue("潜行普通右键不释放", beasts(player).isEmpty() && !data(bag).released());
+        SpiritBeastBagData bagData = data(bag);
+        SpiritBeastBagRuntime.write(bag, bagData.withOwnerUuid("wrong_owner"));
         player.setShiftKeyDown(false);
         use(player, InteractionHand.MAIN_HAND);
-        expectTrue("错误袋主人不释放", beasts(player).isEmpty() && !data(bag).getBoolean("yaoshoushifang"));
-        wrongOwner.putString("belongToMasterUUID", player.getStringUUID());
-        SpiritBeastBagRuntime.write(bag, wrongOwner);
+        expectTrue("错误袋主人不释放", beasts(player).isEmpty() && !data(bag).released());
+        SpiritBeastBagRuntime.write(bag, bagData.withOwnerUuid(player.getStringUUID()));
         use(player, InteractionHand.MAIN_HAND);
         active = onlyBeast(player);
         entities.add(active.getUUID());
         anchor(active);
         verifyEntity(player, "原生普通右键释放");
-        expectTrue("释放写待收回而不消费袋", data(bag).getBoolean("yaoshoushifang") && bag.getCount() == 1);
+        expectTrue("释放写待收回而不消费袋", data(bag).released() && bag.getCount() == 1);
         use(player, InteractionHand.MAIN_HAND);
         expect("待收回状态不能重复释放", 1, beasts(player).size());
         player.inventoryMenu.broadcastChanges();
@@ -244,10 +241,10 @@ final class SpiritBeastBagCheck extends SystemCheck {
         capture(player, active);
         require(active.isRemoved(), "关联妖兽再次潜行收纳未完成");
         ItemStack bag = player.getMainHandItem();
-        expectTrue("同袋回收保存当前生命经验并清待收回", data(bag).getDouble("health_Num") == 31.25
-                && data(bag).getDouble("experience") == 42.5 && !data(bag).getBoolean("yaoshoushifang")
-                && data(bag).getString("lingshoudaiuuid").equals(bagUuid));
-        expectedFields.putDouble("experience", 42.5);
+        expectTrue("同袋回收保存当前生命经验并清待收回", data(bag).health() == 31.25
+                && data(bag).stats().experience() == 42.5 && !data(bag).released()
+                && data(bag).bagUuid().equals(bagUuid));
+        expectedFields = expectedFields.withStats(expectedFields.stats().withExperience(42.5));
         dyeBag = bag.copy();
         player.setItemInHand(InteractionHand.MAIN_HAND, item("lingshoudaizhuanhuanitem"));
         player.inventoryMenu.broadcastChanges();
@@ -400,9 +397,7 @@ final class SpiritBeastBagCheck extends SystemCheck {
         player.getInventory().setItem(20, player.getMainHandItem());
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         unrelatedBag = item("lingshoudai_16");
-        CompoundTag unrelated = new CompoundTag();
-        unrelated.putString("lingshoudaiuuid", "unrelated_bag");
-        unrelated.putInt("sentinel", 17);
+        SpiritBeastBagData unrelated = SpiritBeastBagData.EMPTY.withBagUuid("unrelated_bag");
         SpiritBeastBagRuntime.write(unrelatedBag, unrelated);
         player.getInventory().setItem(23, unrelatedBag.copy());
         duplicateBag = savedBag.copy();
@@ -434,30 +429,25 @@ final class SpiritBeastBagCheck extends SystemCheck {
         beast.moveTo(player.position().add(2, 0, 0));
         beast.finalizeSpawn(player.serverLevel(), player.serverLevel().getCurrentDifficultyAt(beast.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
         EntityAttributes.update(beast, current -> {
-            EntityStats updated = current.withRealmName(expectedFields.getString("LEVELname"))
-                    .withLevel(expectedFields.getDouble("LEVELnumber"))
-                    .withExperienceMax(expectedFields.getDouble("experience_Max"))
-                    .withExperience(expectedFields.getDouble("experience"));
-            List<String> statKeys = List.of("health_Max", "health_Rec", "power_Max", "power_Rec", "soul_Max", "soul_Rec",
-                    "attack_Num", "attack_Def", "mana_Att", "mana_Def", "soul_Att", "soul_Def", "speed_number");
-            List<String> ratingKeys = List.of("health_Max_LEVEL", "health_Rec_LEVEL", "power_Max_LEVEL", "power_Rec_LEVEL",
-                    "soul_Max_LEVEL", "soul_Rec_LEVEL", "attack_Num_LEVEL", "attack_Def_LEVEL", "mana_Att_LEVEL",
-                    "mana_Def_LEVEL", "soul_Att_LEVEL", "soul_Def_LEVEL", "speed_LEVEL");
-            for (int i = 0; i < EntityAttributes.COMBAT_STATS.size(); i++) {
-                Stat stat = EntityAttributes.COMBAT_STATS.get(i);
-                updated = updated.withStat(stat, expectedFields.getDouble(statKeys.get(i)))
-                        .withRating(stat, expectedFields.getString(ratingKeys.get(i)));
+            EntityStats sourceStats = expectedFields.stats();
+            EntityStats updated = current.withRealmName(sourceStats.realmName())
+                    .withLevel(sourceStats.level())
+                    .withExperienceMax(sourceStats.experienceMax())
+                    .withExperience(sourceStats.experience());
+            for (Stat stat : EntityAttributes.COMBAT_STATS) {
+                updated = updated.withStat(stat, sourceStats.stat(stat))
+                        .withRating(stat, sourceStats.rating(stat));
             }
             return updated;
         });
         CreatureState state = CreatureData.state(beast);
         state.setHarvestCount(7);
         state.setBeastCoreDropped(true);
-        state.setCharacter(expectedFields.getString("character"));
-        state.setCharacterDef(expectedFields.getDouble("character_def"));
-        state.setCharacterAtt(expectedFields.getDouble("character_att"));
-        state.setCharacterInterval(expectedFields.getDouble("character_interval"));
-        state.setCharacterResist(expectedFields.getDouble("character_resist"));
+        state.setCharacter(expectedFields.character());
+        state.setCharacterDef(expectedFields.charDef());
+        state.setCharacterAtt(expectedFields.charAtt());
+        state.setCharacterInterval(expectedFields.charInterval());
+        state.setCharacterResist(expectedFields.charResist());
         beast.getAttribute(Attributes.MAX_HEALTH).setBaseValue(141.25);
         beast.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(19.75);
         beast.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(.37);
@@ -487,35 +477,44 @@ final class SpiritBeastBagCheck extends SystemCheck {
         expect(phase + "原生速度属性", .37, active.getAttributeBaseValue(Attributes.MOVEMENT_SPEED));
         expect(phase + "体型属性", 1.7, active.getAttributeBaseValue(YaoshouAttributes.SIZE));
         expect(phase + "皮肤属性", 3, active.getAttributeBaseValue(YaoshouAttributes.SKIN));
-        expect(phase + "当前生命", expectedFields.getDouble("experience") == 42.5 ? 31.25 : 37.5, active.getHealth());
+        expect(phase + "当前生命", expectedFields.stats().experience() == 42.5 ? 31.25 : 37.5, active.getHealth());
     }
 
     private void verifyEntityFields(YaoshouEntity entity, String phase) {
         EntityStats stats = EntityAttributes.get(entity);
+        EntityStats expectedStats = expectedFields.stats();
         CreatureState state = CreatureData.state(entity);
-        expect(phase + "选定字段LEVELname", expectedFields.getString("LEVELname"), stats.realmName());
-        expect(phase + "选定字段LEVELnumber", expectedFields.getDouble("LEVELnumber"), stats.level());
-        expect(phase + "选定字段experience_Max", expectedFields.getDouble("experience_Max"), stats.experienceMax());
-        expect(phase + "选定字段experience", expectedFields.getDouble("experience"), stats.experience());
-        List<String> statKeys = List.of("health_Max", "health_Rec", "power_Max", "power_Rec", "soul_Max", "soul_Rec",
-                "attack_Num", "attack_Def", "mana_Att", "mana_Def", "soul_Att", "soul_Def", "speed_number");
-        List<String> ratingKeys = List.of("health_Max_LEVEL", "health_Rec_LEVEL", "power_Max_LEVEL", "power_Rec_LEVEL",
-                "soul_Max_LEVEL", "soul_Rec_LEVEL", "attack_Num_LEVEL", "attack_Def_LEVEL", "mana_Att_LEVEL",
-                "mana_Def_LEVEL", "soul_Att_LEVEL", "soul_Def_LEVEL", "speed_LEVEL");
-        for (int i = 0; i < EntityAttributes.COMBAT_STATS.size(); i++) {
-            Stat stat = EntityAttributes.COMBAT_STATS.get(i);
-            expect(phase + "选定字段" + statKeys.get(i), expectedFields.getDouble(statKeys.get(i)), stats.stat(stat));
-            expect(phase + "选定字段" + ratingKeys.get(i), expectedFields.getString(ratingKeys.get(i)), stats.rating(stat));
+        expect(phase + "选定字段LEVELname", expectedStats.realmName(), stats.realmName());
+        expect(phase + "选定字段LEVELnumber", expectedStats.level(), stats.level());
+        expect(phase + "选定字段experience_Max", expectedStats.experienceMax(), stats.experienceMax());
+        expect(phase + "选定字段experience", expectedStats.experience(), stats.experience());
+        for (Stat stat : EntityAttributes.COMBAT_STATS) {
+            expect(phase + "选定字段" + stat.id(), expectedStats.stat(stat), stats.stat(stat));
+            expect(phase + "选定字段" + stat.id() + "_rating", expectedStats.rating(stat), stats.rating(stat));
         }
-        expect(phase + "选定字段character", expectedFields.getString("character"), state.character());
-        expect(phase + "选定字段character_def", expectedFields.getDouble("character_def"), state.characterDef());
-        expect(phase + "选定字段character_att", expectedFields.getDouble("character_att"), state.characterAtt());
-        expect(phase + "选定字段character_interval", expectedFields.getDouble("character_interval"), state.characterInterval());
-        expect(phase + "选定字段character_resist", expectedFields.getDouble("character_resist"), state.characterResist());
+        expect(phase + "选定字段character", expectedFields.character(), state.character());
+        expect(phase + "选定字段character_def", expectedFields.charDef(), state.characterDef());
+        expect(phase + "选定字段character_att", expectedFields.charAtt(), state.characterAtt());
+        expect(phase + "选定字段character_interval", expectedFields.charInterval(), state.characterInterval());
+        expect(phase + "选定字段character_resist", expectedFields.charResist(), state.characterResist());
     }
 
-    private void verifyFields(CompoundTag actual, String phase) {
-        for (String key : expectedFields.getAllKeys()) expect(phase + "选定字段" + key, expectedFields.get(key), actual.get(key));
+    private void verifyFields(SpiritBeastBagData actual, String phase) {
+        EntityStats expectedStats = expectedFields.stats();
+        EntityStats actualStats = actual.stats();
+        expect(phase + "选定字段LEVELname", expectedStats.realmName(), actualStats.realmName());
+        expect(phase + "选定字段LEVELnumber", expectedStats.level(), actualStats.level());
+        expect(phase + "选定字段experience_Max", expectedStats.experienceMax(), actualStats.experienceMax());
+        expect(phase + "选定字段experience", expectedStats.experience(), actualStats.experience());
+        for (Stat stat : EntityAttributes.COMBAT_STATS) {
+            expect(phase + "选定字段" + stat.id(), expectedStats.stat(stat), actualStats.stat(stat));
+            expect(phase + "选定字段" + stat.id() + "_rating", expectedStats.rating(stat), actualStats.rating(stat));
+        }
+        expect(phase + "选定字段character", expectedFields.character(), actual.character());
+        expect(phase + "选定字段character_def", expectedFields.charDef(), actual.charDef());
+        expect(phase + "选定字段character_att", expectedFields.charAtt(), actual.charAtt());
+        expect(phase + "选定字段character_interval", expectedFields.charInterval(), actual.charInterval());
+        expect(phase + "选定字段character_resist", expectedFields.charResist(), actual.charResist());
     }
 
     private boolean requireMenu(int local, String label) {
@@ -578,7 +577,7 @@ final class SpiritBeastBagCheck extends SystemCheck {
         return beasts.getFirst();
     }
 
-    private static CompoundTag data(ItemStack stack) {
+    private static SpiritBeastBagData data(ItemStack stack) {
         return SpiritBeastBagRuntime.read(stack);
     }
 
@@ -590,35 +589,30 @@ final class SpiritBeastBagCheck extends SystemCheck {
         if (!ready) throw new IllegalStateException(message);
     }
 
-    private static CompoundTag specimenFields() {
-        CompoundTag values = new CompoundTag();
-        values.putString("LEVELname", "二阶中级");
-        values.putDouble("LEVELnumber", 8);
-        values.putDouble("experience_Max", 321.75);
-        values.putDouble("experience", 12.5);
-        values.putDouble("health_Max", 141.25);
-        values.putDouble("health_Rec", 2.25);
-        values.putDouble("power_Max", 223.5);
-        values.putDouble("power_Rec", 3.75);
-        values.putDouble("soul_Max", 334.75);
-        values.putDouble("soul_Rec", 4.5);
-        values.putDouble("attack_Num", 19.75);
-        values.putDouble("attack_Def", 20.5);
-        values.putDouble("mana_Att", 21.25);
-        values.putDouble("mana_Def", 22.75);
-        values.putDouble("soul_Att", 23.5);
-        values.putDouble("soul_Def", 24.25);
-        values.putDouble("speed_number", .37);
-        String[] prefixes = {"health_Max", "health_Rec", "power_Max", "power_Rec", "soul_Max", "soul_Rec",
-                "attack_Num", "attack_Def", "mana_Att", "mana_Def", "soul_Att", "soul_Def", "speed"};
+    private static SpiritBeastBagData specimenFields() {
+        Map<Stat, Double> values = new LinkedHashMap<>();
+        values.put(Stat.HEALTH_MAX, 141.25);
+        values.put(Stat.HEALTH_REC, 2.25);
+        values.put(Stat.POWER_MAX, 223.5);
+        values.put(Stat.POWER_REC, 3.75);
+        values.put(Stat.SOUL_MAX, 334.75);
+        values.put(Stat.SOUL_REC, 4.5);
+        values.put(Stat.ATTACK, 19.75);
+        values.put(Stat.ATTACK_DEF, 20.5);
+        values.put(Stat.MANA_ATT, 21.25);
+        values.put(Stat.MANA_DEF, 22.75);
+        values.put(Stat.SOUL_ATT, 23.5);
+        values.put(Stat.SOUL_DEF, 24.25);
+        values.put(Stat.MOVE_SPEED, .37);
         String[] ratings = {"绝佳", "强劲", "平庸", "勉强", "贫弱"};
-        for (int index = 0; index < prefixes.length; index++) values.putString(prefixes[index] + "_LEVEL", ratings[index % ratings.length]);
-        values.putString("character", "谨慎");
-        values.putDouble("character_def", 1.5);
-        values.putDouble("character_att", .5);
-        values.putDouble("character_interval", 1.5);
-        values.putDouble("character_resist", 1.3);
-        return values;
+        Map<Stat, String> ratingMap = new LinkedHashMap<>();
+        for (int index = 0; index < EntityAttributes.COMBAT_STATS.size(); index++) {
+            ratingMap.put(EntityAttributes.COMBAT_STATS.get(index), ratings[index % ratings.length]);
+        }
+        EntityStats stats = new EntityStats(8, "二阶中级", 12.5, 321.75, 0, values, ratingMap);
+        return new SpiritBeastBagData(
+                "", "", "", "", "", false, false, 0, 0, 0,
+                "谨慎", 1.5, .5, 1.5, 1.3, stats);
     }
 
     private void cleanup(ServerPlayer player) {

@@ -12,9 +12,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.client.TextureButton;
 import net.yvanchuxiuzhen.system.xiulian.api.BenmingProgress;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionEntry;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationText;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
+import net.yvanchuxiuzhen.system.xiulian.api.KillElement;
 import net.yvanchuxiuzhen.system.xiulian.content.DantianMenu;
 import net.yvanchuxiuzhen.system.xiulian.network.XiulianButtonPayload;
 
@@ -27,16 +30,16 @@ public final class DantianScreen extends AbstractContainerScreen<DantianMenu> {
             "imagebutton_dantianguianniu052", "imagebutton_dantianguianniu053", "imagebutton_dantianguianniu054",
             "imagebutton_dantianguianniu055", "imagebutton_dantianguianniu056", "imagebutton_dantianguianniu057",
             "imagebutton_dantianguianniu058");
-    /** 属性熟练度：键、数值颜色、标签语言键，自上而下为金、水、木、火、土。 */
+    /** 属性熟练度：要素、数值颜色、标签语言键，自上而下为金、水、木、火、土。 */
     private static final List<KillPoints> KILL_POINTS = List.of(
-            new KillPoints("killentitypointsgold", -154, "label_jin_shu_xing_shou_lian_du"),
-            new KillPoints("killentitypointswater", -10066177, "label_shui_shu_xing_shou_lian_du"),
-            new KillPoints("killentitypointstree", -10027162, "label_mu_shu_xing_shou_lian_du"),
-            new KillPoints("killentitypointsfire", -39322, "label_huo_shu_xing_shou_lian_du"),
-            new KillPoints("killentitypointssoil", -3381505, "label_tu_xi_ling_wu"));
+            new KillPoints(KillElement.GOLD, -154, "label_jin_shu_xing_shou_lian_du"),
+            new KillPoints(KillElement.WATER, -10066177, "label_shui_shu_xing_shou_lian_du"),
+            new KillPoints(KillElement.TREE, -10027162, "label_mu_shu_xing_shou_lian_du"),
+            new KillPoints(KillElement.FIRE, -39322, "label_huo_shu_xing_shou_lian_du"),
+            new KillPoints(KillElement.SOIL, -3381505, "label_tu_xi_ling_wu"));
     private static final int GOLDEN = -13210;
 
-    private record KillPoints(String key, int color, String label) {
+    private record KillPoints(KillElement element, int color, String label) {
     }
 
     public DantianScreen(DantianMenu menu, Inventory inventory, Component title) {
@@ -85,15 +88,17 @@ public final class DantianScreen extends AbstractContainerScreen<DantianMenu> {
             blit(guiGraphics, "dantianguibenming", 135, 94, 28, 28);
         }
         blit(guiGraphics, "dantianguinamexianshi", 120, 166, 58, 17);
-        if (Cultivation.tizhiBoolean(player, "benmingxianshi") && level >= 21 && Cultivation.benmingProgress(player).owned()) {
+        ConstitutionState tizhi = Cultivation.tizhi(player);
+        ConstitutionState.DantianState dantian = tizhi.dantian();
+        if (dantian.benmingVisible() && level >= 21 && Cultivation.benmingProgress(player).owned()) {
             blit(guiGraphics, "dantianguibenming2", 134, 91, 30, 34);
         }
         // 来源对每个打开的金丹（结丹期）或元婴（元婴期起）各画一次图，按编号顺序叠加。
         int from = level < 31 ? 101 : 201;
         int to = level < 31 ? 134 : 208;
         for (int number = from; number <= to; number++) {
-            if (Cultivation.tizhiBoolean(player, "tizhiopen_" + number)) {
-                blit(guiGraphics, "tizhiopen_" + number, 131, 126, 36, 36);
+            if (dantian.hasConstitution(number)) {
+                blit(guiGraphics, ConstitutionEntry.flagName(number), 131, 126, 36, 36);
             }
         }
     }
@@ -105,16 +110,17 @@ public final class DantianScreen extends AbstractContainerScreen<DantianMenu> {
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         Player player = minecraft.player;
-        guiGraphics.drawString(font, coreName(player), 129, 171, GOLDEN, false);
+        ConstitutionState tizhi = Cultivation.tizhi(player);
+        ConstitutionState.DantianState dantian = tizhi.dantian();
+        guiGraphics.drawString(font, coreName(player, dantian), 129, 171, GOLDEN, false);
         guiGraphics.drawString(font, Cultivation.get(player, CultivationText.BIRTH), -59, 50, -1, false);
         for (int row = 1; row <= 9; row++) {
-            String id = Cultivation.tizhiString(player, "tizhixianshi" + row + "id");
-            if (!id.isEmpty()) {
-                guiGraphics.drawString(font, Component.translatable("tizhi." + id), -56, 73 + (row - 1) * 19, -1, false);
+            int id = dantian.displayRowId(row);
+            if (id > 0) {
+                guiGraphics.drawString(font, Component.translatable(ConstitutionEntry.nameKey(id)), -56, 73 + (row - 1) * 19, -1, false);
             }
         }
-        guiGraphics.drawString(font, whole(Cultivation.tizhiDouble(player, "tizhipagenum")) + "/"
-                + whole(Cultivation.tizhiDouble(player, "tizhipagenummax")), -20, 242, -1, false);
+        guiGraphics.drawString(font, whole(dantian.page()) + "/" + whole(dantian.maxPage()), -20, 242, -1, false);
         BenmingProgress progress = Cultivation.benmingProgress(player);
         guiGraphics.drawString(font, Cultivation.benming(player).getDisplayName().getString(), 262, 55, GOLDEN, false);
         guiGraphics.drawString(font, "本命法宝等级：" + whole(progress.level()), 262, 68, -10053121, false);
@@ -122,18 +128,20 @@ public final class DantianScreen extends AbstractContainerScreen<DantianMenu> {
         for (int i = 0; i < KILL_POINTS.size(); i++) {
             KillPoints points = KILL_POINTS.get(i);
             guiGraphics.drawString(font, Component.translatable("gui.yvanchuxiuzhen.dantian_gui." + points.label()), 261, 138 + i * 23, -1, false);
-            guiGraphics.drawString(font, whole(Cultivation.tizhiDouble(player, points.key())), 261, 148 + i * 23, points.color(), false);
+            guiGraphics.drawString(font, whole(tizhi.killStats(points.element()).points()), 261, 148 + i * 23, points.color(), false);
         }
     }
 
     /** 金丹或元婴名（来源 {@code Jindanname}）：结丹期显示金丹名，元婴期起显示元婴名，之前显示所在大境界。 */
-    private static Component coreName(Player player) {
+    private static Component coreName(Player player, ConstitutionState.DantianState dantian) {
         double level = Cultivation.get(player, CultivationValue.LEVEL_NUMBER);
         if (level >= 21 && level <= 30) {
-            return Component.translatable("tizhi." + Cultivation.tizhiString(player, "jindanname"));
+            int coreId = dantian.coreId();
+            return Component.translatable(coreId > 0 ? ConstitutionEntry.nameKey(coreId) : "tizhi.");
         }
         if (level >= 31) {
-            return Component.translatable("tizhi." + Cultivation.tizhiString(player, "yvanyingname"));
+            int nascentId = dantian.nascentSoulId();
+            return Component.translatable(nascentId > 0 ? ConstitutionEntry.nameKey(nascentId) : "tizhi.");
         }
         return Component.literal(level <= 10 ? "--练气--" : "--筑基--");
     }

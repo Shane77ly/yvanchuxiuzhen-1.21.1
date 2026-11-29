@@ -136,13 +136,13 @@ final class BirthSupplyCheck extends SystemCheck {
         carrier = prepare(player, "jiazubaibaodai", 9);
         use(player, carrier);
         expectTrue("第十份踏风步", Skills.book(find(player, "book_020"))
-                .filter(book -> book.name().equals("踏风步") && book.number("shenfaWjump") == 1.5).isPresent());
+                .filter(book -> book.name().equals("踏风步") && book.movement().wJump() == 1.5).isPresent());
         carrier = prepare(player, "jiazubaibaodai", 11);
         use(player, carrier);
         expectTrue("Q198实际承载020但身份005", Skills.book(find(player, "book_020"))
                 .filter(book -> book.name().equals("激流波") && book.kind() == SkillKind.SPELL
-                        && book.text("belongToItemID").equals("yvanchuxiuzhen:book_005")
-                        && book.number("Treecolddown") == -4).isPresent());
+                        && book.sourceItemId().equals("yvanchuxiuzhen:book_005")
+                        && book.spell().cooldowns().tree() == -4).isPresent());
         carrier = prepare(player, "jiazubaibaodai", 13);
         use(player, carrier);
         expect("第十四份保留飞行法器", 1, count(player, "flyinginstrument_0101"));

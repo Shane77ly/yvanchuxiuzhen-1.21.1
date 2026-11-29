@@ -1,5 +1,7 @@
 package net.yvanchuxiuzhen.system.xiulian;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -13,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.yvanchuxiuzhen.platform.ModId;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionEntry;
 import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationText;
@@ -25,7 +28,7 @@ import net.yvanchuxiuzhen.system.xiulian.data.XiulianAttachments;
 /**
  * 丹田界面的服务端规则（来源 {@code DantianGuiDangZheGeJieMianDaKaiShi}、{@code Dantianguiopen}、{@code Dantianguiclose}、
  * {@code Tizhipaixv}、{@code Tizhifanye}、{@code Tizhipageup/down}、{@code Tizhidianji1}–{@code 9} 与说明按钮）。
- * 体质列表、页码、金丹与元婴名、本命显示标记沿用来源的 {@code tizhiitem} 键，随修炼附件同步给本人供界面显示。
+ * 体质列表、页码、金丹与元婴名、本命显示标记保存在强类型 {@link ConstitutionState.DantianState}，随修炼附件同步给本人供界面显示。
  */
 public final class DantianActions {
     /** 按钮编号：0 上一页、1 下一页、2–10 第 1–9 行体质说明、11 出身说明、12 返回、13 本命法宝说明、14 属性熟练度说明。 */
@@ -34,7 +37,7 @@ public final class DantianActions {
     private static final TagKey<Item> FABAO = tag("fabao");
     private static final TagKey<Item> WUQI = tag("wuqi");
     private static final ResourceKey<Enchantment> QILING = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "qiling"));
-    /** 体质编号按三位数字写（{@code tizhiopen_001}–{@code 999}），排序扫描到此为止。 */
+    /** 体质编号按三位数字写（1–999），排序扫描到此为止。 */
     private static final int LAST_CONSTITUTION = 999;
 
     private DantianActions() {
@@ -48,21 +51,24 @@ public final class DantianActions {
     public static void open(ServerPlayer player) {
         CultivationData data = player.getData(XiulianAttachments.CULTIVATION);
         ConstitutionState tizhi = data.tizhi();
-        if (tizhi.number("tizhipagenum") <= 0) {
-            tizhi.setNumber("tizhipagenum", 1);
-            tizhi.setNumber("tizhipagenummax", 1);
-        } else if (tizhi.number("tizhipagenummax") <= 0) {
-            tizhi.setNumber("tizhipagenummax", Math.max(Math.ceil(tizhi.number("tizhinumber") / 9), 1));
+        ConstitutionState.DantianState dantian = tizhi.dantian();
+        if (dantian.page() <= 0) {
+            dantian = dantian.withPages(1, 1);
+        } else if (dantian.maxPage() <= 0) {
+            dantian = dantian.withPages(dantian.page(), Math.max((int) Math.ceil(dantian.constitutionCount() / 9.0), 1));
         }
         double level = data.get(CultivationValue.LEVEL_NUMBER);
         if (level >= 21 && level < 31) {
-            nameFirstOpen(tizhi, "jindanname", 101);
+            int first = firstOpen(dantian, 101);
+            if (first > 0) dantian = dantian.withCoreId(first);
         } else if (level >= 31) {
-            nameFirstOpen(tizhi, "yvanyingname", 201);
+            int first = firstOpen(dantian, 201);
+            if (first > 0) dantian = dantian.withNascentSoulId(first);
         }
-        sort(tizhi);
+        dantian = sort(dantian);
         ItemStack benming = data.benming().copyWithCount(1);
-        tizhi.setFlag("benmingxianshi", !benming.isEmpty());
+        dantian = dantian.withBenmingVisible(!benming.isEmpty());
+        tizhi.setDantian(dantian);
         player.syncData(XiulianAttachments.CULTIVATION);
         SimpleContainer slot = new SimpleContainer(1);
         slot.setItem(0, benming);
@@ -74,11 +80,11 @@ public final class DantianActions {
         CultivationData data = player.getData(XiulianAttachments.CULTIVATION);
         if (slotItem.isEmpty()) {
             data.setBenming(ItemStack.EMPTY);
-            data.tizhi().setFlag("benmingxianshi", false);
+            data.tizhi().setDantian(data.tizhi().dantian().withBenmingVisible(false));
         } else {
             data.setBenming(slotItem.copy());
             if (data.get(CultivationValue.LEVEL_NUMBER) >= 21) {
-                data.tizhi().setFlag("benmingxianshi", true);
+                data.tizhi().setDantian(data.tizhi().dantian().withBenmingVisible(true));
             }
         }
         player.syncData(XiulianAttachments.CULTIVATION);
@@ -121,9 +127,9 @@ public final class DantianActions {
                 message(player, "但是如果您要凝结元婴或者金丹，那么这个统计将是一项重要指标。只有达到某个值，才能凝结某种元婴、金丹。");
             }
             default -> {
-                String id = tizhi.text("tizhixianshi" + (button - 1) + "id");
-                if (!id.isEmpty()) {
-                    player.displayClientMessage(Component.translatable("tizhi.shuoming." + id), false);
+                int id = tizhi.dantian().displayRowId(button - 1);
+                if (id > 0) {
+                    player.displayClientMessage(Component.translatable(new ConstitutionEntry(id).descriptionKey()), false);
                 }
             }
         }
@@ -133,63 +139,65 @@ public final class DantianActions {
         player.displayClientMessage(Component.literal(text), false);
     }
 
-    /** 从 {@code from} 起的 100 个编号中第一个打开的体质记为金丹（101 起）或元婴（201 起）名，没有时保留原值。 */
-    private static void nameFirstOpen(ConstitutionState tizhi, String key, int from) {
+    /** 从 {@code from} 起的 100 个编号中第一个打开的体质记为金丹（101 起）或元婴（201 起）编号，没有时返回 0。 */
+    private static int firstOpen(ConstitutionState.DantianState dantian, int from) {
         for (int number = from; number < from + 100; number++) {
-            if (tizhi.flag("tizhiopen_" + number)) {
-                tizhi.setText(key, "tizhiopen_" + number);
-                return;
+            if (dantian.hasConstitution(number)) {
+                return number;
             }
         }
+        return 0;
     }
 
     /**
-     * 按编号顺序把打开的体质记为 {@code tizhipaixv<序号>id}，共记 {@code tizhinumber} 个；最大页数按体质数每页 9 个计算
-     * （原值不大于 0 时为 1）。来源在打开的体质少于 {@code tizhinumber} 时无限循环，这里扫描到最后一个三位编号为止（Q24）。
+     * 按编号顺序整理已开启体质列表并刷新当前页；最大页数按体质数每页 9 个计算（原值不大于 0 时为 1）。
      */
-    private static void sort(ConstitutionState tizhi) {
-        double count = tizhi.number("tizhinumber");
-        tizhi.setNumber("tizhipagenum", Math.max(tizhi.number("tizhipagenum"), 1));
-        tizhi.setNumber("tizhipagenummax", tizhi.number("tizhipagenummax") <= 0 ? 1 : Math.ceil(count / 9));
-        int found = 0;
-        for (int number = 1; found < count && number <= LAST_CONSTITUTION; number++) {
-            String id = String.format("tizhiopen_%03d", number);
-            if (tizhi.flag(id)) {
-                found++;
-                tizhi.setText("tizhipaixv" + found + "id", id);
+    private static ConstitutionState.DantianState sort(ConstitutionState.DantianState dantian) {
+        double count = dantian.constitutionCount();
+        int nextPage = Math.max(dantian.page(), 1);
+        int nextMaxPage = dantian.maxPage() <= 0 ? 1 : (int) Math.ceil(count / 9.0);
+        dantian = dantian.withPages(nextPage, nextMaxPage);
+        List<Integer> sorted = new ArrayList<>();
+        for (int number = 1; sorted.size() < count && number <= LAST_CONSTITUTION; number++) {
+            if (dantian.hasConstitution(number)) {
+                sorted.add(number);
             }
         }
-        fillPage(tizhi);
+        return fillPage(dantian.withSortedAndDisplayed(sorted, dantian.displayRowIds()), sorted);
     }
 
     /** 上一页、下一页（来源 {@code Tizhipagedown}、{@code Tizhipageup}）：页码在 1 与最大页数之间移动，再刷新本页。 */
     private static void turnPage(ServerPlayer player, ConstitutionState tizhi, int step) {
-        if (tizhi.number("tizhipagenum") <= 0) {
-            tizhi.setNumber("tizhipagenum", 1);
-            tizhi.setNumber("tizhipagenummax", 1);
+        ConstitutionState.DantianState dantian = tizhi.dantian();
+        if (dantian.page() <= 0) {
+            dantian = dantian.withPages(1, 1);
         }
-        if (tizhi.number("tizhipagenummax") <= 0) {
-            tizhi.setNumber("tizhipagenummax", Math.ceil(tizhi.number("tizhipagenum") / 9));
+        if (dantian.maxPage() <= 0) {
+            dantian = dantian.withPages(dantian.page(), (int) Math.ceil(dantian.page() / 9.0));
         }
-        double page = tizhi.number("tizhipagenum");
-        if (step < 0 ? page > 1 : page < tizhi.number("tizhipagenummax")) {
-            tizhi.setNumber("tizhipagenum", page + step);
+        int page = dantian.page();
+        if (step < 0 ? page > 1 : page < dantian.maxPage()) {
+            dantian = dantian.withPages(page + step, dantian.maxPage());
         }
-        fillPage(tizhi);
+        dantian = fillPage(dantian, dantian.sortedIds());
+        tizhi.setDantian(dantian);
         player.syncData(XiulianAttachments.CULTIVATION);
     }
 
     /**
-     * 本页 9 行 {@code tizhixianshi<行>id} 取排序中从 (页码 − 1) × 9 + 1 起的体质。来源的循环条件使第 9 行只在体质数
+     * 本页 9 行显示取排序中从 (页码 − 1) × 9 + 1 起的体质。来源的循环条件使第 9 行只在体质数
      * 大于本页起点 + 8 时填写，最后一页恰好 9 个时第 9 行为空（Q24）。
      */
-    private static void fillPage(ConstitutionState tizhi) {
-        double count = tizhi.number("tizhinumber");
-        double start = (tizhi.number("tizhipagenum") - 1) * 9 + 1;
+    private static ConstitutionState.DantianState fillPage(ConstitutionState.DantianState dantian, List<Integer> sorted) {
+        double count = dantian.constitutionCount();
+        int start = (dantian.page() - 1) * 9 + 1;
+        List<Integer> rows = new ArrayList<>(9);
         for (int row = 1; row <= 9; row++) {
-            double position = start + row - 1;
+            int position = start + row - 1;
             boolean filled = row < 9 || position < count;
-            tizhi.setText("tizhixianshi" + row + "id", filled ? tizhi.text("tizhipaixv" + (int) position + "id") : "");
+            int id = filled && position >= 1 && position <= sorted.size() ? sorted.get(position - 1) : 0;
+            rows.add(id);
         }
+        return dantian.withDisplayRowIds(rows);
     }
 }

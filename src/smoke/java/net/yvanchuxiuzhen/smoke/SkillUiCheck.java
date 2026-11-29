@@ -80,9 +80,11 @@ import net.yvanchuxiuzhen.system.yihuo.api.Yihuo;
 /** 自然研习与藏宝、装配与选择、丹火与格挡，以及装配页死亡、关闭和打开期间退出重登的真实客户端链。 */
 final class SkillUiCheck extends SystemCheck {
     private static final String CONTRIBUTION = "smoke:skill_ui";
-    private static final String[] TIZHI = {"LevelNumberCorrect", "lagongtick", "zibaonumber", "zibaokouchu"};
     private static final CultivationValue[] VALUES = {CultivationValue.LEVEL_NUMBER, CultivationValue.POWER, CultivationValue.SOUL, CultivationValue.LIFETIME};
-    private final double[] oldTizhi = new double[TIZHI.length];
+    private double oldLevelNumberCorrect;
+    private double oldDrawTicks;
+    private double oldSelfDestructCount;
+    private double oldSelfDestructCost;
     private final double[] oldValues = new double[VALUES.length];
     private final List<ItemStack> inventory = new ArrayList<>();
     private final List<ItemStack> learned = new ArrayList<>();
@@ -156,7 +158,10 @@ final class SkillUiCheck extends SystemCheck {
                     shiftKey = minecraft.options.keyShift.isDown();
                     sneaking = p.isShiftKeyDown();
                     for (int i = 0; i < p.getInventory().getContainerSize(); i++) inventory.add(p.getInventory().getItem(i).copy());
-                    for (int i = 0; i < TIZHI.length; i++) oldTizhi[i] = Cultivation.tizhiDouble(p, TIZHI[i]);
+                    oldLevelNumberCorrect = Cultivation.modifier(p, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT);
+                    oldDrawTicks = Cultivation.tizhi(p).movement().drawTicks();
+                    oldSelfDestructCount = Cultivation.tizhi(p).effects().selfDestructCount();
+                    oldSelfDestructCost = Cultivation.tizhi(p).effects().selfDestructCost();
                     for (int i = 0; i < VALUES.length; i++) oldValues[i] = Cultivation.get(p, VALUES[i]);
                     p.getInventory().clearContent();
                     Arena.level(p);
@@ -169,7 +174,7 @@ final class SkillUiCheck extends SystemCheck {
                     Cultivation.set(p, CultivationValue.LEVEL_NUMBER, 0);
                     Cultivation.set(p, CultivationValue.POWER, 200);
                     Cultivation.set(p, CultivationValue.SOUL, 200);
-                    Cultivation.setTizhiDouble(p, "LevelNumberCorrect", 0);
+                    Cultivation.setModifier(p, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT, 0);
                     p.getInventory().setItem(0, book("book_006", SkillKind.SPELL, "火球术").copyWithCount(2));
                     p.getInventory().setItem(1, book("book_010", SkillKind.MOVEMENT, "检查身法"));
                     p.getInventory().setItem(2, book("book_023", SkillKind.FLIGHT, "检查轻功"));
@@ -590,7 +595,7 @@ final class SkillUiCheck extends SystemCheck {
                 new Action(8, p -> {
                     expectTrue("扫描按钮扣除神识并关闭菜单", Cultivation.get(p, CultivationValue.SOUL) == 178 && !(p.containerMenu instanceof SkillMenu));
                     p.setData(SkillData.COOLDOWNS, new SkillCooldowns(List.of(200.0, 400.0, 600.0, 800.0, 1000.0, 1200.0)));
-                    Cultivation.setTizhiDouble(p, "lagongtick", 85);
+                    Cultivation.setMovement(p, m -> m.withDrawTicks(85));
                     p.setData(SkillData.GUARD_COOLDOWN, 0.0);
                     key("canjian", true);
                     guard = SkillSetup.<SkillEntity>entityType("gedang").get().create(p.serverLevel());
@@ -606,8 +611,7 @@ final class SkillUiCheck extends SystemCheck {
                     expectTrue("C松开结束显示，格挡实体到八刻移除", Skills.guardRemaining(p) == 0 && Skills.guardRemaining(minecraft.player) == 0 && guard.isRemoved());
                     Cultivation.set(p, CultivationValue.LEVEL_NUMBER, 21);
                     Cultivation.set(p, CultivationValue.LIFETIME, 10000);
-                    Cultivation.setTizhiDouble(p, "zibaonumber", 0);
-                    Cultivation.setTizhiDouble(p, "zibaokouchu", 0);
+                    Cultivation.setEffects(p, e -> e.withSelfDestruct(0, 0));
                     p.setGameMode(GameType.SURVIVAL);
                     marker = p.blockPosition().offset(2, 0, 0);
                     p.serverLevel().setBlock(marker, Blocks.STONE.defaultBlockState(), 3);
@@ -616,8 +620,10 @@ final class SkillUiCheck extends SystemCheck {
                 }),
                 new Action(50, p -> click("自爆")),
                 new Action(100, p -> {
-                    expectTrue("自爆先死亡并登记寿元代价，死亡后仍执行延迟爆炸", !p.isAlive() && Cultivation.tizhiDouble(p, "zibaonumber") == 1
-                            && Cultivation.tizhiDouble(p, "zibaokouchu") == 3650 && Cultivation.get(p, CultivationValue.LIFETIME) <= 6350
+                    expectTrue("自爆先死亡并登记寿元代价，死亡后仍执行延迟爆炸", !p.isAlive()
+                            && Cultivation.tizhi(p).effects().selfDestructCount() == 1
+                            && Cultivation.tizhi(p).effects().selfDestructCost() == 3650
+                            && Cultivation.get(p, CultivationValue.LIFETIME) <= 6350
                             && p.serverLevel().isEmptyBlock(marker));
                     minecraft.execute(() -> minecraft.player.respawn());
                 })
@@ -925,7 +931,7 @@ final class SkillUiCheck extends SystemCheck {
 
     private static ItemStack book(String id, SkillKind kind, String name) {
         ItemStack stack = item(id);
-        stack.set(SkillData.SKILL.get(), new SkillBook(kind, name, 1, 1, "无", "", Optional.empty(), "",
+        stack.set(SkillData.SKILL.get(), SkillBook.fromRaw(kind, name, 1, 1, "无", "",
                 kind == SkillKind.SPELL ? Map.of("Firecolddown", 2.0) : Map.of(), Map.of()));
         return stack;
     }
@@ -1078,7 +1084,11 @@ final class SkillUiCheck extends SystemCheck {
         sneak(shiftKey);
         PlayerAttributes.clearContribution(p, CONTRIBUTION);
         for (int i = 0; i < VALUES.length; i++) Cultivation.set(p, VALUES[i], oldValues[i]);
-        for (int i = 0; i < TIZHI.length; i++) Cultivation.setTizhiDouble(p, TIZHI[i], oldTizhi[i]);
+        Cultivation.editTizhi(p, tizhi -> {
+            tizhi.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.LEVEL_NUMBER_CORRECT, oldLevelNumberCorrect);
+            tizhi.setMovement(tizhi.movement().withDrawTicks(oldDrawTicks));
+            tizhi.setEffects(tizhi.effects().withSelfDestruct(oldSelfDestructCount, oldSelfDestructCost));
+        });
         p.setData(SkillData.GUARD_REMAINING, 0.0);
         p.setData(SkillData.GUARD_COOLDOWN, 0.0);
         if (guard != null && !guard.isRemoved()) guard.discard();

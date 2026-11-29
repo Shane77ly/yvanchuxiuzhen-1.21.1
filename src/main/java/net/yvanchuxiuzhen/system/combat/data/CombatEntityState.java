@@ -2,8 +2,10 @@ package net.yvanchuxiuzhen.system.combat.data;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
+import java.util.Locale;
 import java.util.Map;
+import net.minecraft.util.StringRepresentable;
 
 /** 非持久化键堆砌的战斗与状态效果运行时实体状态，随 NeoForge 实体附件保存。 */
 public record CombatEntityState(
@@ -17,8 +19,43 @@ public record CombatEntityState(
         double miasmaLevel,
         double dayDeathLevel,
         double corpsePoisonLevel,
-        Map<String, Double> ticks
+        Map<TickCounter, Double> ticks
 ) {
+    /** 状态效果周期计数字段。 */
+    public enum TickCounter implements StringRepresentable {
+        PAIN,
+        BLEED,
+        POWER_REGEN,
+        EXP_BOOST,
+        SOUL_REGEN,
+        ILLUSION,
+        ILLUSION_CLIENT,
+        POISON_DUANCHANG,
+        POISON_LUOCHA,
+        POISON_HEDINGHONG,
+        POISON_ZHANGQI,
+        POISON_HANXIAOBANBUDIAN,
+        POISON_HANXIAOBANBUDIAN_CLIENT,
+        POISON_YIRISANGMINGSAN,
+        POISON_PISHUANG,
+        POISON_QINGTENG,
+        POISON_HANDU,
+        POISON_CHILIAN,
+        POISON_LAODU,
+        POISON_SHEWEN,
+        POISON_BAOZI,
+        POISON_SHIDU,
+        POISON_MANTUOLUO,
+        POISON_MANTUOLUO_CLIENT;
+
+        public static final Codec<TickCounter> CODEC = StringRepresentable.fromEnum(TickCounter::values);
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     public static final CombatEntityState EMPTY = new CombatEntityState(
             false, false, false, 0, 0, 0, 0, 0, 0, 0, Map.of());
 
@@ -33,7 +70,7 @@ public record CombatEntityState(
             Codec.DOUBLE.optionalFieldOf("miasma_level", 0.0).forGetter(CombatEntityState::miasmaLevel),
             Codec.DOUBLE.optionalFieldOf("day_death_level", 0.0).forGetter(CombatEntityState::dayDeathLevel),
             Codec.DOUBLE.optionalFieldOf("corpse_poison_level", 0.0).forGetter(CombatEntityState::corpsePoisonLevel),
-            Codec.unboundedMap(Codec.STRING, Codec.DOUBLE).optionalFieldOf("ticks", Map.of()).forGetter(CombatEntityState::ticks)
+            Codec.unboundedMap(TickCounter.CODEC, Codec.DOUBLE).optionalFieldOf("ticks", Map.of()).forGetter(CombatEntityState::ticks)
     ).apply(instance, CombatEntityState::new));
 
     public CombatEntityState withFoundEnemy(boolean value) {
@@ -68,14 +105,14 @@ public record CombatEntityState(
         return new CombatEntityState(foundEnemy, noAi, flightBlocked, stepX, stepZ, clientStepX, clientStepZ, miasmaLevel, dayDeathLevel, value, ticks);
     }
 
-    public double tick(String key) {
-        return ticks.getOrDefault(key, 0.0);
+    public double tick(TickCounter counter) {
+        return ticks.getOrDefault(counter, 0.0);
     }
 
-    public CombatEntityState withTick(String key, double value) {
-        Map<String, Double> next = new LinkedHashMap<>(ticks);
-        if (value == 0) next.remove(key);
-        else next.put(key, value);
+    public CombatEntityState withTick(TickCounter counter, double value) {
+        Map<TickCounter, Double> next = ticks.isEmpty() ? new EnumMap<>(TickCounter.class) : new EnumMap<>(ticks);
+        if (value == 0) next.remove(counter);
+        else next.put(counter, value);
         return new CombatEntityState(foundEnemy, noAi, flightBlocked, stepX, stepZ, clientStepX, clientStepZ, miasmaLevel, dayDeathLevel, corpsePoisonLevel, Map.copyOf(next));
     }
 }

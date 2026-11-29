@@ -27,6 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.yvanchuxiuzhen.platform.ModId;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.data.CultivationData;
 import net.yvanchuxiuzhen.system.xiulian.data.XiulianAttachments;
@@ -97,10 +98,10 @@ final class GuConstitutionHarvestCheck extends ActionCheck {
                     var ops = player.registryAccess().createSerializationContext(NbtOps.INSTANCE);
                     var encoded = CultivationData.CODEC.encodeStart(ops, player.getData(XiulianAttachments.CULTIVATION)).getOrThrow();
                     CultivationData restored = CultivationData.CODEC.parse(ops, encoded).getOrThrow();
-                    expectTrue("修炼实际持久化Codec保存重读保留酒蛊四字段", restored.tizhi().flag("tizhiopen_013")
-                            && restored.tizhi().number("AlcoholPatience") == 107
-                            && restored.tizhi().number("AlcoholDigestionPercentage") == -0.75
-                            && restored.tizhi().number("tizhinumber") == 4);
+                    expectTrue("修炼实际持久化Codec保存重读保留酒蛊四字段", restored.tizhi().hasConstitution(13)
+                            && restored.tizhi().modifier(ConstitutionModifier.ALCOHOL_PATIENCE) == 107
+                            && restored.tizhi().modifier(ConstitutionModifier.ALCOHOL_DIGESTION_PERCENTAGE) == -0.75
+                            && restored.tizhi().dantian().constitutionCount() == 4);
                     if (scope == Scope.FULL) harvest(player);
                 }));
     }
@@ -112,10 +113,10 @@ final class GuConstitutionHarvestCheck extends ActionCheck {
         originalMode = player.gameMode.getGameModeForPlayer();
         originalLuck = copy(player.getEffect(MobEffects.LUCK));
         originalUnluck = copy(player.getEffect(MobEffects.UNLUCK));
-        originalConstitution = Cultivation.tizhiBoolean(player, "tizhiopen_013");
-        originalPatience = Cultivation.tizhiDouble(player, "AlcoholPatience");
-        originalDigestion = Cultivation.tizhiDouble(player, "AlcoholDigestionPercentage");
-        originalNumber = Cultivation.tizhiDouble(player, "tizhinumber");
+        originalConstitution = Cultivation.hasConstitution(player, 13);
+        originalPatience = Cultivation.modifier(player, ConstitutionModifier.ALCOHOL_PATIENCE);
+        originalDigestion = Cultivation.modifier(player, ConstitutionModifier.ALCOHOL_DIGESTION_PERCENTAGE);
+        originalNumber = Cultivation.tizhi(player).dantian().constitutionCount();
         player.closeContainer();
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             originalInventory.add(player.getInventory().getItem(slot).copy());
@@ -206,18 +207,18 @@ final class GuConstitutionHarvestCheck extends ActionCheck {
 
     private static void resetConstitution(ServerPlayer player) {
         Cultivation.editTizhi(player, tag -> {
-            tag.setFlag("tizhiopen_013", false);
-            tag.setNumber("AlcoholPatience", 7);
-            tag.setNumber("AlcoholDigestionPercentage", 0.25);
-            tag.setNumber("tizhinumber", 3);
+            tag.setConstitutionOpened(13, false);
+            tag.setModifier(ConstitutionModifier.ALCOHOL_PATIENCE, 7);
+            tag.setModifier(ConstitutionModifier.ALCOHOL_DIGESTION_PERCENTAGE, 0.25);
+            tag.setDantian(tag.dantian().withConstitutionCount(3));
         });
     }
 
     private static boolean constitution(Player player) {
-        return Cultivation.tizhiBoolean(player, "tizhiopen_013")
-                && Cultivation.tizhiDouble(player, "AlcoholPatience") == 107
-                && Cultivation.tizhiDouble(player, "AlcoholDigestionPercentage") == -0.75
-                && Cultivation.tizhiDouble(player, "tizhinumber") == 4;
+        return Cultivation.hasConstitution(player, 13)
+                && Cultivation.modifier(player, ConstitutionModifier.ALCOHOL_PATIENCE) == 107
+                && Cultivation.modifier(player, ConstitutionModifier.ALCOHOL_DIGESTION_PERCENTAGE) == -0.75
+                && Cultivation.tizhi(player).dantian().constitutionCount() == 4;
     }
 
     private static void use(ServerPlayer player) {
@@ -250,10 +251,10 @@ final class GuConstitutionHarvestCheck extends ActionCheck {
             player.getInventory().setItem(slot, originalInventory.get(slot));
         }
         Cultivation.editTizhi(player, tag -> {
-            tag.setFlag("tizhiopen_013", originalConstitution);
-            tag.setNumber("AlcoholPatience", originalPatience);
-            tag.setNumber("AlcoholDigestionPercentage", originalDigestion);
-            tag.setNumber("tizhinumber", originalNumber);
+            tag.setConstitutionOpened(13, originalConstitution);
+            tag.setModifier(ConstitutionModifier.ALCOHOL_PATIENCE, originalPatience);
+            tag.setModifier(ConstitutionModifier.ALCOHOL_DIGESTION_PERCENTAGE, originalDigestion);
+            tag.setDantian(tag.dantian().withConstitutionCount(originalNumber));
         });
         player.removeEffect(MobEffects.LUCK);
         player.removeEffect(MobEffects.UNLUCK);

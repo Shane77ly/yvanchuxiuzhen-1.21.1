@@ -72,14 +72,14 @@ final class ControlEffects {
         @Override
         public void clientTick(LivingEntity entity, int amplifier) {
             CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
-            double count = state.tick("effect003tick") + 1;
+            double count = state.tick(CombatEntityState.TickCounter.PAIN) + 1;
             if (count >= 90) {
                 count = 0;
             } else if (count >= 80) {
                 int reach = (amplifier + 1) * 5;
                 turn(entity, entity.getYRot() + Mth.nextInt(entity.getRandom(), reach - (amplifier + 1) * 10, reach), entity.getXRot() + 1);
             }
-            entity.setData(CombatData.ENTITY_STATE, state.withTick("effect003tick", count));
+            entity.setData(CombatData.ENTITY_STATE, state.withTick(CombatEntityState.TickCounter.PAIN, count));
         }
     }
 

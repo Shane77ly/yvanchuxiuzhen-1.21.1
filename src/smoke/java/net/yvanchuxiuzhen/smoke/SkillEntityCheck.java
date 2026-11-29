@@ -354,7 +354,7 @@ final class SkillEntityCheck extends SystemCheck {
                         case WATER_WHIP, WATER_DRAGON -> expectTrue(spell.name() + " 伤人 " + golem.getHealth(), golem.getHealth() < HEALTH);
                         case WATER_JET -> {
                             expectTrue(spell.name() + " 伤人 " + golem.getHealth(), golem.getHealth() < HEALTH);
-                            expectTrue(spell.name() + " 记下追踪目标", !Cultivation.tizhiString(player, "mubiaouid").isEmpty());
+                            expectTrue(spell.name() + " 记下追踪目标", !Cultivation.tizhi(player).effects().targetUuid().isEmpty());
                         }
                         case THUNDER_FIELD -> expectTrue(spell.name() + " 伤人 " + golem.getHealth(), golem.getHealth() < HEALTH);
                         case TREE_TANGLE, TREE_LADDER -> {

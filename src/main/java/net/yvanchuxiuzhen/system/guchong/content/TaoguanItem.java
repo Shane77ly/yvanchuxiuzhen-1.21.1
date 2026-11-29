@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -26,6 +25,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.content.ContentItem;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.data.GuchongData;
 import net.yvanchuxiuzhen.system.guchong.entity.GuchongEntity;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
@@ -56,16 +57,16 @@ public final class TaoguanItem extends ContentItem {
         Player player = context.getPlayer();
         BlockPos pos = context.getClickedPos().above();
         ItemStack stack = context.getItemInHand();
-        CompoundTag data = GuchongJarData.read(stack);
+        GuchongState data = GuchongJarData.read(stack);
         if (context.getClickedFace() != Direction.UP || !level.isEmptyBlock(pos)) return InteractionResult.SUCCESS;
-        if (data.getBoolean("shifangguchong")) {
+        if (data.released()) {
             player.displayClientMessage(Component.literal("§4还有蛊虫未回到蛊罐里，无法放置蛊罐！"), false);
             return InteractionResult.SUCCESS;
         }
         level.setBlock(pos, BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "taoguan_0" + grade)).defaultBlockState(), 3);
         TaoguanBlockEntity jar = (TaoguanBlockEntity) level.getBlockEntity(pos);
         jar.jarData().friendTeams.addAll(Relations.friendTeamsForBlock(player));
-        jar.jarData().uuid = data.getString("guguanuuid");
+        jar.jarData().uuid = data.jarUuid();
         jar.jarData().team = Relations.team(player);
         for (int slot = 0; slot < capacity(grade); slot++) {
             ItemStack insect = GuchongJarData.unpack(data, slot, false);
@@ -83,15 +84,15 @@ public final class TaoguanItem extends ContentItem {
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
         if (!(level instanceof ServerLevel server)) return result;
         ItemStack stack = result.getObject();
-        CompoundTag data = GuchongJarData.read(stack);
+        GuchongState data = GuchongJarData.read(stack);
         if (player.isShiftKeyDown()) {
-            if (data.getBoolean("shifangguchong")) {
+            if (data.released()) {
                 player.displayClientMessage(Component.literal("§4还有蛊虫未回到蛊罐中，无法打开蛊罐！"), false);
             } else {
-                if (data.getString("guguanuuid").isEmpty()) {
+                if (data.jarUuid().isEmpty()) {
                     StringBuilder uuid = new StringBuilder();
                     for (int letter = 0; letter < 8; letter++) uuid.append((char) ('a' + level.random.nextInt(25)));
-                    data.putString("guguanuuid", uuid.toString());
+                    data = data.withJarUuid(uuid.toString());
                     GuchongJarData.write(stack, data);
                 }
                 if (player instanceof ServerPlayer owner) {
@@ -104,20 +105,20 @@ public final class TaoguanItem extends ContentItem {
                             buffer -> buffer.writeBlockPos(player.blockPosition()));
                 }
             }
-        } else if (!data.getBoolean("shifangguchong")) {
+        } else if (!data.released()) {
             int released = 0;
             for (int slot = 0; slot < capacity(grade); slot++) {
-                String suffix = Integer.toString(slot);
-                if (data.getString("guchongid" + suffix).isEmpty()) continue;
-                if (!data.getString("belongToMasterUUID" + suffix).equals(player.getStringUUID())) {
-                    player.displayClientMessage(Component.literal("§4您不是" + data.getString("guchongname" + suffix) + "的主人，无法操控此虫。"), false);
+                SlotEntry entry = data.slot(slot);
+                if (entry.insectId().isEmpty()) continue;
+                if (!entry.ownerUuid().equals(player.getStringUUID())) {
+                    player.displayClientMessage(Component.literal("§4您不是" + entry.insectName() + "的主人，无法操控此虫。"), false);
                     continue;
                 }
                 GuchongLifecycle.releaseOwnedJar(server, player, data, slot, 0, true);
                 released++;
             }
-            data.putDouble("shifangnum", released);
-            if (released >= 1) data.putBoolean("shifangguchong", true);
+            data = data.withReleasedCount(released);
+            if (released >= 1) data = data.withReleased(true);
             GuchongJarData.write(stack, data);
         } else {
             Vec3 center = player.position();
@@ -125,11 +126,11 @@ public final class TaoguanItem extends ContentItem {
                     .stream().sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(center))).toList();
             for (Entity entity : insects) {
                 if (!(entity instanceof GuchongEntity insect)) continue;
-                if (!insect.getData(GuchongData.RUNTIME).jarUuid().equals(data.getString("guguanuuid"))) continue;
-                GuchongJarData.capture(insect, data, Relations.team(player));
+                if (!insect.getData(GuchongData.RUNTIME).jarUuid().equals(data.jarUuid())) continue;
+                data = GuchongJarData.capture(insect, data, Relations.team(player));
                 insect.discard();
             }
-            if (data.getDouble("shifangnum") < 1) data.putBoolean("shifangguchong", false);
+            if (data.releasedCount() < 1) data = data.withReleased(false);
             GuchongJarData.write(stack, data);
         }
         return result;

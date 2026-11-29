@@ -59,7 +59,7 @@ public final class YihuoEffects {
             if (yang) state.setYangTick(elapsed);
             else state.setYinTick(elapsed);
             if (elapsed >= 20) {
-                String attacker = entity instanceof Player player ? Cultivation.tizhiString(player, "fireAttackUUID")
+                String attacker = entity instanceof Player player ? Cultivation.tizhi(player).effects().fireAttackUuid()
                         : state.fireAttackUuid();
                 if (yang && StatusEffects.has(entity, StatusEffects.YIN_BURN)) {
                     explode(level, entity, attacker);

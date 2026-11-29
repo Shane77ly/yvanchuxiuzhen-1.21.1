@@ -162,8 +162,8 @@ final class JadePickupPersistenceCheck extends SystemCheck {
         originalInventory = player.getInventory().save(new ListTag());
         originalSelected = player.getInventory().selected;
         originalMode = player.gameMode.getGameModeForPlayer();
-        originalChance = Cultivation.tizhiDouble(player, "jiyvgailv");
-        originalNumber = Cultivation.tizhiDouble(player, "qiyvbianhao");
+        originalChance = Cultivation.tizhi(player).effects().fortuneChance();
+        originalNumber = Cultivation.tizhi(player).effects().fortuneEventId();
         prepared = true;
         player.closeContainer();
         player.setGameMode(GameType.SURVIVAL);
@@ -190,8 +190,7 @@ final class JadePickupPersistenceCheck extends SystemCheck {
         ItemStack input = new ItemStack(item("cailiao_" + jade + "02"), 2);
         Materials.setFortuneIndex(input, 4);
         player.setItemInHand(InteractionHand.MAIN_HAND, input);
-        Cultivation.setTizhiDouble(player, "jiyvgailv", 0);
-        Cultivation.setTizhiDouble(player, "qiyvbianhao", 0);
+        Cultivation.setEffects(player, e -> e.withFortune(0, 0));
         player.setShiftKeyDown(false);
     }
 
@@ -233,8 +232,7 @@ final class JadePickupPersistenceCheck extends SystemCheck {
         player.getInventory().selected = originalSelected;
         player.setGameMode(originalMode);
         player.setShiftKeyDown(false);
-        Cultivation.setTizhiDouble(player, "jiyvgailv", originalChance);
-        Cultivation.setTizhiDouble(player, "qiyvbianhao", originalNumber);
+        Cultivation.setEffects(player, e -> e.withFortune(originalChance, originalNumber));
         player.inventoryMenu.broadcastChanges();
         prepared = false;
     }

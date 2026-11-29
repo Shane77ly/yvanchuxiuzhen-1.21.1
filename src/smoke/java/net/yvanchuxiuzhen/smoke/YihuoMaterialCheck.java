@@ -234,9 +234,9 @@ final class YihuoMaterialCheck extends SystemCheck {
         gameMode = player.gameMode.getGameModeForPlayer();
         selectedSlot = player.getInventory().selected;
         originalPower = Cultivation.get(player, CultivationValue.POWER);
-        originalCount = Cultivation.tizhiDouble(player, "yihuoshifangshu");
-        originalLastUse = Cultivation.tizhiDouble(player, "yihuojishi");
-        originalCultivationTick = Cultivation.tizhiDouble(player, "jishiqi");
+        originalCount = Cultivation.tizhi(player).effects().yihuoShots();
+        originalLastUse = Cultivation.tizhi(player).effects().yihuoTimer();
+        originalCultivationTick = Cultivation.tizhi(player).schedule().timer();
         originalYaw = player.getYRot();
         originalPitch = player.getXRot();
         MobEffectInstance silence = player.getEffect(StatusEffects.holder(StatusEffects.SILENCE));
@@ -292,7 +292,7 @@ final class YihuoMaterialCheck extends SystemCheck {
             finish();
             return;
         }
-        Cultivation.setTizhiDouble(player, "jishiqi", player.level().getDayTime());
+        Cultivation.setSchedule(player, s -> s.withTimer(player.level().getDayTime()));
         naturalUseStart = player.serverLevel().getGameTime();
         waitingNaturalUse = true;
         waitStart = -1;
@@ -440,9 +440,10 @@ final class YihuoMaterialCheck extends SystemCheck {
         projectile = null;
         expectedPower = 3000 - cost(material);
         Cultivation.set(player, CultivationValue.POWER, 3000);
-        Cultivation.setTizhiDouble(player, "jishiqi", level.getDayTime());
-        Cultivation.setTizhiDouble(player, "yihuoshifangshu", 0);
-        Cultivation.setTizhiDouble(player, "yihuojishi", 0);
+        Cultivation.editTizhi(player, tizhi -> {
+            tizhi.setSchedule(tizhi.schedule().withTimer(level.getDayTime()));
+            tizhi.setEffects(tizhi.effects().withYihuo(0, 0));
+        });
         player.getInventory().setItem(0, new ItemStack(item(material)));
         player.getInventory().selected = 0;
         player.getInventory().setChanged();
@@ -532,9 +533,10 @@ final class YihuoMaterialCheck extends SystemCheck {
         player.getInventory().setChanged();
         player.inventoryMenu.broadcastChanges();
         Cultivation.set(player, CultivationValue.POWER, originalPower);
-        Cultivation.setTizhiDouble(player, "yihuoshifangshu", originalCount);
-        Cultivation.setTizhiDouble(player, "yihuojishi", originalLastUse);
-        Cultivation.setTizhiDouble(player, "jishiqi", originalCultivationTick);
+        Cultivation.editTizhi(player, tizhi -> {
+            tizhi.setEffects(tizhi.effects().withYihuo(originalLastUse, originalCount));
+            tizhi.setSchedule(tizhi.schedule().withTimer(originalCultivationTick));
+        });
         if (originalSilence != null) player.addEffect(originalSilence);
         player.setGameMode(gameMode);
         player.connection.teleport(originalPosition.x, originalPosition.y, originalPosition.z, originalYaw, originalPitch);

@@ -63,7 +63,7 @@ public final class GongfaSetup {
     }
 
     private static void onSecond(ServerPlayer player) {
-        if (Cultivation.tizhiString(player, "xiuliankaiguan").equals("功法")) {
+        if (Cultivation.tizhi(player).schedule().switchMode().equals("功法")) {
             TechniqueRules.train(player);
         }
     }

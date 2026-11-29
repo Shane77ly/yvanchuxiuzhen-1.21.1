@@ -33,6 +33,8 @@ import net.yvanchuxiuzhen.system.equipment.EquipmentSetup;
 import net.yvanchuxiuzhen.system.equipment.api.Equipment;
 import net.yvanchuxiuzhen.system.equipment.content.Fabao01701Entity;
 import net.yvanchuxiuzhen.system.guchong.GuchongSetup;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.client.TaoguanScreen;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
 import net.yvanchuxiuzhen.system.guchong.content.TaoguanMenu;
@@ -124,16 +126,14 @@ final class Fabao017Check extends ActionCheck {
         expectTrue("36刻收纳未认主蛊虫且40刻移除网，认主虫保留", wild.isRemoved() && net.isRemoved()
                 && owned.isAlive() && count(player, "guchong_03item") == 1 && count(player, "guchong_04item") == 0);
         captured = player.getInventory().items.stream().filter(stack -> stack.is(item("guchong_03item").getItem())).findFirst().orElseThrow();
-        CompoundTag data = GuchongJarData.read(captured);
-        expectTrue("捕获物品保存当前生命、等级、经验和清理后的名称", data.getDouble("health_Num") == 7
-                && data.getDouble("LEVELnumber") == wildBefore.level()
-                && data.getDouble("experience") == 37.5 && data.getString("guchongid").equals("yvanchuxiuzhen:guchong_03")
-                && !data.getBoolean("guchongxvnfu") && captured.getHoverName().getString().equals("飞蝗样本"));
+        SlotEntry data = GuchongJarData.read(captured).insect();
+        expectTrue("捕获物品保存当前生命、等级、经验和清理后的名称", data.health() == 7
+                && data.stats().level() == wildBefore.level()
+                && data.stats().experience() == 37.5 && data.insectId().equals("yvanchuxiuzhen:guchong_03")
+                && !data.tamed() && captured.getHoverName().getString().equals("飞蝗样本"));
         boolean ratings = true;
-        List<String> legacyRatingKeys = List.of("health_Max", "health_Rec", "power_Max", "power_Rec", "soul_Max", "soul_Rec",
-                "attack_Num", "attack_Def", "mana_Att", "mana_Def", "soul_Att", "soul_Def", "speed");
         for (int i = 0; i < EntityAttributes.COMBAT_STATS.size(); i++)
-            ratings &= data.getString(legacyRatingKeys.get(i) + "_LEVEL").equals(wildBefore.rating(EntityAttributes.COMBAT_STATS.get(i)));
+            ratings &= data.stats().rating(EntityAttributes.COMBAT_STATS.get(i)).equals(wildBefore.rating(EntityAttributes.COMBAT_STATS.get(i)));
         ItemStack restored = ItemStack.parse(player.registryAccess(), captured.save(player.registryAccess())).orElseThrow();
         expectTrue("十三项资质和物品全部组件经过序列化重读保持", ratings && ItemStack.isSameItemSameComponents(captured, restored));
         player.getInventory().clearContent();
@@ -157,18 +157,18 @@ final class Fabao017Check extends ActionCheck {
         player.closeContainer();
         ItemStack jar = player.getMainHandItem();
         ItemStack restored = ItemStack.parse(player.registryAccess(), jar.save(player.registryAccess())).orElseThrow();
-        CompoundTag data = GuchongJarData.read(restored);
+        SlotEntry slot0 = GuchongJarData.read(restored).slot(0);
         expectTrue("关罐及罐物品序列化重读保存捕获个体", ItemStack.isSameItemSameComponents(jar, restored)
-                && data.getString("guchongid0").equals("yvanchuxiuzhen:guchong_03") && data.getDouble("health_Num0") == 7
-                && data.getDouble("experience0") == 37.5 && data.getString("guchongname0").contains("飞蝗样本"));
+                && slot0.insectId().equals("yvanchuxiuzhen:guchong_03") && slot0.health() == 7
+                && slot0.stats().experience() == 37.5 && slot0.insectName().contains("飞蝗样本"));
         player.setItemInHand(InteractionHand.MAIN_HAND, restored);
         useJar(player);
     }
 
     private void checkJarAndCastTrap(ServerPlayer player) {
-        CompoundTag insect = GuchongJarData.read(player.containerMenu.getSlot(0).getItem());
-        expectTrue("重开蛊罐恢复个体资质并保留来源不读当前生命的行为", insect.getDouble("experience") == 37.5
-                && insect.getString("attack_Num_LEVEL").equals(wildBefore.rating(Stat.ATTACK)) && !insect.contains("health_Num"));
+        SlotEntry insect = GuchongJarData.read(player.containerMenu.getSlot(0).getItem()).insect();
+        expectTrue("重开蛊罐恢复个体资质并保留来源不读当前生命的行为", insect.stats().experience() == 37.5
+                && insect.stats().rating(Stat.ATTACK).equals(wildBefore.rating(Stat.ATTACK)) && insect.health() == 0);
         player.closeContainer();
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
         player.getCooldowns().removeCooldown(tool.getItem());

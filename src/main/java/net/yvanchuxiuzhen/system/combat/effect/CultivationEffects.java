@@ -38,11 +38,11 @@ final class CultivationEffects {
         tables.effectBehavior(StatusEffects.PERM_MANA_BOOST, new SkillChance(StatusEffects.PERM_MANA_BOOST, CultivationValue.SKILL_POINTS_MANA));
         tables.effectBehavior(StatusEffects.PERM_SOUL, new SkillChance(StatusEffects.PERM_SOUL, CultivationValue.SKILL_POINTS_SOUL_MAX));
         tables.effectBehavior(StatusEffects.PERM_SOUL_DAMAGE, new SkillChance(StatusEffects.PERM_SOUL_DAMAGE, CultivationValue.SKILL_POINTS_SOUL));
-        tables.effectBehavior(StatusEffects.POWER_REGEN, new Restore(StatusEffects.POWER_REGEN, "effect010", 20, CultivationValue.POWER, Stat.POWER_MAX, false));
+        tables.effectBehavior(StatusEffects.POWER_REGEN, new Restore(StatusEffects.POWER_REGEN, CombatEntityState.TickCounter.POWER_REGEN, 20, CultivationValue.POWER, Stat.POWER_MAX, false));
         tables.effectBehavior(StatusEffects.INSTANT_POWER, new Restore(StatusEffects.INSTANT_POWER, null, 0, CultivationValue.POWER, Stat.POWER_MAX, true));
-        tables.effectBehavior(StatusEffects.SOUL_REGEN, new Restore(StatusEffects.SOUL_REGEN, "effect017", 20, CultivationValue.SOUL, Stat.SOUL_MAX, false));
+        tables.effectBehavior(StatusEffects.SOUL_REGEN, new Restore(StatusEffects.SOUL_REGEN, CombatEntityState.TickCounter.SOUL_REGEN, 20, CultivationValue.SOUL, Stat.SOUL_MAX, false));
         tables.effectBehavior(StatusEffects.INSTANT_SOUL, new Restore(StatusEffects.INSTANT_SOUL, null, 0, CultivationValue.SOUL, Stat.SOUL_MAX, true));
-        tables.effectBehavior(StatusEffects.EXP_BOOST, new Experience(StatusEffects.EXP_BOOST, "effect015", 40, 5, false));
+        tables.effectBehavior(StatusEffects.EXP_BOOST, new Experience(StatusEffects.EXP_BOOST, CombatEntityState.TickCounter.EXP_BOOST, 40, 5, false));
         tables.effectBehavior(StatusEffects.INSTANT_EXP, new Experience(StatusEffects.INSTANT_EXP, null, 0, 20, true));
     }
 
@@ -63,15 +63,15 @@ final class CultivationEffects {
      * 灵力或精力恢复。持续型每 {@code period} 刻恢复 10 × (等级 + 1)，瞬时型一次恢复 (等级 + 1)² × 100 并移除效果；
      * 当前值低于最终上限时才恢复，恢复量不按上限截断。
      */
-    private record Restore(String effect, String counterKey, int period, CultivationValue value, Stat limit, boolean instant) implements EffectBehavior {
+    private record Restore(String effect, CombatEntityState.TickCounter counter, int period, CultivationValue value, Stat limit, boolean instant) implements EffectBehavior {
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
             if (instant) {
                 restore(entity, Math.pow(amplifier + 1, 2) * 100);
                 StatusEffects.remove(entity, effect);
-            } else if (advanceCounter(entity, counterKey, period)) {
+            } else if (advanceCounter(entity, counter, period)) {
                 restore(entity, (amplifier + 1) * 10);
-                clearCounter(entity, counterKey);
+                clearCounter(entity, counter);
             }
             return true;
         }
@@ -84,27 +84,27 @@ final class CultivationEffects {
     }
 
     /** 来源先写入本刻计数，执行恢复或修为结算后再清零。 */
-    private static boolean advanceCounter(LivingEntity entity, String key, int period) {
+    private static boolean advanceCounter(LivingEntity entity, CombatEntityState.TickCounter counter, int period) {
         CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
-        double count = state.tick(key) + 1;
-        entity.setData(CombatData.ENTITY_STATE, state.withTick(key, count));
+        double count = state.tick(counter) + 1;
+        entity.setData(CombatData.ENTITY_STATE, state.withTick(counter, count));
         return count >= period;
     }
 
-    private static void clearCounter(LivingEntity entity, String key) {
-        entity.setData(CombatData.ENTITY_STATE, entity.getData(CombatData.ENTITY_STATE).withTick(key, 0));
+    private static void clearCounter(LivingEntity entity, CombatEntityState.TickCounter counter) {
+        entity.setData(CombatData.ENTITY_STATE, entity.getData(CombatData.ENTITY_STATE).withTick(counter, 0));
     }
 
     /** 提高修为：玩家增加待吸收修为，妖兽发出事件；持续型每 40 刻增加 ((等级 + 1) × 5)²，瞬时型一次增加 ((等级 + 1) × 20)² 并提示。 */
-    private record Experience(String effect, String counterKey, int period, int factor, boolean instant) implements EffectBehavior {
+    private record Experience(String effect, CombatEntityState.TickCounter counter, int period, int factor, boolean instant) implements EffectBehavior {
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
             if (instant) {
                 grant(entity, Math.pow((amplifier + 1) * factor, 2), true);
                 StatusEffects.remove(entity, effect);
-            } else if (advanceCounter(entity, counterKey, period)) {
+            } else if (advanceCounter(entity, counter, period)) {
                 grant(entity, Math.pow((amplifier + 1) * factor, 2), false);
-                clearCounter(entity, counterKey);
+                clearCounter(entity, counter);
             }
             return true;
         }

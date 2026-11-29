@@ -62,7 +62,7 @@ public final class PanelClientSetup {
         if (guard > 0) {
             blit(graphics, "gedang%02d".formatted(Math.min(10, (int) (guard / 2) + 1)), x - 52, y - 12, 103, 26);
         }
-        double draw = Cultivation.tizhiDouble(player, "lagongtick");
+        double draw = Cultivation.tizhi(player).movement().drawTicks();
         if (draw >= 1) {
             blit(graphics, "jinengxvlijieduan%02d".formatted(Math.min(10, (int) Math.ceil(draw / 10))), x - 1, y - 13, 18, 29);
         }

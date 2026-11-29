@@ -117,7 +117,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
                 onServer(player -> {
                     try {
                         expect("空出身不发初始物品", 0, inventory(player).stream().mapToInt(ItemStack::getCount).sum());
-                        expect("空体质仍沿来源应用纯阳", countBefore + 9, Cultivation.tizhiDouble(player, "tizhinumber"));
+                        expect("空体质仍沿来源应用纯阳", countBefore + 9, Cultivation.tizhi(player).dantian().constitutionCount());
                     } finally {
                         restore(player);
                     }
@@ -148,8 +148,8 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         originalBadOmen = badOmen == null ? null : new MobEffectInstance(badOmen);
         player.removeEffect(MobEffects.BAD_OMEN);
         Cultivation.editTizhi(player, data -> originalTizhi = data.copy());
-        Cultivation.setTizhiBoolean(player, "chuanjiegujing", true);
-        countBefore = Cultivation.tizhiDouble(player, "tizhinumber");
+        Cultivation.setSchedule(player, schedule -> schedule.withTraveledBefore(true));
+        countBefore = Cultivation.tizhi(player).dantian().constitutionCount();
         player.getInventory().clearContent();
         Cultivation.set(player, CultivationText.BIRTH, "落魄家族");
         Cultivation.set(player, CultivationText.CONSTITUTION, "太初混沌体");
@@ -161,7 +161,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         openAndClose(player);
         readyTick = player.server.getTickCount() + 3;
         expect("关闭同一调用内不提前发奖", 0, inventory(player).stream().mapToInt(ItemStack::getCount).sum());
-        expect("关闭同一调用内体质未提前计次", countBefore, Cultivation.tizhiDouble(player, "tizhinumber"));
+        expect("关闭同一调用内体质未提前计次", countBefore, Cultivation.tizhi(player).dantian().constitutionCount());
     }
 
     private void checkFallenRewards(ServerPlayer player) {
@@ -182,7 +182,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
             expect("技能藏宝书等级", 1, TreasureContainers.config(rewards.get(3)).level());
             expect("初始功法书中文名", "一本功法书", rewards.get(2).getHoverName().getString());
             expect("初始技能书中文名", "一本技能书", rewards.get(3).getHoverName().getString());
-            expect("延迟结束后体质计次", countBefore + 1, Cultivation.tizhiDouble(player, "tizhinumber"));
+            expect("延迟结束后体质计次", countBefore + 1, Cultivation.tizhi(player).dantian().constitutionCount());
             BirthSelection.onLogin(player);
             expectTrue("已选灵根登录不再次打开出身菜单", !(player.containerMenu instanceof BirthMenu));
             expect("普通登录不追加奖励", 23, inventory(player).stream().mapToInt(ItemStack::getCount).sum());
@@ -213,7 +213,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
             expect("身法书位于两本藏宝书之前", "yvanchuxiuzhen:book_021", itemId(rewards.get(2)));
             expect("身法书类型", SkillKind.MOVEMENT, Skills.book(rewards.get(2)).orElseThrow().kind());
             expect("身法书名称", "灵步身法", Skills.book(rewards.get(2)).orElseThrow().name());
-            expect("身法书冷却", 20, Skills.book(rewards.get(2)).orElseThrow().number("shenfatick"));
+            expect("身法书冷却", 20, Skills.book(rewards.get(2)).orElseThrow().movement().tick());
             expect("家族功法藏宝书", "功法书", TreasureContainers.config(rewards.get(3)).subtype());
             expect("家族技能藏宝书", "技能书", TreasureContainers.config(rewards.get(4)).subtype());
             expect("家族图纸末位发放", "yvanchuxiuzhen:book_030", itemId(rewards.get(5)));
@@ -224,7 +224,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
             expect("家族图纸含三项配方", 3, IntStream.range(0, 3)
                     .filter(index -> blueprint.ingredient(index).id().equals("yvanchuxiuzhen:cailiao_201"))
                     .count());
-            expect("家族关闭后体质计次", countBefore + 2, Cultivation.tizhiDouble(player, "tizhinumber"));
+            expect("家族关闭后体质计次", countBefore + 2, Cultivation.tizhi(player).dantian().constitutionCount());
         } catch (RuntimeException error) {
             restore(player);
             throw error;
@@ -245,7 +245,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         expect("风语弓宝匣名称", "一个装有修仙武器的宝匣", rewards.get(1).getHoverName().getString());
         expect("风语弓宝匣保留来源完整指令", "lianqi yvanchuxiuzhen:weaponspeedbow_01 风语弓 快弓类武器是有一定近战能力的远程武器，并且射击频率很高。 武器 黄阶二级 2 7 7 0 0 0 0 100",
                 Caskets.command(rewards.get(1)));
-        expect("凡人奇遇关闭后体质计次", countBefore + 3, Cultivation.tizhiDouble(player, "tizhinumber"));
+        expect("凡人奇遇关闭后体质计次", countBefore + 3, Cultivation.tizhi(player).dantian().constitutionCount());
     }
 
     private void checkSoldier(ServerPlayer player) {
@@ -265,7 +265,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         expect("失魂士兵靴子耐久", 51, player.getItemBySlot(EquipmentSlot.FEET).getDamageValue());
         expect("失魂士兵损耗铁剑", 114, find(rewards, Items.IRON_SWORD).getDamageValue());
         expect("失魂士兵烤马铃薯", 1, find(rewards, Items.BAKED_POTATO).getCount());
-        expect("失魂士兵关闭后体质计次", countBefore + 4, Cultivation.tizhiDouble(player, "tizhinumber"));
+        expect("失魂士兵关闭后体质计次", countBefore + 4, Cultivation.tizhi(player).dantian().constitutionCount());
     }
 
     private void checkDistantFriend(ServerPlayer player) {
@@ -275,7 +275,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         expect("他乡故知铁斧顺序", Items.IRON_AXE, rewards.get(1).getItem());
         expect("他乡故知乾坤袋顺序", "yvanchuxiuzhen:qiankundai_01", itemId(rewards.get(2)));
         expect("他乡故知烤马铃薯数量", 8, rewards.get(3).getCount());
-        expect("他乡故知关闭后体质计次", countBefore + 5, Cultivation.tizhiDouble(player, "tizhinumber"));
+        expect("他乡故知关闭后体质计次", countBefore + 5, Cultivation.tizhi(player).dantian().constitutionCount());
     }
 
     private void checkAncientSecret(ServerPlayer player) {
@@ -292,7 +292,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         expect("远古秘辛铁剑身份", Items.IRON_SWORD, rewards.get(2).getItem());
         var enchantments = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         expect("远古秘辛锋利等级", 1, EnchantmentHelper.getItemEnchantmentLevel(enchantments.getOrThrow(Enchantments.SHARPNESS), rewards.get(2)));
-        expect("远古秘辛关闭后体质计次", countBefore + 6, Cultivation.tizhiDouble(player, "tizhinumber"));
+        expect("远古秘辛关闭后体质计次", countBefore + 6, Cultivation.tizhi(player).dantian().constitutionCount());
     }
 
     private void checkMerchant(ServerPlayer player) {
@@ -309,7 +309,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         expect("无良商贾皮胸甲", Items.LEATHER_CHESTPLATE, player.getItemBySlot(EquipmentSlot.CHEST).getItem());
         expect("无良商贾皮护腿", Items.LEATHER_LEGGINGS, player.getItemBySlot(EquipmentSlot.LEGS).getItem());
         expect("无良商贾皮靴", Items.LEATHER_BOOTS, player.getItemBySlot(EquipmentSlot.FEET).getItem());
-        expect("无良商贾关闭后体质计次", countBefore + 7, Cultivation.tizhiDouble(player, "tizhinumber"));
+        expect("无良商贾关闭后体质计次", countBefore + 7, Cultivation.tizhi(player).dantian().constitutionCount());
     }
 
     private void checkWanderingSwordsman(ServerPlayer player) {
@@ -334,7 +334,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         MobEffectInstance badOmen = player.getEffect(MobEffects.BAD_OMEN);
         expectTrue("流浪侠客不祥之兆放大器与时长", badOmen != null && badOmen.getAmplifier() == 5
                 && badOmen.getDuration() <= 120000 && badOmen.getDuration() > 119950);
-        expect("流浪侠客关闭后体质计次", countBefore + 8, Cultivation.tizhiDouble(player, "tizhinumber"));
+        expect("流浪侠客关闭后体质计次", countBefore + 8, Cultivation.tizhi(player).dantian().constitutionCount());
     }
 
     private void beginBirth(ServerPlayer player, String birth, String constitution, int completedCloses) {
@@ -356,7 +356,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         openAndClose(player);
         readyTick = player.server.getTickCount() + 3;
         expect("出身分支 " + (birth.isEmpty() ? "空" : birth) + " 延迟关闭不提前计次", countBefore + completedCloses,
-                Cultivation.tizhiDouble(player, "tizhinumber"));
+                Cultivation.tizhi(player).dantian().constitutionCount());
     }
 
     private void advanceBirth(ServerPlayer player, Runnable assertions, String nextBirth, int completedCloses) {
@@ -415,11 +415,7 @@ final class BirthInitialRewardsCheck extends SystemCheck {
         Cultivation.set(player, CultivationText.BIRTH, originalBirth);
         Cultivation.set(player, CultivationText.CONSTITUTION, originalConstitution);
         originalRoots.forEach((root, value) -> Cultivation.set(player, root, value));
-        Cultivation.editTizhi(player, data -> {
-            for (String key : List.of("tizhiopen_001", "LevelupCorrectXiuweixishou", "tizhinumber", "tizhiopen_012", "AttackAttCorrectPercentage", "chuanjiegujing")) {
-                data.copyKeyFrom(originalTizhi, key);
-            }
-        });
+        Cultivation.editTizhi(player, data -> data.copyFrom(originalTizhi));
         player.setHealth(Math.min(originalHealth, player.getMaxHealth()));
         player.getFoodData().setFoodLevel(originalFood);
         player.getFoodData().setSaturation(originalSaturation);

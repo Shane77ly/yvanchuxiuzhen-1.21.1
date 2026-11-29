@@ -66,7 +66,7 @@ public final class Fabao013Item extends ContentSword {
 
     /** 来源写入体质物品的 {@code kaqiangpanding}：玩家刻在身体位置被占用时把玩家向上推出。 */
     private static void cultistMark(ServerPlayer player) {
-        Cultivation.setTizhiBoolean(player, "kaqiangpanding", true);
+        Cultivation.setEffects(player, e -> e.withGunStuck(true));
     }
 
     private static double[] orDefault(double x, double y, double z, double defaultX, double defaultY, double defaultZ) {

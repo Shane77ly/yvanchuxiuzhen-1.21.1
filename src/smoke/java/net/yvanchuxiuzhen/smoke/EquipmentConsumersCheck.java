@@ -156,8 +156,8 @@ final class EquipmentConsumersCheck extends ActionCheck {
 
     private void upgradedBinding(ServerPlayer player, ItemStack foreign) {
         EquipmentRefinement.Mutable recipeBuilder = EquipmentRefinement.mutable();
-        recipeBuilder.putString("fabaoid", "yvanchuxiuzhen:weaponsword_01");
-        recipeBuilder.putString("fabaotype", "武器");
+        recipeBuilder.setItemId("yvanchuxiuzhen:weaponsword_01");
+        recipeBuilder.setType("武器");
         EquipmentRefinement recipe = recipeBuilder.toImmutable();
         EquipmentRefinement materials = EquipmentRefinement.EMPTY;
         ItemStack upgraded = Equipment.createRefinedProduct(player.registryAccess(), recipe, materials, foreign);

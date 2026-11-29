@@ -3,9 +3,11 @@ package net.yvanchuxiuzhen.system.combat.api;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
+import net.yvanchuxiuzhen.system.xiulian.api.KillElement;
 
-/** 五行击杀数量与属性技能熟练度的管理入口，沿用伤害结算写入的同一体质载体键。 */
+/** 五行击杀数量与属性技能熟练度的管理入口，沿用伤害结算写入的同一体质载体。 */
 public final class ElementStatistics {
     private ElementStatistics() {
     }
@@ -13,16 +15,23 @@ public final class ElementStatistics {
     /** 来源 YvanchuGo3 的十个统计分支；只修改指定统计，不触发伤害、击杀或成长奖励。 */
     public static boolean command(ServerPlayer player, String action, String subject, String operation, String value, String feedback) {
         if (!action.equals("experienceup")) return false;
-        String title = switch (subject) {
-            case "killentitygold", "killentitypointsgold", "killentitywater", "killentitypointswater",
-                    "killentitytree", "killentitypointstree", "killentityfire", "killentitypointsfire",
-                    "killentitysoil", "killentitypointssoil" -> "message.yvanchuxiuzhen.combat.element_statistics." + subject;
+        KillElement element = switch (subject) {
+            case "killentitygold", "killentitypointsgold" -> KillElement.GOLD;
+            case "killentitywater", "killentitypointswater" -> KillElement.WATER;
+            case "killentitytree", "killentitypointstree" -> KillElement.TREE;
+            case "killentityfire", "killentitypointsfire" -> KillElement.FIRE;
+            case "killentitysoil", "killentitypointssoil" -> KillElement.SOIL;
             default -> null;
         };
-        if (title == null) return false;
+        if (element == null) return false;
+        boolean points = subject.startsWith("killentitypoints");
+        String title = "message.yvanchuxiuzhen.combat.element_statistics." + subject;
         boolean set = operation.equals("set");
         double amount = number(value);
-        Cultivation.setTizhiDouble(player, subject, set ? amount : Cultivation.tizhiDouble(player, subject) + amount);
+        ConstitutionState.ElementKillCount current = Cultivation.killStats(player, element);
+        double nextKills = points ? current.kills() : (set ? amount : current.kills() + amount);
+        double nextPoints = points ? (set ? amount : current.points() + amount) : current.points();
+        Cultivation.setKillStats(player, element, nextKills, nextPoints);
         if (feedback.equals("true")) {
             player.displayClientMessage(Component.translatable(
                     "message.yvanchuxiuzhen.combat.element_statistics." + (set ? "set" : "adjust"),

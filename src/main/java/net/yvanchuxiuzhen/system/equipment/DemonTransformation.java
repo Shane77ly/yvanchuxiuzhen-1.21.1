@@ -57,7 +57,7 @@ public final class DemonTransformation {
             message(player, "§4需要境界达到金丹期以上，并且身具妖化类金丹！");
             return;
         }
-        double cooldown = Cultivation.tizhiDouble(player, "yaohualengqve");
+        double cooldown = Cultivation.tizhi(player).schedule().demonCooldown();
         if (!player.getItemBySlot(EquipmentSlot.HEAD).is(ARMOR) && cooldown <= 0) {
             player.serverLevel().playSound(null, player.blockPosition(), BuiltInRegistries.SOUND_EVENT.get(
                     ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "yaohua")), SoundSource.NEUTRAL, 1, 1);
@@ -69,8 +69,8 @@ public final class DemonTransformation {
     }
 
     private static boolean eligible(ServerPlayer player) {
-        for (String key : new String[]{"tizhiopen_203", "tizhiopen_106", "tizhiopen_107", "tizhiopen_108", "tizhiopen_109"}) {
-            if (Cultivation.tizhiBoolean(player, key)) return true;
+        for (int id : new int[]{203, 106, 107, 108, 109}) {
+            if (Cultivation.hasConstitution(player, id)) return true;
         }
         return false;
     }
@@ -94,7 +94,7 @@ public final class DemonTransformation {
         for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
             player.setItemSlot(slot, armor(player, slot));
         }
-        Cultivation.setTizhiDouble(player, "yaohualengqve", 120);
+        Cultivation.setSchedule(player, s -> s.withDemonCooldown(120));
         double y = player.getY() + player.getBbHeight() * .5;
         for (int angle = 0; angle < 360; angle += 18) {
             double x = Math.cos(angle);
@@ -107,10 +107,10 @@ public final class DemonTransformation {
     }
 
     private static ItemStack armor(ServerPlayer player, EquipmentSlot slot) {
-        double adjustment = Cultivation.tizhiBoolean(player, "tizhiopen_109") ? .5
-                : Cultivation.tizhiBoolean(player, "tizhiopen_108") ? .2
-                : Cultivation.tizhiBoolean(player, "tizhiopen_107") ? 0
-                : Cultivation.tizhiBoolean(player, "tizhiopen_106") ? -.5 : 0;
+        double adjustment = Cultivation.hasConstitution(player, 109) ? .5
+                : Cultivation.hasConstitution(player, 108) ? .2
+                : Cultivation.hasConstitution(player, 107) ? 0
+                : Cultivation.hasConstitution(player, 106) ? -.5 : 0;
         double level = Cultivation.get(player, CultivationValue.LEVEL_NUMBER);
         double resistance = slot == EquipmentSlot.CHEST ? adjustment : .85;
         double speed = slot == EquipmentSlot.CHEST ? adjustment : .7;

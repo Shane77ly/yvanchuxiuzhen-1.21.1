@@ -50,8 +50,8 @@ final class SkillArrowCheck extends ActionCheck {
                     originalState = Skills.state(p);
                     originalPower = Cultivation.get(p, CultivationValue.POWER);
                     originalRank = Cultivation.get(p, CultivationValue.LEVEL_NUMBER);
-                    originalArrowSkill = Cultivation.tizhiBoolean(p, "arrowskill");
-                    originalFullCharge = Cultivation.tizhiBoolean(p, "manxvli");
+                    originalArrowSkill = Cultivation.tizhi(p).movement().arrowSkill();
+                    originalFullCharge = Cultivation.tizhi(p).movement().fullCharge();
                     originalSneak = p.isShiftKeyDown();
                     originalCtrl = ModifierKeys.ctrl(p);
                     originalAlt = ModifierKeys.alt(p);
@@ -193,7 +193,6 @@ final class SkillArrowCheck extends ActionCheck {
         ModifierKeys.update(player, originalCtrl, originalAlt);
         Cultivation.set(player, CultivationValue.POWER, originalPower);
         Cultivation.set(player, CultivationValue.LEVEL_NUMBER, originalRank);
-        Cultivation.setTizhiBoolean(player, "arrowskill", originalArrowSkill);
-        Cultivation.setTizhiBoolean(player, "manxvli", originalFullCharge);
+        Cultivation.setMovement(player, m -> m.withBowFlags(originalArrowSkill, originalFullCharge));
     }
 }

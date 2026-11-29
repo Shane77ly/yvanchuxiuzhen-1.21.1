@@ -25,6 +25,7 @@ import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 import net.yvanchuxiuzhen.system.particle.api.Particles;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
 import net.yvanchuxiuzhen.system.xiulian.XiulianSetup;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 import net.yvanchuxiuzhen.system.xiulian.api.TribulationDamageEvent;
@@ -75,9 +76,9 @@ public final class Tribulations {
             Cultivation.set(player, CultivationValue.THUNDER_MAX, 37);
             attack = 120;
         }
-        Cultivation.add(player, CultivationValue.THUNDER_MAX, Cultivation.tizhiDouble(player, "ThunderSufferingNumber"));
-        attack = (attack + Cultivation.tizhiDouble(player, "ThunderSufferingAttack"))
-                * (1 + Cultivation.tizhiDouble(player, "ThunderSufferingAttackPercentage"));
+        Cultivation.add(player, CultivationValue.THUNDER_MAX, Cultivation.modifier(player, ConstitutionModifier.THUNDER_SUFFERING_NUMBER));
+        attack = (attack + Cultivation.modifier(player, ConstitutionModifier.THUNDER_SUFFERING_ATTACK))
+                * (1 + Cultivation.modifier(player, ConstitutionModifier.THUNDER_SUFFERING_ATTACK_PERCENTAGE));
         double merits = Cultivation.get(player, CultivationValue.MERITS);
         if (merits <= -50) {
             Cultivation.add(player, CultivationValue.MERITS, Math.floor(Math.abs(merits) / 50) * 50);

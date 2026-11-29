@@ -17,7 +17,7 @@ final class Fabao013Unstuck {
 
     static void onCultivationSecond(CultivationSecondEvent event) {
         ServerPlayer player = event.player();
-        if (!Cultivation.tizhiBoolean(player, "kaqiangpanding")) {
+        if (!Cultivation.tizhi(player).effects().gunStuck()) {
             return;
         }
         BlockPos feet = BlockPos.containing(player.getX(), player.getY(), player.getZ());
@@ -32,6 +32,6 @@ final class Fabao013Unstuck {
             y++;
         }
         player.teleportTo(player.getX(), y, player.getZ());
-        Cultivation.setTizhiBoolean(player, "kaqiangpanding", false);
+        Cultivation.setEffects(player, e -> e.withGunStuck(false));
     }
 }

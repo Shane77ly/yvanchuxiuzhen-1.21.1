@@ -34,6 +34,8 @@ import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
 import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.creature.data.CreatureData;
 import net.yvanchuxiuzhen.system.guchong.api.GuchongCapture;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarRuntime;
 import net.yvanchuxiuzhen.system.guchong.content.TaoguanBlockEntity;
@@ -167,15 +169,15 @@ final class Guchong01Check extends SystemCheck {
         pig.discard();
         GuchongCapture.captureWild(player.serverLevel(), active, player.getStringUUID());
         captured = player.getInventory().items.stream().filter(stack -> stack.is(item("guchong_01item").getItem())).findFirst().orElseThrow().copy();
-        expectTrue("捕获编号01保留七级个体与实体身份", GuchongJarData.read(captured).getString("guchongid").equals("yvanchuxiuzhen:guchong_01")
-                && GuchongJarData.read(captured).getDouble("LEVELnumber") == 7);
+        expectTrue("捕获编号01保留七级个体与实体身份", GuchongJarData.read(captured).insect().insectId().equals("yvanchuxiuzhen:guchong_01")
+                && GuchongJarData.read(captured).insect().stats().level() == 7);
         player.getInventory().clearContent();
         ItemStack owned = captured.copy();
-        CompoundTag saved = GuchongJarData.read(owned);
-        saved.putBoolean("guchongxvnfu", true);
-        saved.putDouble("health_Num", 7);
-        saved.putString("belongToMasterUUID", "source_does_not_copy");
-        GuchongJarData.write(owned, saved);
+        GuchongState saved = GuchongJarData.read(owned);
+        GuchongJarData.write(owned, saved.withInsect(saved.insect()
+                .withTamed(true)
+                .withHealth(7)
+                .withOwnerUuid("source_does_not_copy")));
         player.setGameMode(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, owned);
         useOn(player, origin, Direction.UP);
@@ -192,25 +194,21 @@ final class Guchong01Check extends SystemCheck {
     private void placeAndRecognize(ServerPlayer player) {
         player.setGameMode(GameType.SURVIVAL);
         ItemStack jar = item("taoguan_01item");
-        CompoundTag saved = new CompoundTag();
-        saved.putString("guguanuuid", "r10_01");
-        GuchongJarData.pack(captured, saved, 0, false);
+        GuchongState saved = GuchongState.EMPTY.withJarUuid("r10_01");
+        saved = GuchongJarData.pack(captured, saved, 0, false);
         GuchongJarData.write(jar, saved);
         player.setItemInHand(InteractionHand.MAIN_HAND, jar);
         useOn(player, origin, Direction.UP);
         ItemStack blood = item("jingxve");
-        CompoundTag bloodData = new CompoundTag();
-        bloodData.putInt("playerlevelnum", 6);
-        GuchongJarData.write(blood, bloodData);
+        GuchongJarData.write(blood, GuchongState.ofBloodLevel(6));
         player.setItemInHand(InteractionHand.MAIN_HAND, blood);
         useOn(player, home, Direction.UP);
-        expectTrue("七级鼓上蚤拒绝六级精血", !GuchongJarData.read(jar(player).getItem(0)).getBoolean("guchongxvnfu"));
+        expectTrue("七级鼓上蚤拒绝六级精血", !GuchongJarData.read(jar(player).getItem(0)).insect().tamed());
         blood = item("jingxve");
-        bloodData.putInt("playerlevelnum", 7);
-        GuchongJarData.write(blood, bloodData);
+        GuchongJarData.write(blood, GuchongState.ofBloodLevel(7));
         player.setItemInHand(InteractionHand.MAIN_HAND, blood);
         useOn(player, home, Direction.UP);
-        expectTrue("七级精血认主写主人", GuchongJarData.read(jar(player).getItem(0)).getString("belongToMasterUUID").equals(player.getStringUUID()));
+        expectTrue("七级精血认主写主人", GuchongJarData.read(jar(player).getItem(0)).insect().ownerUuid().equals(player.getStringUUID()));
         player.setGameMode(GameType.CREATIVE);
         pig = EntityType.PIG.create(player.serverLevel());
         pig.moveTo(origin.getX() + 4.5, origin.getY() + 1, origin.getZ() + .5);
@@ -342,7 +340,7 @@ final class Guchong01Check extends SystemCheck {
                 && EntityAttributes.level(active) == 8 && EntityAttributes.experience(active) == 384.5
                 && active.getMaxHealth() == 156 && active.getData(GuchongData.RUNTIME).jarUuid().equals("r10_01"));
         active.hurt(player.damageSources().generic(), 10000);
-        expectTrue("编号01死亡清理背包罐对应槽", GuchongJarData.read(player.getInventory().getItem(9)).getString("guchongid0").isEmpty());
+        expectTrue("编号01死亡清理背包罐对应槽", GuchongJarData.read(player.getInventory().getItem(9)).slot(0).insectId().isEmpty());
     }
 
     private void deathAndCleanup(ServerPlayer player) {

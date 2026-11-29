@@ -25,6 +25,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.platform.input.ModifierKeys;
+import net.yvanchuxiuzhen.system.attribute.api.EntityAttributes;
+import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
+import net.yvanchuxiuzhen.system.attribute.api.Stat;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState;
+import net.yvanchuxiuzhen.system.guchong.api.GuchongState.SlotEntry;
 import net.yvanchuxiuzhen.system.guchong.content.GuchongJarData;
 import net.yvanchuxiuzhen.system.guchong.content.TaoguanBlockEntity;
 import net.yvanchuxiuzhen.system.guchong.content.TaoguanJarState;
@@ -122,12 +127,11 @@ final class GuchongGroundSaveCheck extends SystemCheck {
             originalBlocks.put(home, player.level().getBlockState(home));
             player.level().setBlock(home.below(), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
             List<ItemStack> insects = new ArrayList<>();
-            CompoundTag packed = new CompoundTag();
-            packed.putString("guguanuuid", uuid(grade));
+            GuchongState packed = GuchongState.EMPTY.withJarUuid(uuid(grade));
             for (int slot = 0; slot < CAPACITIES[grade - 1]; slot++) {
                 ItemStack insect = specimen(grade, slot);
                 insects.add(insect.copy());
-                GuchongJarData.pack(insect, packed, slot, false);
+                packed = GuchongJarData.pack(insect, packed, slot, false);
             }
             ItemStack jar = item("taoguan_0" + grade + "item");
             GuchongJarData.write(jar, packed);
@@ -140,19 +144,17 @@ final class GuchongGroundSaveCheck extends SystemCheck {
                 require(ItemStack.matches(insects.get(slot), placed.getItem(slot)), "原生放罐漏字段或错槽 " + grade + "/" + slot);
             }
             ItemStack blood = item("jingxve");
-            CompoundTag bloodData = new CompoundTag();
-            bloodData.putInt("playerlevelnum", 10);
-            GuchongJarData.write(blood, bloodData);
+            GuchongJarData.write(blood, GuchongState.ofBloodLevel(10));
             player.setItemInHand(InteractionHand.MAIN_HAND, blood);
             useOn(player, home);
             expectTrue(grade + "档精血一次认满全部" + insects.size() + "槽且只扣一份", player.getMainHandItem().isEmpty());
             for (int slot = 0; slot < insects.size(); slot++) {
                 ItemStack expected = insects.get(slot);
-                CompoundTag data = GuchongJarData.read(expected);
-                data.putBoolean("guchongxvnfu", true);
-                data.putString("team", Relations.entityTeam(player));
-                data.putString("belongToMasterUUID", player.getStringUUID());
-                GuchongJarData.write(expected, data);
+                GuchongState state = GuchongJarData.read(expected);
+                GuchongJarData.write(expected, state.withInsect(state.insect()
+                        .withTamed(true)
+                        .withTeam(Relations.entityTeam(player))
+                        .withOwnerUuid(player.getStringUUID())));
                 require(ItemStack.matches(expected, placed.getItem(slot)), "精血认主错槽或改写无关字段 " + grade + "/" + slot);
             }
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_LOG, 2));
@@ -229,16 +231,15 @@ final class GuchongGroundSaveCheck extends SystemCheck {
                 }
             }
             require(!picked.isEmpty(), "Ctrl收罐没有交还对应物品 " + grade);
-            CompoundTag packed = GuchongJarData.read(picked);
-            expectTrue(grade + "档原生收罐仅交还一个且保持UUID", picked.getCount() == 1 && packed.getString("guguanuuid").equals(uuid(grade)));
+            GuchongState packed = GuchongJarData.read(picked);
+            expectTrue(grade + "档原生收罐仅交还一个且保持UUID", picked.getCount() == 1 && packed.jarUuid().equals(uuid(grade)));
             for (int slot = 0; slot < expectedInsects.get(grade - 1).size(); slot++) {
-                CompoundTag expected = GuchongJarData.read(expectedInsects.get(grade - 1).get(slot));
-                boolean exact = true;
-                for (String key : expected.getAllKeys()) {
-                    Tag value = List.of(NUMBERS).contains(key) ? IntTag.valueOf(expected.getInt(key)) : expected.get(key);
-                    exact &= value.equals(packed.get(key + slot));
-                }
-                expectTrue(grade + "档收罐第" + (slot + 1) + "槽完整来源字段按整数读取且速度保留小数", exact);
+                ItemStack expectedStack = expectedInsects.get(grade - 1).get(slot);
+                SlotEntry expected = GuchongJarData.read(expectedStack).insect()
+                        .truncateToInt()
+                        .withInsectName(expectedStack.getDisplayName().getString());
+                expectTrue(grade + "档收罐第" + (slot + 1) + "槽完整来源字段按整数读取且速度保留小数",
+                        expected.equals(packed.slot(slot)));
             }
             player.getInventory().setItem(20 + grade, picked);
         }
@@ -253,9 +254,8 @@ final class GuchongGroundSaveCheck extends SystemCheck {
             useOn(player, homes.get(grade - 1).below());
             require(player.getMainHandItem().isEmpty(), "收回罐没有再次自然放置 " + grade);
             for (ItemStack expected : expectedInsects.get(grade - 1)) {
-                CompoundTag data = GuchongJarData.read(expected);
-                for (String key : NUMBERS) data.putDouble(key, data.getInt(key));
-                GuchongJarData.write(expected, data);
+                GuchongState state = GuchongJarData.read(expected);
+                GuchongJarData.write(expected, state.withInsect(state.insect().truncateToInt()));
             }
             expectedJarData.set(grade - 1, jar(player, grade).jarData().copy());
         }
@@ -278,19 +278,30 @@ final class GuchongGroundSaveCheck extends SystemCheck {
         String id = List.of("guchong_01", "guchong_03", "guchong_04").get(slot % 3);
         String name = grade + "档第" + (slot + 1) + "只样本";
         ItemStack insect = item(id + "item");
-        CompoundTag data = new CompoundTag();
-        data.putString("guchongid", ModId.VALUE + ":" + id);
-        data.putString("LEVELname", "一阶初级");
-        data.putString("belongToMasterUUID", "");
-        data.putString("team", "r10_before_blood_" + grade + "_" + slot);
-        for (int index = 0; index < NUMBERS.length; index++) data.putDouble(NUMBERS[index], grade * 100 + slot * 10 + index + .75);
-        data.putDouble("LEVELnumber", 1 + slot % 3);
-        data.putDouble("health_Max", 300.75 + slot);
-        data.putDouble("health_Num", 31.75 + slot);
-        data.putDouble("speed_number", .165 + slot * .01);
-        data.putBoolean("guchongxvnfu", false);
-        for (int index = 0; index < RATINGS.length; index++) data.putString(RATINGS[index] + "_LEVEL", List.of("平庸", "贫弱", "强劲").get(index % 3));
-        GuchongJarData.write(insect, data);
+        Map<Stat, Double> values = new LinkedHashMap<>();
+        List<Stat> combatStats = EntityAttributes.COMBAT_STATS;
+        double base = grade * 100 + slot * 10 + .75;
+        values.put(Stat.HEALTH_MAX, 300.75 + slot);
+        values.put(Stat.HEALTH_REC, base + 5);
+        values.put(Stat.POWER_MAX, base + 6);
+        values.put(Stat.POWER_REC, base + 7);
+        values.put(Stat.SOUL_MAX, base + 8);
+        values.put(Stat.SOUL_REC, base + 9);
+        values.put(Stat.ATTACK, base + 10);
+        values.put(Stat.ATTACK_DEF, base + 11);
+        values.put(Stat.MANA_ATT, base + 12);
+        values.put(Stat.MANA_DEF, base + 13);
+        values.put(Stat.SOUL_ATT, base + 14);
+        values.put(Stat.SOUL_DEF, base + 15);
+        values.put(Stat.MOVE_SPEED, .165 + slot * .01);
+        Map<Stat, String> ratings = new LinkedHashMap<>();
+        for (int index = 0; index < combatStats.size(); index++) {
+            ratings.put(combatStats.get(index), List.of("平庸", "贫弱", "强劲").get(index % 3));
+        }
+        EntityStats stats = new EntityStats(1 + slot % 3, "一阶初级", base + 2, base + 1, 0, values, ratings);
+        SlotEntry entry = new SlotEntry(ModId.VALUE + ":" + id, "", "", "r10_before_blood_" + grade + "_" + slot,
+                "", false, 31.75 + slot, 0, stats);
+        GuchongJarData.write(insect, GuchongState.ofInsect(entry));
         insect.set(DataComponents.CUSTOM_NAME, Component.literal(name));
         return insect;
     }

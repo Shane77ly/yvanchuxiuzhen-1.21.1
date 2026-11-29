@@ -11,6 +11,7 @@ import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationText;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
+import net.yvanchuxiuzhen.system.xiulian.api.KillElement;
 
 /** 经真实共享命令检查修炼数值、灵根阴阳、五行统计和本人同步，检查后恢复原值。 */
 final class CultivationCommandCheck extends SystemCheck {
@@ -25,6 +26,8 @@ final class CultivationCommandCheck extends SystemCheck {
     private static final String[] STATISTICS = {"killentitygold", "killentitypointsgold", "killentitywater",
             "killentitypointswater", "killentitytree", "killentitypointstree", "killentityfire",
             "killentitypointsfire", "killentitysoil", "killentitypointssoil"};
+    private static final KillElement[] KILL_ELEMENTS = {KillElement.GOLD, KillElement.WATER,
+            KillElement.TREE, KillElement.FIRE, KillElement.SOIL};
     private final Map<CultivationValue, Double> original = new EnumMap<>(CultivationValue.class);
     private ConstitutionState originalTizhi;
     private double originalDailyExperience;
@@ -54,7 +57,7 @@ final class CultivationCommandCheck extends SystemCheck {
             }
             expect("阴阳差额同步本人", 5, Cultivation.get(minecraft.player, CultivationValue.YINYANG));
             for (int index = 0; index < STATISTICS.length; index++) {
-                expect(STATISTICS[index] + "同步本人", 8.25 + index, Cultivation.tizhiDouble(minecraft.player, STATISTICS[index]));
+                expect(STATISTICS[index] + "同步本人", 8.25 + index, statValue(minecraft.player, index));
             }
         } finally {
             onServer(this::restore);
@@ -78,7 +81,7 @@ final class CultivationCommandCheck extends SystemCheck {
         rules.getRule(GameRules.RULE_DAYLIGHT).set(false, player.server);
         Cultivation.editTizhi(player, tag -> {
             originalTizhi = tag.copy();
-            tag.setNumber("jishiqi", player.serverLevel().getDayTime());
+            tag.setSchedule(tag.schedule().withTimer(player.serverLevel().getDayTime()));
         });
 
         String realm = Cultivation.get(player, CultivationText.LEVEL_NAME);
@@ -108,9 +111,9 @@ final class CultivationCommandCheck extends SystemCheck {
         exerciseRoots(player);
         for (int index = 0; index < STATISTICS.length; index++) {
             command(player, "experienceup " + STATISTICS[index] + " set " + (10.5 + index));
-            expect(STATISTICS[index] + "设置指定键", 10.5 + index, Cultivation.tizhiDouble(player, STATISTICS[index]));
+            expect(STATISTICS[index] + "设置指定键", 10.5 + index, statValue(player, index));
             command(player, "experienceup " + STATISTICS[index] + " minus -2.25");
-            expect(STATISTICS[index] + "非set累加负小数", 8.25 + index, Cultivation.tizhiDouble(player, STATISTICS[index]));
+            expect(STATISTICS[index] + "非set累加负小数", 8.25 + index, statValue(player, index));
         }
         command(player, "experienceup dailyexperience set 10.5");
         expect("每日修为上限设置", 10.5, XiulianWorldData.get(player.server).dailyExperience());
@@ -144,8 +147,11 @@ final class CultivationCommandCheck extends SystemCheck {
     private void restore(ServerPlayer player) {
         original.forEach((value, amount) -> Cultivation.set(player, value, amount));
         Cultivation.editTizhi(player, tag -> {
-            restoreTag(tag, "jishiqi");
-            for (String key : STATISTICS) restoreTag(tag, key);
+            tag.setSchedule(tag.schedule().withTimer(originalTizhi.schedule().timer()));
+            for (KillElement element : KILL_ELEMENTS) {
+                ConstitutionState.ElementKillCount count = originalTizhi.killStats(element);
+                tag.setKillStats(element, count.kills(), count.points());
+            }
         });
         XiulianWorldData.get(player.server).setDailyExperience(originalDailyExperience);
         GameRules rules = player.serverLevel().getGameRules();
@@ -154,8 +160,9 @@ final class CultivationCommandCheck extends SystemCheck {
         rules.getRule(GameRules.RULE_DAYLIGHT).set(originalDaylight, player.server);
     }
 
-    private void restoreTag(ConstitutionState tag, String key) {
-        tag.copyKeyFrom(originalTizhi, key);
+    private static double statValue(net.minecraft.world.entity.player.Player player, int index) {
+        ConstitutionState.ElementKillCount count = Cultivation.killStats(player, KILL_ELEMENTS[index / 2]);
+        return index % 2 == 0 ? count.kills() : count.points();
     }
 
     private static void command(ServerPlayer player, String arguments) {

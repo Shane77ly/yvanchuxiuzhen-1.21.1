@@ -17,15 +17,18 @@ import net.yvanchuxiuzhen.platform.ModId;
 import net.yvanchuxiuzhen.system.fulu.api.Fulu;
 import net.yvanchuxiuzhen.system.fulu.data.FuluCasterState;
 import net.yvanchuxiuzhen.system.fulu.data.FuluData;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
+import net.yvanchuxiuzhen.system.xiulian.api.FuluEffectKey;
+import net.yvanchuxiuzhen.system.xiulian.api.FuluEffectSlot;
 
 /**
  * 符箓施用的共享前半段：精力付款（来源 {@code Fulujinglineed}）与持续效果的激活登记
  * （来源 {@code Itemfulu02DangYouJianDianJiKongQiShiShiTiDeWeiZhi}，02、03、13、17、19、24、31 号符共用）。
  *
- * <p>玩家效果状态保存在体质标签，非玩家实体保存在 {@link FuluData#CASTER}：{@code fuluxiaoguo<编号>} 为是否生效，
- * {@code fulu<编号>level} 为生效时的品阶，{@code fulunumber} 为同时生效的符箓数；逐刻推进与结束见 {@link FuluTick}。
+ * <p>玩家效果状态保存在体质强类型状态，非玩家实体保存在 {@link FuluData#CASTER}；逐刻推进与结束见 {@link FuluTick}。
  */
 public final class FuluUse {
     private static final double BASE_COST_PER_SQUARE = 10;
@@ -33,10 +36,21 @@ public final class FuluUse {
     private FuluUse() {
     }
 
-    /** 符箓状态键的当前值：玩家在体质标签，其他实体在 {@link FuluData#CASTER}（弹体读取发射者的品阶用）。 */
+    /** 符箓状态键的当前值：玩家在体质强类型槽位，其他实体在 {@link FuluData#CASTER}（弹体读取发射者的品阶用）。 */
     public static double stateValue(Entity owner, String key) {
         if (owner instanceof Player player) {
-            return Cultivation.tizhiDouble(player, key);
+            ConstitutionState.FuluPlayerState fulu = Cultivation.tizhi(player).fulu();
+            return switch (key) {
+                case "fululevel46" -> fulu.fireballLevel();
+                case "fulunumber" -> fulu.activeCount();
+                default -> {
+                    if (key.startsWith("fulu") && key.endsWith("level") && key.length() == 11) {
+                        FuluEffectKey effect = FuluEffectKey.bySuffix(key.substring(4, 6));
+                        yield fulu.slot(effect).level();
+                    }
+                    yield 0;
+                }
+            };
         }
         FuluCasterState state = owner.getData(FuluData.CASTER);
         return switch (key) {
@@ -44,7 +58,8 @@ public final class FuluUse {
             case "fulunumber" -> state.activeCount();
             default -> {
                 if (key.startsWith("fulu") && key.endsWith("level") && key.length() == 11) {
-                    yield state.effectLevel(key.substring(4, 6));
+                    FuluCasterState.ActiveEffect effect = FuluCasterState.ActiveEffect.bySuffix(key.substring(4, 6));
+                    yield effect == null ? 0 : state.effectLevel(effect);
                 }
                 yield 0;
             }
@@ -65,12 +80,12 @@ public final class FuluUse {
         if (!(entity instanceof Player player) || player.isCreative()) {
             return true;
         }
-        double fixed = Cultivation.tizhiDouble(player, "FuluConsumeJingli");
+        double fixed = Cultivation.modifier(player, ConstitutionModifier.FULU_CONSUME_JINGLI);
         double cost = Math.pow(grade(stack), 2) * BASE_COST_PER_SQUARE;
         if (fixed != 0) {
             cost += fixed;
         }
-        double percentage = Cultivation.tizhiDouble(player, "FuluConsumeJingliPercentage");
+        double percentage = Cultivation.modifier(player, ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE);
         if (percentage != 0) {
             cost *= percentage + 1;
         }
@@ -87,7 +102,7 @@ public final class FuluUse {
     /**
      * 按编号分派成品施用；持续效果符先付款，再判断该编号是否已生效。已生效时精力已经扣除而符不消耗（来源顺序）；
      * 未生效时登记品阶、计入生效数、播放释放声并消耗一张。21 号符另清除低于 {@code 2×品阶−1} 的负面状态，
-     * 生效数与其余持续符同样按玩家体质的 {@code fulunumber + 1} 累计（Q65 已修正）；39 号符释放声先于判断，已生效时仍续水下呼吸并消耗符。
+     * 生效数与其余持续符同样按玩家体质的 {@code activeCount + 1} 累计（Q65 已修正）；39 号符释放声先于判断，已生效时仍续水下呼吸并消耗符。
      */
     public static void activate(ServerPlayer player, ItemStack stack, int number) {
         if (number == 30) {
@@ -101,22 +116,23 @@ public final class FuluUse {
         if (!pay(player, stack)) {
             return;
         }
-        String suffix = "%02d".formatted(number);
-        String flag = "fuluxiaoguo" + suffix;
+        FuluEffectKey key = FuluEffectKey.bySuffix("%02d".formatted(number));
         double grade = grade(stack);
         boolean breath = number == 39;
-        boolean active = Cultivation.tizhiBoolean(player, flag);
+        boolean active = Cultivation.tizhi(player).fulu().slot(key).active();
         if (active && !breath) {
             return;
         }
         if (breath) {
             cast(player);
         }
-        if (!active) {
+        if (!active && key != null) {
             Cultivation.editTizhi(player, tizhi -> {
-                tizhi.setFlag(flag, true);
-                tizhi.setNumber("fulu" + suffix + "level", grade);
-                tizhi.setNumber("fulunumber", Math.round(tizhi.number("fulunumber") + 1));
+                ConstitutionState.FuluPlayerState fulu = tizhi.fulu();
+                FuluEffectSlot current = fulu.slot(key);
+                tizhi.setFulu(fulu
+                        .withSlot(key, new FuluEffectSlot(true, grade, current.tick(), current.volleyTick()))
+                        .withActiveCount(Math.round(fulu.activeCount() + 1)));
             });
         }
         if (breath) {

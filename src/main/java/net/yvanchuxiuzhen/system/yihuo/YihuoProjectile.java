@@ -140,8 +140,7 @@ public final class YihuoProjectile extends AbstractArrow implements ItemSupplier
         String team = Relations.entityTeam(owner);
         String attacker = owner.getStringUUID();
         if (target instanceof ServerPlayer player) {
-            Cultivation.setTizhiString(player, "fireteam", team);
-            Cultivation.setTizhiString(player, "fireAttackUUID", attacker);
+            Cultivation.setEffects(player, e -> e.withFireMark(attacker, team));
         }
         Yihuo.markBurnTarget(target, team, attacker);
         level.sendParticles(Particles.type("cailiao_" + material + "particle"), getX(), getY(), getZ(), 10, 0, 0, 0, 0.5);

@@ -91,14 +91,14 @@ final class FuluRipeningCheck extends ActionCheck {
         mode = player.gameMode.getGameModeForPlayer();
         hand = player.getMainHandItem().copy();
         soul = Cultivation.get(player, CultivationValue.SOUL);
-        fixed = Cultivation.tizhiDouble(player, "FuluConsumeJingli");
-        percentage = Cultivation.tizhiDouble(player, "FuluConsumeJingliPercentage");
+        fixed = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI);
+        percentage = Cultivation.modifier(player, net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE);
         noGravity = player.isNoGravity();
         player.setNoGravity(true);
         player.setDeltaMovement(Vec3.ZERO);
         Cultivation.editTizhi(player, data -> {
-            data.setNumber("FuluConsumeJingli", 0);
-            data.setNumber("FuluConsumeJingliPercentage", 0);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI, 0);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, 0);
         });
         player.setGameMode(GameType.SURVIVAL);
         player.teleportTo(originalPosition.x, player.serverLevel().getMaxBuildHeight() - 16, originalPosition.z);
@@ -229,8 +229,8 @@ final class FuluRipeningCheck extends ActionCheck {
         player.setYBodyRot(bodyYaw);
         Cultivation.set(player, CultivationValue.SOUL, soul);
         Cultivation.editTizhi(player, data -> {
-            data.setNumber("FuluConsumeJingli", fixed);
-            data.setNumber("FuluConsumeJingliPercentage", percentage);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI, fixed);
+            data.setModifier(net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier.FULU_CONSUME_JINGLI_PERCENTAGE, percentage);
         });
     }
 

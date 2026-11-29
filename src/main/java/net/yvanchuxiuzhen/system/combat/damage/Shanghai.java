@@ -27,8 +27,10 @@ import net.yvanchuxiuzhen.system.combat.api.LethalDamageEvent;
 import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.particle.api.Particles;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
+import net.yvanchuxiuzhen.system.xiulian.api.KillElement;
 
 /**
  * 灵力与神识伤害的结算（来源 {@code ShanghaiGo}、{@code Zhilingdamage}、{@code Zhilingdefence}），其他系统以
@@ -138,16 +140,17 @@ public final class Shanghai {
             if (category.isSoul()) {
                 base += PlayerAttributes.value(player, Stat.SOUL_ATT);
             } else {
-                base = (base + PlayerAttributes.value(player, Stat.MANA_ATT)) * (Cultivation.tizhiDouble(player, "ManaAttCorrectPercentage") + 1);
+                base = (base + PlayerAttributes.value(player, Stat.MANA_ATT))
+                        * (Cultivation.modifier(player, ConstitutionModifier.MANA_ATT_CORRECT_PERCENTAGE) + 1);
             }
             if (category.element() != null) {
                 multiplier += PlayerAttributes.elementCoefficient(player, category.element());
-                String prefix = category.tizhiPrefix();
-                base = (base + Cultivation.tizhiDouble(player, prefix + "AttCorrect")) * (Cultivation.tizhiDouble(player, prefix + "AttCorrectPercentage") + 1);
+                base = (base + Cultivation.modifier(player, category.attackCorrection()))
+                        * (Cultivation.modifier(player, category.attackPercentage()) + 1);
             } else if (category == DamageCategory.SOUND) {
-                multiplier += Cultivation.tizhiDouble(player, "SoulattofyinAttCorrectPercentage");
+                multiplier += Cultivation.modifier(player, ConstitutionModifier.SOUL_ATT_YIN_PERCENTAGE);
             } else if (category == DamageCategory.SOUL) {
-                multiplier += Cultivation.tizhiDouble(player, "SoulattofjingAttCorrectPercentage");
+                multiplier += Cultivation.modifier(player, ConstitutionModifier.SOUL_ATT_JING_PERCENTAGE);
             }
         } else if (attacker instanceof Mob) {
             base += EntityAttributes.stat(attacker, category.isSoul() ? Stat.SOUL_ATT : Stat.MANA_ATT);
@@ -206,15 +209,16 @@ public final class Shanghai {
         if (category == DamageCategory.THUNDER && StatusEffects.has(target, StatusEffects.THUNDER_RESIST)) {
             defence += Math.pow(StatusEffects.amplifier(target, StatusEffects.THUNDER_RESIST) + 1, 2);
         }
-        if (target instanceof Player player && !category.isSoul() && category.tizhiPrefix() != null) {
-            String prefix = category.tizhiPrefix();
-            defence = (defence + Cultivation.tizhiDouble(player, prefix + "DefCorrect"))
-                    * (Cultivation.tizhiDouble(player, prefix + "DefCorrectPercentage") + 1);
+        if (target instanceof Player player && !category.isSoul() && category.defenseCorrection() != null) {
+            defence = (defence + Cultivation.modifier(player, category.defenseCorrection()))
+                    * (Cultivation.modifier(player, category.defensePercentage()) + 1);
         }
         if (category.isSoul()) {
             if (target instanceof Player player) {
-                String pctKey = category == DamageCategory.SOUND ? "SouldefofyinAttCorrectPercentage" : "SouldefofjingAttCorrectPercentage";
-                defence = (defence + PlayerAttributes.value(player, Stat.SOUL_DEF)) * (Cultivation.tizhiDouble(player, pctKey) + 1);
+                ConstitutionModifier pctModifier = category == DamageCategory.SOUND
+                        ? ConstitutionModifier.SOUL_DEF_YIN_PERCENTAGE : ConstitutionModifier.SOUL_DEF_JING_PERCENTAGE;
+                defence = (defence + PlayerAttributes.value(player, Stat.SOUL_DEF))
+                        * (Cultivation.modifier(player, pctModifier) + 1);
             } else if (target instanceof Mob) {
                 defence += EntityAttributes.stat(target, Stat.SOUL_DEF);
             }
@@ -222,7 +226,7 @@ public final class Shanghai {
         } else {
             if (target instanceof Player player) {
                 defence = (defence + PlayerAttributes.value(player, Stat.MANA_DEF))
-                        * (Cultivation.tizhiDouble(player, "ManaDefDefCorrectPercentage") + 1);
+                        * (Cultivation.modifier(player, ConstitutionModifier.MANA_DEF_CORRECT_PERCENTAGE) + 1);
             } else if (target instanceof Mob) {
                 defence += EntityAttributes.stat(target, Stat.MANA_DEF);
             }
@@ -250,20 +254,20 @@ public final class Shanghai {
      * 击杀积分加受击方的境界层数（玩家）或实体属性 {@link EntityAttributes#level}。只统计金水木火土。
      */
     private static void recordKill(ServerPlayer player, LivingEntity target, DamageCategory category) {
-        String element = switch (category) {
-            case GOLD, WATER, TREE, FIRE, SOIL -> category.name().toLowerCase(Locale.ROOT);
+        KillElement element = switch (category) {
+            case GOLD -> KillElement.GOLD;
+            case WATER -> KillElement.WATER;
+            case TREE -> KillElement.TREE;
+            case FIRE -> KillElement.FIRE;
+            case SOIL -> KillElement.SOIL;
             default -> null;
         };
         if (element == null) {
             return;
         }
-        Cultivation.setTizhiDouble(player, "killentity" + element, Cultivation.tizhiDouble(player, "killentity" + element) + 1);
-        double points;
-        if (target instanceof ServerPlayer victim) {
-            points = Cultivation.get(victim, CultivationValue.LEVEL_NUMBER);
-        } else {
-            points = EntityAttributes.level(target);
-        }
-        Cultivation.setTizhiDouble(player, "killentitypoints" + element, Cultivation.tizhiDouble(player, "killentitypoints" + element) + points);
+        double points = target instanceof ServerPlayer victim
+                ? Cultivation.get(victim, CultivationValue.LEVEL_NUMBER)
+                : EntityAttributes.level(target);
+        Cultivation.recordKillStats(player, element, 1, points);
     }
 }

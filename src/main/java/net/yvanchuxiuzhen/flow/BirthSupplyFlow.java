@@ -93,8 +93,8 @@ public final class BirthSupplyFlow {
             case 20 -> give(player, Fulu.createReward(item("itemfulu_10"), 2, "玄阶"), 10);
             case 21 -> material(player, "cailiao_195", 10, 25);
             case 22 -> material(player, "cailiao_222", 1, 10);
-            case 23 -> give(player, Skills.createBook(item("book_012"), new SkillBook(SkillKind.MOVEMENT, "分形捉影", 21, 11, "无",
-                    "双击W时，朝向鼠标方向快速弹射过去，同时隐形，并且玩家可以三连跳。", Optional.empty(), "",
+            case 23 -> give(player, Skills.createBook(item("book_012"), SkillBook.fromRaw(SkillKind.MOVEMENT, "分形捉影", 21, 11, "无",
+                    "双击W时，朝向鼠标方向快速弹射过去，同时隐形，并且玩家可以三连跳。",
                     Map.of("shenfatick", 20.0, "shenfatickMax", 60.0, "shenfajumptick", 20.0, "shenfajumptickMax", 60.0,
                             "shenfaWjump", 1.5, "shenfaSjump", 0.0, "shenfaAjump", 0.0, "shenfaDjump", 0.0, "shenfaWspeed", 0.0), Map.of())), 1);
             case 24 -> give(player, Fulu.createReward(item("itemfulu_46"), 3, "地阶"), 10);
@@ -133,16 +133,16 @@ public final class BirthSupplyFlow {
     }
 
     private static ItemStack movementBook() {
-        return Skills.createBook(item("book_020"), new SkillBook(SkillKind.MOVEMENT, "踏风步", 11, 11, "无",
-                "玩家连续按下方向键时，会朝向对应方向跳跃。", Optional.empty(), "",
+        return Skills.createBook(item("book_020"), SkillBook.fromRaw(SkillKind.MOVEMENT, "踏风步", 11, 11, "无",
+                "玩家连续按下方向键时，会朝向对应方向跳跃。",
                 Map.of("shenfatick", 10.0, "shenfatickMax", 10.0, "shenfaWjump", 1.5,
                         "shenfaSjump", 1.5, "shenfaAjump", 1.5, "shenfaDjump", 1.5),
                 Map.of("belongToItemID", "yvanchuxiuzhen:book_020")));
     }
 
     private static ItemStack waterBook() {
-        return Skills.createBook(item("book_020"), new SkillBook(SkillKind.SPELL, "激流波", 12, 12, "水",
-                "在前方召唤一条水流，造成范围伤害并击退。", Optional.empty(), "",
+        return Skills.createBook(item("book_020"), SkillBook.fromRaw(SkillKind.SPELL, "激流波", 12, 12, "水",
+                "在前方召唤一条水流，造成范围伤害并击退。",
                 Map.of("jinengmanaatt", 5.0, "jinengshanghai", 1.8, "jinengxiaohao", 1.5, "jinengjieyin", 20.0,
                         "Watercolddown", 20.0, "Treecolddown", -4.0, "Watercoldignore", 30.0),
                 Map.of("jinengneeditem", "无", "belongToItemID", "yvanchuxiuzhen:book_005")));

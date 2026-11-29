@@ -40,6 +40,7 @@ import net.yvanchuxiuzhen.system.combat.api.StatusEffects;
 import net.yvanchuxiuzhen.system.combat.damage.Shanghai;
 import net.yvanchuxiuzhen.system.combat.data.CombatData;
 import net.yvanchuxiuzhen.system.combat.data.CombatEntityState;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 
@@ -55,13 +56,13 @@ final class PoisonEffects {
     }
 
     static void register(ContentTables tables) {
-        tables.effectBehavior(StatusEffects.POISON_DUANCHANG, new Periodic("duyao01tick", amp -> 100) {
+        tables.effectBehavior(StatusEffects.POISON_DUANCHANG, new Periodic(CombatEntityState.TickCounter.POISON_DUANCHANG, amp -> 100) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 4 * (1 + amplifier);
             }
         });
-        tables.effectBehavior(StatusEffects.POISON_LUOCHA, new Periodic("Duyao02tick", amp -> 200) {
+        tables.effectBehavior(StatusEffects.POISON_LUOCHA, new Periodic(CombatEntityState.TickCounter.POISON_LUOCHA, amp -> 200) {
             @Override
             void apply(LivingEntity entity, int amplifier) {
                 if (entity instanceof ServerPlayer player) {
@@ -79,7 +80,7 @@ final class PoisonEffects {
                 }
             }
         });
-        tables.effectBehavior(StatusEffects.POISON_HEDINGHONG, new Periodic("duyao04tick", amp -> 200 - (1 + amp) * 20) {
+        tables.effectBehavior(StatusEffects.POISON_HEDINGHONG, new Periodic(CombatEntityState.TickCounter.POISON_HEDINGHONG, amp -> 200 - (1 + amp) * 20) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 4;
@@ -88,7 +89,7 @@ final class PoisonEffects {
         tables.effectBehavior(StatusEffects.POISON_ZHANGQI, new Miasma());
         tables.effectBehavior(StatusEffects.POISON_HANXIAOBANBUDIAN, new Step());
         tables.effectBehavior(StatusEffects.POISON_YIRISANGMINGSAN, new DayDeath());
-        tables.effectBehavior(StatusEffects.POISON_PISHUANG, new Periodic("Duyao08tick", amp -> 20) {
+        tables.effectBehavior(StatusEffects.POISON_PISHUANG, new Periodic(CombatEntityState.TickCounter.POISON_PISHUANG, amp -> 20) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 2 * (1 + amplifier);
@@ -103,7 +104,7 @@ final class PoisonEffects {
                 entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.TREMOR), 20, 1));
             }
         });
-        tables.effectBehavior(StatusEffects.POISON_QINGTENG, new Periodic("duyao11tick", amp -> 20) {
+        tables.effectBehavior(StatusEffects.POISON_QINGTENG, new Periodic(CombatEntityState.TickCounter.POISON_QINGTENG, amp -> 20) {
             @Override
             void apply(LivingEntity entity, int amplifier) {
                 hurt(entity, scale(entity, 1 + amplifier));
@@ -114,19 +115,19 @@ final class PoisonEffects {
             }
         });
         tables.effectBehavior(StatusEffects.POISON_HANDU, new ColdPoison());
-        tables.effectBehavior(StatusEffects.POISON_CHILIAN, new Periodic("duyao13tick", amp -> 40) {
+        tables.effectBehavior(StatusEffects.POISON_CHILIAN, new Periodic(CombatEntityState.TickCounter.POISON_CHILIAN, amp -> 40) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 4 * (1 + amplifier);
             }
         });
-        tables.effectBehavior(StatusEffects.POISON_LAODU, new Periodic("duyao14tick", amp -> 1200) {
+        tables.effectBehavior(StatusEffects.POISON_LAODU, new Periodic(CombatEntityState.TickCounter.POISON_LAODU, amp -> 1200) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return 20 * (1 + amplifier);
             }
         });
-        tables.effectBehavior(StatusEffects.POISON_SHEWEN, new Periodic("duyao15tick", amp -> 100) {
+        tables.effectBehavior(StatusEffects.POISON_SHEWEN, new Periodic(CombatEntityState.TickCounter.POISON_SHEWEN, amp -> 100) {
             @Override
             double damage(LivingEntity entity, int amplifier) {
                 return entity.getMaxHealth() * 0.01 * (1 + amplifier);
@@ -176,7 +177,7 @@ final class PoisonEffects {
     /** 伤害按体质 {@code PoisonEffectPercentage} 放大（只对玩家，该项为 0 时不放大）。 */
     static double scale(LivingEntity entity, double damage) {
         if (entity instanceof Player player) {
-            double percentage = Cultivation.tizhiDouble(player, "PoisonEffectPercentage");
+            double percentage = Cultivation.modifier(player, ConstitutionModifier.POISON_EFFECT_PERCENTAGE);
             if (percentage != 0) {
                 return damage * (percentage + 1);
             }
@@ -187,7 +188,7 @@ final class PoisonEffects {
     /** 体质 {@code PoisonLoseEfficacyPercentage} 非零的玩家以该概率免疫本周期。 */
     static boolean resisted(LivingEntity entity) {
         if (entity instanceof Player player) {
-            double percentage = Cultivation.tizhiDouble(player, "PoisonLoseEfficacyPercentage");
+            double percentage = Cultivation.modifier(player, ConstitutionModifier.POISON_LOSE_EFFICACY_PERCENTAGE);
             return percentage != 0 && Math.random() < percentage;
         }
         return false;
@@ -200,10 +201,10 @@ final class PoisonEffects {
 
     /** 周期型：计数到周期后结算一次，计数每刻增加，到达周期即清零。 */
     private abstract static class Periodic implements EffectBehavior {
-        private final String counter;
+        private final CombatEntityState.TickCounter counter;
         private final IntUnaryOperator period;
 
-        Periodic(String counter, IntUnaryOperator period) {
+        Periodic(CombatEntityState.TickCounter counter, IntUnaryOperator period) {
             this.counter = counter;
             this.period = period;
         }
@@ -260,12 +261,13 @@ final class PoisonEffects {
 
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
-            if (EffectSupport.eligible(entity) && EffectSupport.every(entity, "Duyao05tick", 40) && !resisted(entity)) {
+            if (EffectSupport.eligible(entity) && EffectSupport.every(entity, CombatEntityState.TickCounter.POISON_ZHANGQI, 40) && !resisted(entity)) {
                 double level;
-                if (entity instanceof Player player) {
-                    double stored = Cultivation.tizhiDouble(player, "Duyao05level");
+                if (entity instanceof ServerPlayer player) {
+                    double stored = Cultivation.tizhi(player).effects().miasmaLevel();
                     level = stored == 0 ? 1 : stored + 0.1;
-                    Cultivation.setTizhiDouble((ServerPlayer) player, "Duyao05level", level);
+                    double nextLevel = level;
+                    Cultivation.setEffects(player, e -> e.withMiasmaLevel(nextLevel));
                     hurt(entity, scale(entity, level * (1 + amplifier)));
                 } else {
                     CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
@@ -284,7 +286,7 @@ final class PoisonEffects {
     private static final class Step implements EffectBehavior {
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
-            if (!EffectSupport.eligible(entity) || !EffectSupport.every(entity, "duyao06tick", 5)) {
+            if (!EffectSupport.eligible(entity) || !EffectSupport.every(entity, CombatEntityState.TickCounter.POISON_HANXIAOBANBUDIAN, 5)) {
                 return true;
             }
             CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
@@ -313,7 +315,7 @@ final class PoisonEffects {
         @Override
         public void clientTick(LivingEntity entity, int amplifier) {
             if (!entity.isAlive() || (entity instanceof Player player && (player.isCreative() || player.isSpectator()))
-                    || !EffectSupport.every(entity, "duyao06tick_client", 5)) {
+                    || !EffectSupport.every(entity, CombatEntityState.TickCounter.POISON_HANXIAOBANBUDIAN_CLIENT, 5)) {
                 return;
             }
             CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
@@ -336,23 +338,23 @@ final class PoisonEffects {
     private static final class DayDeath implements EffectBehavior {
         @Override
         public void ended(LivingEntity entity, int amplifier) {
-            if (entity instanceof ServerPlayer player) Cultivation.setTizhiDouble(player, "duyao07level", 0);
+            if (entity instanceof ServerPlayer player) Cultivation.setEffects(player, e -> e.withDayDeathLevel(0));
             else entity.setData(CombatData.ENTITY_STATE, entity.getData(CombatData.ENTITY_STATE).withDayDeathLevel(0));
         }
 
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
-            if (!EffectSupport.eligible(entity) || !EffectSupport.every(entity, "duyao07tick", 20)) {
+            if (!EffectSupport.eligible(entity) || !EffectSupport.every(entity, CombatEntityState.TickCounter.POISON_YIRISANGMINGSAN, 20)) {
                 return true;
             }
             if (entity instanceof ServerPlayer player) {
                 Cultivation.set(player, CultivationValue.POWER, 1);
-                double level = Cultivation.tizhiDouble(player, "duyao07level") + 1;
+                double level = Cultivation.tizhi(player).effects().dayDeathLevel() + 1;
                 if (level >= 1200) {
-                    Cultivation.setTizhiDouble(player, "duyao07level", 0);
+                    Cultivation.setEffects(player, e -> e.withDayDeathLevel(0));
                     entity.kill();
                 } else {
-                    Cultivation.setTizhiDouble(player, "duyao07level", level);
+                    Cultivation.setEffects(player, e -> e.withDayDeathLevel(level));
                 }
             } else {
                 CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
@@ -389,7 +391,7 @@ final class PoisonEffects {
         public boolean tick(LivingEntity entity, int amplifier) {
             if (EffectSupport.eligible(entity)) {
                 entity.setTicksFrozen(entity.getTicksFrozen() + 1);
-                if (EffectSupport.every(entity, "duyao12", 80)) {
+                if (EffectSupport.every(entity, CombatEntityState.TickCounter.POISON_HANDU, 80)) {
                     entity.addEffect(new MobEffectInstance(StatusEffects.holder(StatusEffects.TREMOR), 20, 1));
                 }
             }
@@ -404,7 +406,7 @@ final class PoisonEffects {
 
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
-            if (EffectSupport.eligible(entity) && EffectSupport.every(entity, "duyao17tick", 100)) {
+            if (EffectSupport.eligible(entity) && EffectSupport.every(entity, CombatEntityState.TickCounter.POISON_BAOZI, 100)) {
                 entity.addEffect(new MobEffectInstance(POOL.get(Mth.nextInt(entity.getRandom(), 1, 7) - 1), 100, StatusEffects.amplifier(entity, StatusEffects.POISON_BAOZI)));
             }
             return true;
@@ -419,7 +421,7 @@ final class PoisonEffects {
         @Override
         public void started(LivingEntity entity, int amplifier) {
             if (entity instanceof ServerPlayer player) {
-                Cultivation.setTizhiDouble(player, "duyao20level", Cultivation.tizhiDouble(player, "duyao20level") + 1);
+                Cultivation.setEffects(player, e -> e.withCorpsePoisonLevel(e.corpsePoisonLevel() + 1));
             } else {
                 CombatEntityState state = entity.getData(CombatData.ENTITY_STATE);
                 entity.setData(CombatData.ENTITY_STATE, state.withCorpsePoisonLevel(state.corpsePoisonLevel() + 1));
@@ -428,18 +430,18 @@ final class PoisonEffects {
 
         @Override
         public boolean tick(LivingEntity entity, int amplifier) {
-            if (!EffectSupport.eligible(entity) || !EffectSupport.every(entity, "duyao20tick", 80)) {
+            if (!EffectSupport.eligible(entity) || !EffectSupport.every(entity, CombatEntityState.TickCounter.POISON_SHIDU, 80)) {
                 return true;
             }
             if (entity.hasEffect(MobEffects.HEAL) || entity.hasEffect(MobEffects.REGENERATION)) {
                 if (entity instanceof ServerPlayer player) {
-                    Cultivation.setTizhiDouble(player, "duyao20level", 0);
+                    Cultivation.setEffects(player, e -> e.withCorpsePoisonLevel(0));
                 } else {
                     entity.setData(CombatData.ENTITY_STATE, entity.getData(CombatData.ENTITY_STATE).withCorpsePoisonLevel(0));
                 }
             }
             if (!resisted(entity)) {
-                double level = entity instanceof Player player ? Cultivation.tizhiDouble(player, "duyao20level")
+                double level = entity instanceof Player player ? Cultivation.tizhi(player).effects().corpsePoisonLevel()
                         : entity.getData(CombatData.ENTITY_STATE).corpsePoisonLevel();
                 hurt(entity, scale(entity, amplifier + 1 + level));
             }
@@ -457,7 +459,7 @@ final class PoisonEffects {
                 MobEffects.BLINDNESS, MobEffects.HUNGER, MobEffects.WEAKNESS, MobEffects.POISON, MobEffects.WITHER);
 
         Mandrake() {
-            super("duyao21tick", amp -> 40);
+            super(CombatEntityState.TickCounter.POISON_MANTUOLUO, amp -> 40);
         }
 
         @Override
@@ -481,7 +483,7 @@ final class PoisonEffects {
         @Override
         public void clientTick(LivingEntity entity, int amplifier) {
             if (!entity.isAlive() || (entity instanceof Player player && (player.isCreative() || player.isSpectator()))
-                    || !EffectSupport.every(entity, "duyao21tick_client", 40)) {
+                    || !EffectSupport.every(entity, CombatEntityState.TickCounter.POISON_MANTUOLUO_CLIENT, 40)) {
                 return;
             }
             entity.level().playLocalSound(entity.getX(), entity.getY() + entity.getBbHeight() * 0.5, entity.getZ(),

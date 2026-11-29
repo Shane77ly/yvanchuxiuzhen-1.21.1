@@ -3,6 +3,7 @@ package net.yvanchuxiuzhen.system.xiulian;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionEntry;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 
@@ -43,12 +44,15 @@ public final class CultivationCommand {
             case "chongzhilinggenmax" -> Cultivation.maximizeRoots(player);
             case "tizhi" -> {
                 boolean add = operation.equals("add");
+                int id = ConstitutionEntry.parseId(value);
                 Cultivation.editTizhi(player, tag -> {
-                    tag.setFlag(value, add);
+                    if (id > 0) {
+                        tag.setConstitutionOpened(id, add);
+                    }
                     if (feedback.equals("true")) {
                         message(player, "§6" + (add ? "获得名为" : "移除名为") + value + "的体质");
                     }
-                    tag.setNumber("tizhinumber", tag.number("tizhinumber") + (add ? 1 : -1));
+                    tag.setDantian(tag.dantian().withConstitutionCount(tag.dantian().constitutionCount() + (add ? 1 : -1)));
                 });
             }
             default -> { return false; }

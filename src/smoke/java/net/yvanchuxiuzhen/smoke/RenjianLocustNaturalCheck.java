@@ -192,11 +192,11 @@ final class RenjianLocustNaturalCheck extends SystemCheck {
         for (int slot = 0; slot < observer.getInventory().getContainerSize(); slot++) {
             ItemStack stack = observer.getInventory().getItem(slot);
             if (!itemId(stack).equals(LOCUST_ITEM)) continue;
-            var data = GuchongJarData.read(stack);
-            if (data.getString("guchongid").equals(id("guchong_03").toString()) && !data.getBoolean("guchongxvnfu")
-                    && data.getDouble("LEVELnumber") == EntityAttributes.level(insect)
-                    && data.getDouble("attack_Num") == EntityAttributes.stat(insect, Stat.ATTACK)
-                    && data.getDouble("health_Num") == insect.getHealth()) {
+            var data = GuchongJarData.read(stack).insect();
+            if (data.insectId().equals(id("guchong_03").toString()) && !data.tamed()
+                    && data.stats().level() == EntityAttributes.level(insect)
+                    && data.stats().stat(Stat.ATTACK) == EntityAttributes.stat(insect, Stat.ATTACK)
+                    && data.health() == insect.getHealth()) {
                 captured = insect.getUUID();
                 report.add("INFO REPLAY_CAPTURE wild=" + captured + " net=" + net.getUUID() + " netAge=36 slot=" + slot + " count=0->1");
                 return;

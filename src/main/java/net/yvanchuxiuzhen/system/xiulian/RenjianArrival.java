@@ -17,17 +17,17 @@ final class RenjianArrival {
 
     static void onEntered(RenjianEnteredEvent event) {
         ServerPlayer player = event.player();
-        if (Cultivation.tizhiBoolean(player, "shengxianling")) {
+        if (Cultivation.tizhi(player).schedule().ascensionToken()) {
             Delayed.run(80, () -> {
                 player.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
                 player.removeEffect(MobEffects.LEVITATION);
             });
-            Cultivation.setTizhiBoolean(player, "shengxianling", false);
+            Cultivation.setSchedule(player, s -> s.withAscensionToken(false));
         }
-        if (!Cultivation.tizhiBoolean(player, "chuanjiegujing")) {
+        if (!Cultivation.tizhi(player).schedule().traveledBefore()) {
             give(player, "fabao_013");
             give(player, "qiankundai_06");
-            Cultivation.setTizhiBoolean(player, "chuanjiegujing", true);
+            Cultivation.setSchedule(player, s -> s.withTraveledBefore(true));
         }
     }
 

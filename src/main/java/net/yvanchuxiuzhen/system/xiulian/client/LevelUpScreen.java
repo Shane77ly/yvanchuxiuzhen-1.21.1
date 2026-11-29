@@ -51,6 +51,6 @@ public final class LevelUpScreen extends AbstractContainerScreen<LevelUpMenu> {
     }
 
     private String line(int number) {
-        return Cultivation.tizhiString(minecraft.player, "uplevelxianshi" + number);
+        return Cultivation.tizhi(minecraft.player).levelUp().line(number);
     }
 }

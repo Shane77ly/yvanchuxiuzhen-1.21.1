@@ -21,6 +21,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.yvanchuxiuzhen.platform.ModId;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationSecondEvent;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationAfterBreakthroughEvent;
@@ -92,24 +94,24 @@ public final class CultivationTick {
         ServerPlayer player = (ServerPlayer) event.getEntity();
         if (XiulianWorldData.get(player.server).dailyExperience() != 0) {
             String today = new SimpleDateFormat("yyyy-MM-dd").format(Calendar.getInstance().getTime());
-            if (!Cultivation.tizhiString(player, "dayjilu").equals(today)) {
-                Cultivation.setTizhiString(player, "dayjilu", today);
-                Cultivation.setTizhiDouble(player, "dailyexperience", 0);
+            if (!Cultivation.tizhi(player).schedule().dailyDate().equals(today)) {
+                Cultivation.setSchedule(player, s -> s.withDailyDate(today).withDailyExperience(0));
             }
         }
     }
 
     private static void tick(ServerPlayer player) {
         long time = player.level().getDayTime();
-        double timer = Cultivation.tizhiDouble(player, "jishiqi");
+        ConstitutionState.CultivationSchedule schedule = Cultivation.tizhi(player).schedule();
+        double timer = schedule.timer();
         if (time >= timer + 20) {
-            if (Cultivation.tizhiString(player, "xiuliankaiguan").equals("修炼")) {
+            if (schedule.switchMode().equals("修炼")) {
                 Cultivating.tick(player);
             }
             NeoForge.EVENT_BUS.post(new CultivationSecondEvent(player));
             absorb(player);
-            if (Cultivation.tizhiDouble(player, "yaohualengqve") >= 1) {
-                Cultivation.setTizhiDouble(player, "yaohualengqve", Cultivation.tizhiDouble(player, "yaohualengqve") - 1);
+            if (Cultivation.tizhi(player).schedule().demonCooldown() >= 1) {
+                Cultivation.setSchedule(player, s -> s.withDemonCooldown(s.demonCooldown() - 1));
             }
             if (Cultivation.get(player, CultivationValue.LIFETIME) <= 0) {
                 player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.cultivation.lifetime_exhausted"), false);
@@ -122,9 +124,9 @@ public final class CultivationTick {
             cooldown(player);
             Recovery.tick(player);
             NeoForge.EVENT_BUS.post(new CultivationAfterRecoveryEvent(player));
-            Cultivation.setTizhiDouble(player, "jishiqi", time);
+            Cultivation.setSchedule(player, s -> s.withTimer(time));
         } else if (time < timer) {
-            Cultivation.setTizhiDouble(player, "jishiqi", time);
+            Cultivation.setSchedule(player, s -> s.withTimer(time));
         }
     }
 
@@ -145,12 +147,10 @@ public final class CultivationTick {
             Cultivation.set(player, CultivationValue.EXPERIENCE_STAND, 0);
             return;
         }
-        double extra = 0;
-        if (Cultivation.tizhiDouble(player, "EwaiExperience") != 0) {
-            extra = Cultivation.tizhiDouble(player, "EwaiExperience");
-        }
-        if (Cultivation.tizhiDouble(player, "EwaiExperiencePercentage") != 0) {
-            extra += Cultivation.get(player, CultivationValue.EXPERIENCE_MAX) * Cultivation.tizhiDouble(player, "EwaiExperiencePercentage");
+        double extra = Cultivation.modifier(player, ConstitutionModifier.EWAI_EXPERIENCE);
+        double extraPct = Cultivation.modifier(player, ConstitutionModifier.EWAI_EXPERIENCE_PERCENTAGE);
+        if (extraPct != 0) {
+            extra += Cultivation.get(player, CultivationValue.EXPERIENCE_MAX) * extraPct;
         }
         double gained = (stand + extra) * Cultivation.get(player, CultivationValue.EXPERIENCE_RATE);
         Cultivation.set(player, CultivationValue.EXPERIENCE_STAND, 0);
@@ -162,20 +162,20 @@ public final class CultivationTick {
             Cultivation.add(player, CultivationValue.EXPERIENCE, gained);
             return;
         }
-        double used = Cultivation.tizhiDouble(player, "dailyexperience");
+        double used = Cultivation.tizhi(player).schedule().dailyExperience();
         if (used + gained < cap) {
             Cultivation.add(player, CultivationValue.EXPERIENCE, gained);
-            Cultivation.setTizhiDouble(player, "dailyexperience", used + gained);
+            Cultivation.setSchedule(player, s -> s.withDailyExperience(used + gained));
         } else if (used >= cap) {
             player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.cultivation.daily_limit").withStyle(ChatFormatting.DARK_RED), true);
             Cultivation.set(player, CultivationValue.EXPERIENCE_STAND, 0);
             return;
         } else {
             Cultivation.add(player, CultivationValue.EXPERIENCE, cap - used);
-            Cultivation.setTizhiDouble(player, "dailyexperience", cap);
+            Cultivation.setSchedule(player, s -> s.withDailyExperience(cap));
         }
         player.displayClientMessage(Component.translatable("message.yvanchuxiuzhen.cultivation.daily_progress",
-                Cultivation.tizhiDouble(player, "dailyexperience"), cap), true);
+                Cultivation.tizhi(player).schedule().dailyExperience(), cap), true);
     }
 
     /**
@@ -198,10 +198,10 @@ public final class CultivationTick {
                 Cultivation.set(player, CultivationValue.EXPERIENCE, Cultivation.get(player, CultivationValue.EXPERIENCE) - max);
                 Cultivation.set(player, CultivationValue.EXPERIENCE_MAX, LevelUp.experienceMax(player));
             }
-        } else if (Cultivation.tizhiBoolean(player, "jinji")) {
+        } else if (Cultivation.tizhi(player).schedule().immediateBreakthrough()) {
             LevelUp.levelUp(player);
             Cultivation.set(player, CultivationValue.EXPERIENCE_MAX, LevelUp.experienceMax(player));
-            Cultivation.setTizhiBoolean(player, "jinji", false);
+            Cultivation.setSchedule(player, s -> s.withImmediateBreakthrough(false));
         }
     }
 
@@ -210,12 +210,14 @@ public final class CultivationTick {
         if (Cultivation.get(player, CultivationValue.CULTIVATION_COOLDOWN) <= 0) {
             return;
         }
-        double counter = Cultivation.tizhiDouble(player, "xiulianlengqve") + 1 + Cultivation.tizhiDouble(player, "XiulianColdCorrect");
+        double counter = Cultivation.tizhi(player).schedule().cultivationCooldown() + 1
+                + Cultivation.modifier(player, ConstitutionModifier.XIULIAN_COLD_CORRECT);
         if (counter >= 15) {
             Cultivation.add(player, CultivationValue.CULTIVATION_COOLDOWN, -1);
             counter = 0;
         }
-        Cultivation.setTizhiDouble(player, "xiulianlengqve", counter);
+        double nextCounter = counter;
+        Cultivation.setSchedule(player, s -> s.withCultivationCooldown(nextCounter));
     }
 
     static boolean hasEffect(ServerPlayer player, String path) {

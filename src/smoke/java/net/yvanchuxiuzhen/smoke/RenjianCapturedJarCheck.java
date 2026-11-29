@@ -83,7 +83,7 @@ final class RenjianCapturedJarCheck extends SystemCheck {
         var players = player.server.getPlayerList();
         var inventory = player.getInventory();
         ItemStack insect = inventory.getItem(5);
-        var data = GuchongJarData.read(insect);
+        var data = GuchongJarData.read(insect).insect();
         ItemStack handJar = inventory.getItem(1);
         ItemStack blood = inventory.getItem(2);
         if (!PLAYER.equals(player.getUUID()) || !level.dimension().location().equals(RENJIAN)
@@ -95,13 +95,14 @@ final class RenjianCapturedJarCheck extends SystemCheck {
                 || !rules.getBoolean(GameRules.RULE_DOMOBSPAWNING) || !rules.getBoolean(GameRules.RULE_DOMOBLOOT)
                 || !rules.getBoolean(GameRules.RULE_DAYLIGHT) || rules.getBoolean(XiulianRules.BIRTH_SELECTION)
                 || !item(insect).equals(FLY_ITEM) || insect.getCount() != 1 || flies(player) != 1
-                || !data.getString("guchongid").equals("yvanchuxiuzhen:guchong_03") || data.getBoolean("guchongxvnfu")
-                || data.getDouble("LEVELnumber") != 1 || data.getDouble("health_Num") != 121
-                || data.getDouble("attack_Num") != 3 || data.getDouble("speed_number") != 0.20500000000000002
+                || !data.insectId().equals("yvanchuxiuzhen:guchong_03") || data.tamed()
+                || data.stats().level() != 1 || data.health() != 121
+                || data.stats().stat(net.yvanchuxiuzhen.system.attribute.api.Stat.ATTACK) != 3
+                || data.stats().stat(net.yvanchuxiuzhen.system.attribute.api.Stat.MOVE_SPEED) != 0.20500000000000002
                 || !item(handJar).equals(id("taoguan_01item")) || handJar.getCount() != 1
-                || !GuchongJarData.read(handJar).getString("guchongid0").isEmpty()
+                || !GuchongJarData.read(handJar).slot(0).insectId().isEmpty()
                 || !item(blood).equals(id("jingxve")) || blood.getCount() != 2
-                || GuchongJarData.read(blood).getInt("playerlevelnum") < data.getInt("LEVELnumber")) {
+                || GuchongJarData.read(blood).bloodLevelNum() < (int) data.stats().level()) {
             abort("不满足自然摄网副本前置：固定人间道生存玩家、种子、2/5 视距、原槽5飞蝗、空罐及精血");
             return;
         }

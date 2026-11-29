@@ -16,6 +16,7 @@ import net.yvanchuxiuzhen.system.equipment.api.EquipmentRefinement;
 import net.yvanchuxiuzhen.system.equipment.api.EquipmentStats;
 import net.yvanchuxiuzhen.system.equipment.data.EquipmentData;
 import net.yvanchuxiuzhen.system.xiulian.api.BenmingProgress;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationSecondEvent;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
@@ -40,18 +41,18 @@ final class BenmingCultivationCheck extends SystemCheck {
                 player.setData(XiulianAttachments.CULTIVATION, new CultivationData());
                 Cultivation.set(player, CultivationValue.LEVEL_NUMBER, 20);
                 Cultivation.set(player, CultivationValue.LIFETIME, 1000);
-                Cultivation.setTizhiDouble(player, "WeaponCultivateSpeed", 3);
-                Cultivation.setTizhiDouble(player, "ShortWeaponCultivateSpeed", 5);
+                Cultivation.setModifier(player, ConstitutionModifier.WEAPON_CULTIVATE_SPEED, 3);
+                Cultivation.setModifier(player, ConstitutionModifier.SHORT_WEAPON_CULTIVATE_SPEED, 5);
                 ItemStack sword = new ItemStack(Items.IRON_SWORD);
                 sword.enchant(player.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchants.key("qiling")), 2);
                 sword.setDamageValue(10);
                 sword.set(EquipmentData.BENMING.get(), new BenmingData(0, 1995, 2000));
                 sword.set(EquipmentData.STATS.get(), EquipmentStats.EMPTY.addSpellAttack(2).addSoulAttack(4));
                 EquipmentRefinement.Mutable raw = EquipmentRefinement.mutable();
-                raw.putInt("mana_Att", 2);
-                raw.putInt("soul_Att", 4);
-                raw.putInt("mananum", 200);
-                raw.putInt("soulnum", 400);
+                raw.setSpellAttack(2);
+                raw.setSoulAttack(4);
+                raw.setManaNum(200);
+                raw.setSoulNum(400);
                 sword.set(EquipmentData.REFINEMENT.get(), raw.toImmutable());
                 Cultivation.setBenming(player, sword);
                 NeoForge.EVENT_BUS.post(new CultivationSecondEvent(player));
@@ -63,7 +64,7 @@ final class BenmingCultivationCheck extends SystemCheck {
                 expect("器灵2加通用3和短兵器5升级并保留余量", new BenmingData(1, 5, 4000), progress(player));
                 expectAttacks(player, "首次培养增加精神攻击", 2, 5, 200, 500);
                 expect("培养后修复一点耐久", 9, Cultivation.benming(player).getDamageValue());
-                expectTrue("首次升级切换为下次法攻", Cultivation.tizhiBoolean(player, "benmingfabaojioupanduan"));
+                expectTrue("首次升级切换为下次法攻", Cultivation.tizhi(player).schedule().benmingCastToggle());
                 expect("无主器物照常培养但不显示本人认主标记", new BenmingProgress(false, 1, 5, 4000), Cultivation.benmingProgress(player));
 
                 ItemStack bound = Cultivation.benming(player);
@@ -75,7 +76,7 @@ final class BenmingCultivationCheck extends SystemCheck {
                 expect("第二次升级重算6000上限", new BenmingData(2, 5, 6000), progress(player));
                 expect("本人器物显示认主标记及实际进度", new BenmingProgress(true, 2, 5, 6000), Cultivation.benmingProgress(player));
                 expectAttacks(player, "第二次培养交替增加法术攻击", 3, 5, 300, 500);
-                expectTrue("第二次升级切回下次精神攻击", !Cultivation.tizhiBoolean(player, "benmingfabaojioupanduan"));
+                expectTrue("第二次升级切回下次精神攻击", !Cultivation.tizhi(player).schedule().benmingCastToggle());
 
                 seed(player, new BenmingData(2, 12000, 6000));
                 pulse(player, 21);
@@ -85,7 +86,7 @@ final class BenmingCultivationCheck extends SystemCheck {
                 pulse(player, 21);
                 expect("本命达到玩家等级时停止增长", new BenmingData(21, 25, 44000), progress(player));
                 expect("达到等级上限仍修复耐久", 6, Cultivation.benming(player).getDamageValue());
-                Cultivation.setTizhiDouble(player, "LevelNumberCorrect", 1);
+                Cultivation.setModifier(player, ConstitutionModifier.LEVEL_NUMBER_CORRECT, 1);
                 pulse(player, 21);
                 expect("等级修正1允许继续培养", new BenmingData(21, 35, 44000), progress(player));
 
@@ -136,7 +137,7 @@ final class BenmingCultivationCheck extends SystemCheck {
         EquipmentStats stats = stack.getOrDefault(EquipmentData.STATS.get(), EquipmentStats.EMPTY);
         EquipmentRefinement raw = stack.getOrDefault(EquipmentData.REFINEMENT.get(), EquipmentRefinement.EMPTY);
         expectTrue(label + "且原料累计量增加100", stats.spellAttack() == spell && stats.soulAttack() == soul
-                && raw.integer("mana_Att") == spell && raw.integer("soul_Att") == soul
-                && raw.integer("mananum") == spellRaw && raw.integer("soulnum") == soulRaw);
+                && raw.stats().spellAttack() == spell && raw.stats().soulAttack() == soul
+                && (int) raw.rawCombat().manaNum() == spellRaw && (int) raw.rawCombat().soulNum() == soulRaw);
     }
 }

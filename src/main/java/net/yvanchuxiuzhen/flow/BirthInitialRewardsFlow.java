@@ -88,8 +88,8 @@ public final class BirthInitialRewardsFlow {
         ItemStack spiritStones = TreasureContainers.create(item("treasure_chest_02").getItem(), "宝箱", "灵石", 1, 2, 7);
         spiritStones.set(DataComponents.CUSTOM_NAME, Component.literal("一小包灵石"));
         give(player, spiritStones, 2);
-        give(player, Skills.createBook(item("book_021").getItem(), new SkillBook(SkillKind.MOVEMENT, "灵步身法", 1, 1, "无",
-                "双击W、A、S、D可以向四方跳跃，但冷却时间稍微长一些。", Optional.empty(), "",
+        give(player, Skills.createBook(item("book_021").getItem(), SkillBook.fromRaw(SkillKind.MOVEMENT, "灵步身法", 1, 1, "无",
+                "双击W、A、S、D可以向四方跳跃，但冷却时间稍微长一些。",
                 Map.of("shenfatick", 20.0, "shenfatickMax", 20.0, "shenfaWjump", 0.7,
                         "shenfaSjump", 0.7, "shenfaAjump", 0.7, "shenfaDjump", 0.7), Map.of())), 1);
         give(player, spiritStones, 1);

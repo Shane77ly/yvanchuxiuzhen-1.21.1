@@ -36,12 +36,12 @@ public final class Accessories {
         ItemStack belt = Equipment.accessories(player).belt();
         if (!belt.is(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(ModId.VALUE, "fuqi_01")))) return;
         long time = player.level().getDayTime();
-        double timer = Cultivation.tizhiDouble(player, "shipintick");
+        double timer = Cultivation.tizhi(player).schedule().accessoryTick();
         if (time - timer >= 10) {
             player.serverLevel().sendParticles(Particles.type("fuqi_0101"), player.getX(), player.getY() + 1, player.getZ(), 2, 1, 1, 1, 0);
-            Cultivation.setTizhiDouble(player, "shipintick", time);
+            Cultivation.setSchedule(player, s -> s.withAccessoryTick(time));
         } else if (time < timer) {
-            Cultivation.setTizhiDouble(player, "shipintick", time);
+            Cultivation.setSchedule(player, s -> s.withAccessoryTick(time));
         }
     }
 

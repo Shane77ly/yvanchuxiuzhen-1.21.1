@@ -20,8 +20,6 @@ import net.yvanchuxiuzhen.system.skill.entity.SwordEntities;
  * 重剑与枪的非玩家挥动仍写入实体计数；来源玩家刻不会推进这些非玩家计数。
  */
 final class WeaponArts {
-    private static final String MAX = "smanshipnumMax";
-
     private WeaponArts() {
     }
 
@@ -48,7 +46,7 @@ final class WeaponArts {
 
     private static void trigger(ServerPlayer player, boolean mustOwn) {
         SkillBook art = Skills.book(Skills.weaponArt(player)).orElse(null);
-        if (art == null || !isSword(art.text("smanshiptype")) || mustOwn && !art.ownedBy(player.getUUID())) {
+        if (art == null || !isSword(art.weaponArt().weaponType()) || mustOwn && !art.ownedBy(player.getUUID())) {
             return;
         }
         WeaponArtState state = player.getData(SkillData.WEAPON_ART);
@@ -56,7 +54,7 @@ final class WeaponArts {
             return;
         }
         double step = state.step() + 1;
-        if (step > art.number(MAX)) {
+        if (step > art.weaponArt().maxStep()) {
             step = 1;
         }
         player.setData(SkillData.WEAPON_ART, new WeaponArtState(step, 30, 10));

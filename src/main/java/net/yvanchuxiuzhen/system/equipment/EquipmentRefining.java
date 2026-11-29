@@ -36,6 +36,10 @@ import net.yvanchuxiuzhen.system.equipment.api.EquipmentProduct.Materials;
 import net.yvanchuxiuzhen.system.equipment.api.EquipmentProperties;
 import net.yvanchuxiuzhen.system.equipment.api.EquipmentProperties.Value;
 import net.yvanchuxiuzhen.system.equipment.api.EquipmentRefinement;
+import net.yvanchuxiuzhen.system.equipment.api.EquipmentRefinement.EnchantmentSlot;
+import net.yvanchuxiuzhen.system.equipment.api.EquipmentRefinement.Identity;
+import net.yvanchuxiuzhen.system.equipment.api.EquipmentRefinement.RawCombat;
+import net.yvanchuxiuzhen.system.equipment.api.EquipmentRefinement.RawPools;
 import net.yvanchuxiuzhen.system.equipment.api.EquipmentStats;
 import net.yvanchuxiuzhen.system.equipment.api.EquipmentStats.Recovery;
 import net.yvanchuxiuzhen.system.equipment.data.EquipmentData;
@@ -52,54 +56,55 @@ public final class EquipmentRefining {
     public static ItemStack create(HolderLookup.Provider registries, EquipmentRefinement recipe,
                                    EquipmentRefinement raw, ItemStack previous) {
         EquipmentRefinement.Mutable data = raw.toMutable();
-        for (String key : List.of("tuzhiname", "fabaoid", "fabaoshuoming", "fabaotype")) {
-            data.putString(key, recipe.text(key));
-        }
-        for (String key : List.of("tuzhiname_component", "fabaoshuoming_component")) {
-            if (recipe.hasText(key)) data.putString(key, recipe.text(key));
-            else data.removeText(key);
-        }
+        Identity recipeId = recipe.identity();
+        data.setRecipeName(recipeId.recipeName());
+        data.setItemId(recipeId.itemId());
+        data.setDescription(recipeId.description());
+        data.setType(recipeId.type());
+        data.setRecipeNameComponent(recipeId.recipeNameComponent());
+        data.setDescriptionComponent(recipeId.descriptionComponent());
         convert(data);
-        Item item = BuiltInRegistries.ITEM.get(targetId(data.text("fabaoid").toLowerCase(Locale.ENGLISH)));
+        Item item = BuiltInRegistries.ITEM.get(targetId(data.itemId().toLowerCase(Locale.ENGLISH)));
         if (item == Items.AIR) return ItemStack.EMPTY;
         ItemStack stack = new ItemStack(item);
         boolean weapon = stack.is(tag("wuqi")) || stack.is(tag("fabao"));
-        EquipmentSlotGroup slot = weapon ? EquipmentSlotGroup.MAINHAND : switch (data.text("fabaotype")) {
+        EquipmentSlotGroup slot = weapon ? EquipmentSlotGroup.MAINHAND : switch (data.type()) {
             case "头盔" -> EquipmentSlotGroup.HEAD;
             case "胸甲" -> EquipmentSlotGroup.CHEST;
             case "裤子" -> EquipmentSlotGroup.LEGS;
             case "战靴" -> EquipmentSlotGroup.FEET;
             default -> null;
         };
-        if (slot == null && (data.integer("health_Max") > 0 || data.number("speed_num") != 0
-                || data.number("attack_speed") != 0 || data.integer("knockback_resistance") > 0
-                || data.integer("armor_num") > 0 || data.integer("Armor_Toughness") > 0)) return ItemStack.EMPTY;
+        if (slot == null && (data.healthMax() > 0 || data.moveSpeed() != 0
+                || data.attackSpeed() != 0 || (int) data.knockbackResistance() > 0
+                || data.armor() > 0 || data.toughness() > 0)) return ItemStack.EMPTY;
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers(data, weapon, slot));
 
         Map<String, Value> root = new LinkedHashMap<>();
         // 来源先在放置结果时写顶层等级，随后才计算嵌套等级；升级保留旧等级，首次制作通常为0。
-        root.put("item_level_num", Value.integer(data.integer("item_level_num")));
+        root.put("item_level_num", Value.integer(data.itemLevelNum()));
         if (!previous.isEmpty()) copyBenming(previous, stack, root);
         List<Enchantment> enchantments = enchant(registries, stack, data);
-        String name = data.text("tuzhiname");
+        String name = data.recipeName();
         if (previous.isEmpty() || !name.isEmpty()) {
             name = name.replace("[", "").replace("]", "");
-            if (!previous.isEmpty()) data.putString("tuzhiname", name);
-            Component displayName = data.hasText("tuzhiname_component")
-                    ? Component.Serializer.fromJson(data.text("tuzhiname_component"), registries)
+            if (!previous.isEmpty()) data.setRecipeName(name);
+            Component displayName = !data.recipeNameComponent().isEmpty()
+                    ? Component.Serializer.fromJson(data.recipeNameComponent(), registries)
                     : Component.literal(name);
             stack.set(DataComponents.CUSTOM_NAME, withoutNameBrackets(displayName));
         }
-        int level = sourceLevel(data.integer("expnum"));
-        data.putInt("item_level_num", level);
-        data.putString("item_level", grade(level));
-        stack.set(EquipmentData.REFINEMENT.get(), data.toImmutable());
+        int level = sourceLevel((int) data.expNum());
+        data.setItemLevelNum(level);
+        data.setItemLevel(grade(level));
+        EquipmentRefinement refinement = data.toImmutable();
+        stack.set(EquipmentData.REFINEMENT.get(), refinement);
         stack.set(EquipmentData.PROPERTIES.get(), new EquipmentProperties(root));
-        stack.set(EquipmentData.STATS.get(), stats(data));
-        stack.set(EquipmentData.PRODUCT.get(), new EquipmentProduct(data.text("fabaoid"), data.text("tuzhiname"),
-                data.text("fabaoshuoming"), data.text("fabaotype"), data.text("item_level"),
-                level, data.integer("expnum"), data.integer("weightnum"), materialProjection(data),
-                data.integer("fumozongshu"), enchantments));
+        stack.set(EquipmentData.STATS.get(), refinement.stats());
+        stack.set(EquipmentData.PRODUCT.get(), new EquipmentProduct(data.itemId(), data.recipeName(),
+                data.description(), data.type(), data.itemLevel(),
+                level, (int) data.expNum(), data.weightNum(), materialProjection(refinement.rawPools(), refinement.rawCombat()),
+                data.enchantmentCount(), enchantments));
         return stack;
     }
 
@@ -127,19 +132,16 @@ public final class EquipmentRefining {
     public static EquipmentRefinement materials(ItemStack stack) {
         EquipmentRefinement.Mutable data = storedRecord(stack);
         if (!stack.has(EquipmentData.REFINEMENT.get()) && !stack.has(EquipmentData.PRODUCT.get())) return data.toImmutable();
-        writeFinalStats(data, stack.getOrDefault(EquipmentData.STATS.get(), EquipmentStats.EMPTY));
+        data.setStats(stack.getOrDefault(EquipmentData.STATS.get(), EquipmentStats.EMPTY));
         return prepareUpgrade(data).toImmutable();
     }
 
     /** 淬毒沿来源先增加总数再写该序号，保留已有累计量、编号空缺与其他实例字段。 */
     public static void recordPoisonEnchantment(ItemStack stack, String enchantmentPath) {
         EquipmentRefinement.Mutable data = storedRecord(stack);
-        int slot = data.integer("fumozongshu") + 1;
-        String prefix = "fumo" + slot;
-        data.putInt("fumozongshu", slot);
-        data.putString(prefix, enchantmentPath);
-        data.putString(prefix + "kongjian", ModId.VALUE);
-        data.putInt(prefix + "num", 100);
+        int slot = data.enchantmentCount() + 1;
+        data.setEnchantmentCount(slot);
+        data.setEnchantment(slot, enchantmentPath, ModId.VALUE, 100);
         stack.set(EquipmentData.REFINEMENT.get(), data.toImmutable());
         EquipmentProduct product = stack.get(EquipmentData.PRODUCT.get());
         if (product != null) {
@@ -159,36 +161,34 @@ public final class EquipmentRefining {
         EquipmentProduct product = stack.get(EquipmentData.PRODUCT.get());
         if (product == null) return EquipmentRefinement.mutable();
         EquipmentRefinement.Mutable data = EquipmentRefinement.mutable();
-        data.putString("tuzhiname", product.name());
-        data.putString("fabaoid", product.itemId());
-        data.putString("fabaoshuoming", product.description());
-        data.putString("fabaotype", product.type());
-        data.putString("item_level", product.grade());
-        data.putInt("item_level_num", product.level());
-        data.putInt("expnum", product.experience());
-        data.putInt("weightnum", product.weight());
+        data.setRecipeName(product.name());
+        data.setItemId(product.itemId());
+        data.setDescription(product.description());
+        data.setType(product.type());
+        data.setItemLevel(product.grade());
+        data.setItemLevelNum(product.level());
+        data.setExpNum(product.experience());
+        data.setWeightNum(product.weight());
         Materials material = product.materials();
-        data.putInt("attnum", (int) material.physicalAttack());
-        data.putInt("mananum", (int) material.spellAttack());
-        data.putInt("soulnum", (int) material.soulAttack());
-        data.putInt("heanum", (int) material.health());
-        data.putInt("powernum", (int) material.power());
-        data.putInt("jingnum", (int) material.soul());
-        data.putInt("armnum", (int) material.armor());
-        data.putInt("attdefnum", (int) material.physicalDefense());
-        data.putInt("manadefnum", (int) material.spellDefense());
-        data.putInt("souldefnum", (int) material.soulDefense());
-        data.putDouble("knockbacknum", material.knockbackResistance());
-        data.putDouble("attspeednum", material.attackSpeed());
-        data.putDouble("spenum", material.moveSpeed());
-        data.putInt("fumozongshu", product.enchantmentCount());
+        data.setAttNum((int) material.physicalAttack());
+        data.setManaNum((int) material.spellAttack());
+        data.setSoulNum((int) material.soulAttack());
+        data.setHeaNum((int) material.health());
+        data.setPowerNum((int) material.power());
+        data.setJingNum((int) material.soul());
+        data.setArmorNum((int) material.armor());
+        data.setAttDefNum((int) material.physicalDefense());
+        data.setManaDefNum((int) material.spellDefense());
+        data.setSoulDefNum((int) material.soulDefense());
+        data.setKnockbackNum(material.knockbackResistance());
+        data.setAttSpeedNum(material.attackSpeed());
+        data.setSpeNum(material.moveSpeed());
+        data.setEnchantmentCount(product.enchantmentCount());
         for (Enchantment enchantment : product.enchantments()) {
-            String prefix = "fumo" + enchantment.slot();
-            data.putString(prefix, enchantment.id().getPath());
-            data.putString(prefix + "kongjian", enchantment.id().getNamespace());
-            data.putInt(prefix + "num", enchantment.level() * 100);
+            data.setEnchantment(enchantment.slot(), enchantment.id().getPath(),
+                    enchantment.id().getNamespace(), enchantment.level() * 100);
         }
-        writeFinalStats(data, stack.getOrDefault(EquipmentData.STATS.get(), EquipmentStats.EMPTY));
+        data.setStats(stack.getOrDefault(EquipmentData.STATS.get(), EquipmentStats.EMPTY));
         return data;
     }
 
@@ -199,9 +199,8 @@ public final class EquipmentRefining {
         stack.set(EquipmentData.STATS.get(), next);
         EquipmentRefinement refinement = stack.get(EquipmentData.REFINEMENT.get());
         if (refinement != null) {
-            stack.set(EquipmentData.REFINEMENT.get(), refinement
-                    .withIntSet(spell ? "mana_Att" : "soul_Att", spell ? next.spellAttack() : next.soulAttack())
-                    .withIntAdded(spell ? "mananum" : "soulnum", 100));
+            stack.set(EquipmentData.REFINEMENT.get(), refinement.withCultivatedAttack(
+                    spell, spell ? next.spellAttack() : next.soulAttack()));
         }
         EquipmentProduct product = stack.get(EquipmentData.PRODUCT.get());
         if (product != null) {
@@ -217,84 +216,68 @@ public final class EquipmentRefining {
     }
 
     private static EquipmentRefinement.Mutable prepareUpgrade(EquipmentRefinement.Mutable data) {
-        if (data.integer("expnum") == 0) {
-            data.putInt("expnum", REVERSED_EXPERIENCE[Math.min(data.integer("item_level_num"), 41)]);
+        if ((int) data.expNum() == 0) {
+            data.setExpNum(REVERSED_EXPERIENCE[Math.min(data.itemLevelNum(), 41)]);
         }
-        reverse(data, "heanum", "health_Max", 5);
-        reverse(data, "hearecnum", "health_Rec", 1);
-        reverse(data, "powernum", "power_Max", 40);
-        reverse(data, "powerrecnum", "power_Rec", 1);
-        reverse(data, "jingnum", "soul_Max", 40);
-        reverse(data, "jingrecnum", "soul_Rec", 1);
-        reverse(data, "attnum", "attack_num", 1);
-        reverse(data, "attdefnum", "attack_Def", 1);
-        reverse(data, "mananum", "mana_Att", 1);
-        reverse(data, "manadefnum", "mana_Def", 1);
-        reverse(data, "soulnum", "soul_Att", 1);
-        reverse(data, "souldefnum", "soul_Def", 1);
-        reverseMultiplier(data, "spenum", "speed_num");
-        reverse(data, "armnum", "armor_num", 1);
-        reverse(data, "armortoughness", "Armor_Toughness", 1);
-        reverseMultiplier(data, "attspeednum", "attack_speed");
-        reverseMultiplier(data, "knockbacknum", "knockback_resistance");
+        if ((int) data.heaNum() == 0) data.setHeaNum(data.healthMax() / 5 * 100);
+        if ((int) data.heaRecNum() == 0) data.setHeaRecNum(data.healthRec() * 100);
+        if ((int) data.powerNum() == 0) data.setPowerNum(data.powerMax() / 40 * 100);
+        if ((int) data.powerRecNum() == 0) data.setPowerRecNum(data.powerRec() * 100);
+        if ((int) data.jingNum() == 0) data.setJingNum(data.soulMax() / 40 * 100);
+        if ((int) data.jingRecNum() == 0) data.setJingRecNum(data.soulRec() * 100);
+        if ((int) data.attNum() == 0) data.setAttNum(data.physicalAttack() * 100);
+        if ((int) data.attDefNum() == 0) data.setAttDefNum(data.physicalDefense() * 100);
+        if ((int) data.manaNum() == 0) data.setManaNum(data.spellAttack() * 100);
+        if ((int) data.manaDefNum() == 0) data.setManaDefNum(data.spellDefense() * 100);
+        if ((int) data.soulNum() == 0) data.setSoulNum(data.soulAttack() * 100);
+        if ((int) data.soulDefNum() == 0) data.setSoulDefNum(data.soulDefense() * 100);
+        if ((int) data.speNum() == 0) data.setSpeNum((int) ((int) data.moveSpeed() / .05 * 100));
+        if ((int) data.armorNum() == 0) data.setArmorNum(data.armor() * 100);
+        if ((int) data.armorToughness() == 0) data.setArmorToughness(data.toughness() * 100);
+        if ((int) data.attSpeedNum() == 0) data.setAttSpeedNum((int) ((int) data.attackSpeed() / .05 * 100));
+        if ((int) data.knockbackNum() == 0) data.setKnockbackNum((int) ((int) data.knockbackResistance() / .05 * 100));
         return data;
     }
 
-    private static void reverse(EquipmentRefinement.Mutable data, String raw, String value, int divisor) {
-        if (data.integer(raw) == 0) data.putInt(raw, data.integer(value) / divisor * 100);
-    }
-
-    private static void reverseMultiplier(EquipmentRefinement.Mutable data, String raw, String value) {
-        if (data.integer(raw) == 0) data.putInt(raw, (int) (data.integer(value) / .05 * 100));
-    }
-
     private static void convert(EquipmentRefinement.Mutable data) {
-        int weight = data.integer("weightnum");
+        int weight = data.weightNum();
         double scale = weight > 150 ? 0 : weight >= 140 ? .1 : weight >= 130 ? .4 : weight >= 120 ? .65
                 : weight >= 110 ? .85 : weight > 100 ? .95 : 1;
-        convert(data, "heanum", "health_Max", scale, 5);
-        convert(data, "hearecnum", "health_Rec", scale, 1);
-        convert(data, "powernum", "power_Max", scale, 40);
-        convert(data, "powerrecnum", "power_Rec", scale, 1);
-        convert(data, "jingnum", "soul_Max", scale, 40);
-        convert(data, "jingrecnum", "soul_Rec", scale, 1);
-        convert(data, "attnum", "attack_num", 1, 1);
-        convert(data, "attdefnum", "attack_Def", scale, 1);
-        convert(data, "mananum", "mana_Att", scale, 1);
-        convert(data, "manadefnum", "mana_Def", scale, 1);
-        convert(data, "soulnum", "soul_Att", scale, 1);
-        convert(data, "souldefnum", "soul_Def", scale, 1);
-        convertMultiplier(data, "spenum", "speed_num");
-        convert(data, "armnum", "armor_num", 1, 1);
-        convert(data, "armortoughness", "Armor_Toughness", 1, 1);
-        convertMultiplier(data, "attspeednum", "attack_speed");
-        convertMultiplier(data, "knockbacknum", "knockback_resistance");
+        if (data.heaNum() > 0) data.setHealthMax((int) (Math.floor(data.heaNum() * scale / 100) * 5));
+        if (data.heaRecNum() > 0) data.setHealthRec((int) Math.floor(data.heaRecNum() * scale / 100));
+        if (data.powerNum() > 0) data.setPowerMax((int) (Math.floor(data.powerNum() * scale / 100) * 40));
+        if (data.powerRecNum() > 0) data.setPowerRec((int) Math.floor(data.powerRecNum() * scale / 100));
+        if (data.jingNum() > 0) data.setSoulMax((int) (Math.floor(data.jingNum() * scale / 100) * 40));
+        if (data.jingRecNum() > 0) data.setSoulRec((int) Math.floor(data.jingRecNum() * scale / 100));
+        if (data.attNum() > 0) data.setPhysicalAttack((int) Math.floor(data.attNum() / 100));
+        if (data.attDefNum() > 0) data.setPhysicalDefense((int) Math.floor(data.attDefNum() * scale / 100));
+        if (data.manaNum() > 0) data.setSpellAttack((int) Math.floor(data.manaNum() * scale / 100));
+        if (data.manaDefNum() > 0) data.setSpellDefense((int) Math.floor(data.manaDefNum() * scale / 100));
+        if (data.soulNum() > 0) data.setSoulAttack((int) Math.floor(data.soulNum() * scale / 100));
+        if (data.soulDefNum() > 0) data.setSoulDefense((int) Math.floor(data.soulDefNum() * scale / 100));
+        if (data.speNum() > 0) data.setMoveSpeed(Math.floor(data.speNum() / 100) * .05);
+        if (data.armorNum() > 0) data.setArmor((int) Math.floor(data.armorNum() / 100));
+        if (data.armorToughness() > 0) data.setToughness((int) Math.floor(data.armorToughness() / 100));
+        if (data.attSpeedNum() > 0) data.setAttackSpeed(Math.floor(data.attSpeedNum() / 100) * .05);
+        if (data.knockbackNum() > 0) data.setKnockbackResistance(Math.floor(data.knockbackNum() / 100) * .05);
         if (weight > 100) {
             double penalty = weight > 150 ? 1 : weight >= 140 ? .9 : weight >= 130 ? .6
                     : weight >= 120 ? .35 : weight >= 110 ? .15 : .05;
-            data.putDouble("attack_speed", weight >= 110 ? -penalty : data.number("attack_speed") - penalty);
-            data.putDouble("speed_num", weight >= 110 ? -penalty : data.number("speed_num") - penalty);
-            data.putDouble("knockback_resistance", data.number("knockback_resistance") + penalty);
+            data.setAttackSpeed(weight >= 110 ? -penalty : data.attackSpeed() - penalty);
+            data.setMoveSpeed(weight >= 110 ? -penalty : data.moveSpeed() - penalty);
+            data.setKnockbackResistance(data.knockbackResistance() + penalty);
         }
-    }
-
-    private static void convert(EquipmentRefinement.Mutable data, String raw, String value, double scale, int multiplier) {
-        if (data.number(raw) > 0) data.putInt(value, (int) (Math.floor(data.number(raw) * scale / 100) * multiplier));
-    }
-
-    private static void convertMultiplier(EquipmentRefinement.Mutable data, String raw, String value) {
-        if (data.number(raw) > 0) data.putDouble(value, Math.floor(data.number(raw) / 100) * .05);
     }
 
     private static ItemAttributeModifiers modifiers(EquipmentRefinement.Mutable data, boolean weapon, EquipmentSlotGroup slot) {
         ItemAttributeModifiers.Builder builder = ItemAttributeModifiers.builder();
         if (weapon) add(builder, Attributes.ATTACK_SPEED, "attack_speed_base", -2.6, AttributeModifier.Operation.ADD_VALUE, slot);
-        if (data.number("attack_speed") != 0) add(builder, Attributes.ATTACK_SPEED, "attack_speed", data.number("attack_speed"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slot);
-        if (data.number("speed_num") != 0) add(builder, Attributes.MOVEMENT_SPEED, "move_speed", data.number("speed_num"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slot);
-        if (data.integer("knockback_resistance") > 0) add(builder, Attributes.KNOCKBACK_RESISTANCE, "knockback",
-                weapon ? data.integer("knockback_resistance") : data.number("knockback_resistance"), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slot);
-        if (data.integer("armor_num") > 0) add(builder, Attributes.ARMOR, "armor", data.integer("armor_num"), AttributeModifier.Operation.ADD_VALUE, slot);
-        if (data.integer("Armor_Toughness") > 0) add(builder, Attributes.ARMOR_TOUGHNESS, "toughness", data.integer("Armor_Toughness"), AttributeModifier.Operation.ADD_VALUE, slot);
+        if (data.attackSpeed() != 0) add(builder, Attributes.ATTACK_SPEED, "attack_speed", data.attackSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slot);
+        if (data.moveSpeed() != 0) add(builder, Attributes.MOVEMENT_SPEED, "move_speed", data.moveSpeed(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slot);
+        if ((int) data.knockbackResistance() > 0) add(builder, Attributes.KNOCKBACK_RESISTANCE, "knockback",
+                weapon ? (int) data.knockbackResistance() : data.knockbackResistance(), AttributeModifier.Operation.ADD_MULTIPLIED_BASE, slot);
+        if (data.armor() > 0) add(builder, Attributes.ARMOR, "armor", data.armor(), AttributeModifier.Operation.ADD_VALUE, slot);
+        if (data.toughness() > 0) add(builder, Attributes.ARMOR_TOUGHNESS, "toughness", data.toughness(), AttributeModifier.Operation.ADD_VALUE, slot);
         // Q17：生命与物攻由统一最终值写入原生基础属性，只计算一次。
         return builder.build();
     }
@@ -306,15 +289,15 @@ public final class EquipmentRefining {
     }
 
     private static List<Enchantment> enchant(HolderLookup.Provider registries, ItemStack stack, EquipmentRefinement.Mutable data) {
-        double weight = data.number("weightnum");
+        double weight = data.weightNum();
         double scale = weight >= 150 ? 0 : weight >= 140 ? .2 : weight >= 130 ? .5 : weight >= 120 ? .75 : weight >= 110 ? .9 : 1;
         List<Enchantment> enchantments = new ArrayList<>();
-        for (int index = 0; index < data.integer("fumozongshu"); index++) {
-            String prefix = "fumo" + index;
-            int level = (int) Math.floor(data.number(prefix + "num") * scale / 100);
+        for (int index = 0; index < data.enchantmentCount(); index++) {
+            EnchantmentSlot entry = data.enchantment(index);
+            int level = (int) Math.floor(entry.levelValue() * scale / 100);
             if (level < 1) continue;
             int slot = index;
-            ResourceLocation sourceId = ResourceLocation.fromNamespaceAndPath(data.text(prefix + "kongjian"), data.text(prefix));
+            ResourceLocation sourceId = ResourceLocation.fromNamespaceAndPath(entry.namespace(), entry.name());
             registries.lookupOrThrow(Registries.ENCHANTMENT)
                     .get(ResourceKey.create(Registries.ENCHANTMENT, targetId(sourceId)))
                     .ifPresent(holder -> {
@@ -338,39 +321,11 @@ public final class EquipmentRefining {
         stack.set(EquipmentData.BENMING.get(), new BenmingData(level, experience, maximum));
     }
 
-    private static EquipmentStats stats(EquipmentRefinement.Mutable data) {
-        return new EquipmentStats(data.integer("health_Max"), data.integer("power_Max"), data.integer("soul_Max"),
-                data.integer("attack_Def"), data.integer("mana_Def"), data.integer("soul_Def"), data.number("knockback_resistance"),
-                data.number("attack_speed"), data.number("speed_num"), data.integer("attack_num"), data.integer("mana_Att"),
-                data.integer("soul_Att"), data.integer("armor_num"),
-                new Recovery(data.integer("health_Rec"), data.integer("power_Rec"), data.integer("soul_Rec")), data.integer("Armor_Toughness"));
-    }
-
-    private static void writeFinalStats(EquipmentRefinement.Mutable data, EquipmentStats stats) {
-        data.putInt("health_Max", stats.health());
-        data.putInt("health_Rec", stats.recovery().health());
-        data.putInt("power_Max", stats.power());
-        data.putInt("power_Rec", stats.recovery().power());
-        data.putInt("soul_Max", stats.soul());
-        data.putInt("soul_Rec", stats.recovery().soul());
-        data.putInt("attack_num", stats.physicalAttack());
-        data.putInt("mana_Att", stats.spellAttack());
-        data.putInt("soul_Att", stats.soulAttack());
-        data.putInt("attack_Def", stats.physicalDefense());
-        data.putInt("mana_Def", stats.spellDefense());
-        data.putInt("soul_Def", stats.soulDefense());
-        data.putDouble("knockback_resistance", stats.knockbackResistance());
-        data.putDouble("attack_speed", stats.attackSpeed());
-        data.putDouble("speed_num", stats.moveSpeed());
-        data.putInt("armor_num", stats.armor());
-        data.putInt("Armor_Toughness", stats.toughness());
-    }
-
-    private static Materials materialProjection(EquipmentRefinement.Mutable data) {
-        return new Materials(data.number("attnum"), data.number("mananum"), data.number("soulnum"),
-                data.number("heanum"), data.number("powernum"), data.number("jingnum"), data.number("armnum"),
-                data.number("attdefnum"), data.number("manadefnum"), data.number("souldefnum"),
-                data.number("knockbacknum"), data.number("attspeednum"), data.number("spenum"));
+    private static Materials materialProjection(RawPools pools, RawCombat combat) {
+        return new Materials(combat.attNum(), combat.manaNum(), combat.soulNum(),
+                pools.heaNum(), pools.powerNum(), pools.jingNum(), combat.armorNum(),
+                combat.attDefNum(), combat.manaDefNum(), combat.soulDefNum(),
+                combat.knockbackNum(), combat.attSpeedNum(), combat.speNum());
     }
 
     private static int sourceLevel(int experience) {

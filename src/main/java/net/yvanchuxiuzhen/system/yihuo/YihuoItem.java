@@ -93,8 +93,7 @@ public final class YihuoItem extends ContentItem {
             return false;
         }
         if (player.isCreative()) {
-            Cultivation.setTizhiDouble(player, "yihuoshifangshu", 0);
-            Cultivation.setTizhiDouble(player, "yihuojishi", 0);
+            Cultivation.setEffects(player, e -> e.withYihuo(0, 0));
             return true;
         }
         if (Cultivation.get(player, CultivationValue.POWER) < requiredPower) {
@@ -104,8 +103,8 @@ public final class YihuoItem extends ContentItem {
         }
         Cultivation.add(player, CultivationValue.POWER, -cost);
         double now = player.level().dayTime();
-        double last = Cultivation.tizhiDouble(player, "yihuojishi");
-        double count = Cultivation.tizhiDouble(player, "yihuoshifangshu");
+        double last = Cultivation.tizhi(player).effects().yihuoTimer();
+        double count = Cultivation.tizhi(player).effects().yihuoShots();
         if (last == 0 || now < last || now >= last + 100) {
             count = 1;
         } else {
@@ -114,8 +113,8 @@ public final class YihuoItem extends ContentItem {
                 player.getCooldowns().addCooldown(this, 100);
             }
         }
-        Cultivation.setTizhiDouble(player, "yihuoshifangshu", count);
-        Cultivation.setTizhiDouble(player, "yihuojishi", now);
+        double nextCount = count;
+        Cultivation.setEffects(player, e -> e.withYihuo(now, nextCount));
         return true;
     }
 }

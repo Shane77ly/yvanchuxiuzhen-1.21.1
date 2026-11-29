@@ -31,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import net.yvanchuxiuzhen.platform.content.entity.AnimatedLook;
 import net.yvanchuxiuzhen.platform.content.entity.EntityModelRow;
 import net.yvanchuxiuzhen.system.skill.SkillSetup;
+import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionModifier;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
 import net.yvanchuxiuzhen.system.xiulian.api.CultivationValue;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -80,7 +81,8 @@ public final class VoidRift extends PathfinderMob implements GeoEntity, Animated
 
     /** 来源 {@code Jinengxvkong}：境界含体质修正达到 31 时，在视线五格处开一道裂隙，先清除目标周围八格内的旧裂隙。 */
     public static void open(ServerPlayer player) {
-        if (Cultivation.get(player, CultivationValue.LEVEL_NUMBER) + Cultivation.tizhiDouble(player, "LevelNumberCorrect") < 31) {
+        if (Cultivation.get(player, CultivationValue.LEVEL_NUMBER)
+                + Cultivation.modifier(player, ConstitutionModifier.LEVEL_NUMBER_CORRECT) < 31) {
             player.displayClientMessage(Component.literal("只有元婴大能才能撕裂虚空，遨游在无尽黑暗中。"), false);
             return;
         }
@@ -134,7 +136,8 @@ public final class VoidRift extends PathfinderMob implements GeoEntity, Animated
         for (Map.Entry<Double, ResourceKey<Level>> entry : ORIGINS.entrySet()) {
             if (entry.getValue().equals(current)) {
                 origin = entry.getKey();
-                Cultivation.setTizhiDouble(player, "weidu", origin);
+                double nextOrigin = origin;
+                Cultivation.setEffects(player, e -> e.withDimensionOrigin(nextOrigin));
                 break;
             }
         }
@@ -144,8 +147,8 @@ public final class VoidRift extends PathfinderMob implements GeoEntity, Animated
             Vec3 at;
             if (returning) {
                 // 来源在编号未匹配时仍以空路径查找世界，并在查找前清零返回编号。
-                destination = ORIGINS.getOrDefault(Cultivation.tizhiDouble(player, "weidu"), dimension(""));
-                Cultivation.setTizhiDouble(player, "weidu", 0);
+                destination = ORIGINS.getOrDefault(Cultivation.tizhi(player).effects().dimensionOrigin(), dimension(""));
+                Cultivation.setEffects(player, e -> e.withDimensionOrigin(0));
                 at = position().scale(50);
             } else {
                 at = new Vec3(Math.round(getX() / 50), Math.round(getY() / 50), Math.round(getZ() / 50));

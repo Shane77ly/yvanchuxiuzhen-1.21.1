@@ -5,6 +5,7 @@ import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaField;
 import com.tngtech.archunit.core.domain.JavaFieldAccess;
+import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.domain.JavaParameterizedType;
@@ -14,6 +15,12 @@ import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
@@ -82,19 +89,77 @@ class ArchitectureTest {
                 .check(CLASSES);
     }
 
-    /** 规则 7：业务包与流程包禁止使用 CustomData、DataComponents.CUSTOM_DATA、getPersistentData()、AttachmentType&lt;CompoundTag&gt;、DataComponentType&lt;CompoundTag&gt; 及套壳 CompoundTag 载体。 */
+    /** 规则 7：业务包与流程包禁止使用 CustomData、DataComponents.CUSTOM_DATA、getPersistentData()、AttachmentType&lt;CompoundTag&gt;、DataComponentType&lt;CompoundTag&gt; 及套壳 CompoundTag / 多 Map&lt;String, ...&gt; 万能载体。 */
     @Test
     void gameplayPackagesBanCustomDataAndPersistentData() {
         classes().that().resideInAnyPackage(ROOT + ".system..", ROOT + ".flow..", ROOT + ".panel..", ROOT + ".collection..")
-                .should(notUseCustomDataOrPersistentData())
+                .should(notUseCustomDataOrPersistentData(collectPersistentCarrierClassNames()))
                 .check(CLASSES);
     }
 
-    private static ArchCondition<JavaClass> notUseCustomDataOrPersistentData() {
+    private static Set<String> collectPersistentCarrierClassNames() {
+        Set<String> carriers = new HashSet<>();
+        Deque<JavaClass> queue = new ArrayDeque<>();
+        for (JavaClass clazz : CLASSES) {
+            for (JavaField field : clazz.getFields()) {
+                collectCarrierTypesFromWrapper(field.getType(), carriers, queue);
+            }
+        }
+        while (!queue.isEmpty()) {
+            JavaClass current = queue.poll();
+            for (JavaField field : current.getFields()) {
+                if (field.getModifiers().contains(JavaModifier.STATIC)) {
+                    continue;
+                }
+                for (JavaClass involved : field.getType().getAllInvolvedRawTypes()) {
+                    if (involved.getFullName().startsWith(ROOT + ".") && !involved.isEnum()
+                            && !involved.getFullName().endsWith("CompoundTag")
+                            && carriers.add(involved.getFullName())) {
+                        queue.add(involved);
+                    }
+                }
+            }
+        }
+        return carriers;
+    }
+
+    private static void collectCarrierTypesFromWrapper(JavaType type, Set<String> carriers, Deque<JavaClass> queue) {
+        if (!(type instanceof JavaParameterizedType parameterized)) {
+            return;
+        }
+        String rawName = parameterized.toErasure().getFullName();
+        boolean isContainer = rawName.equals("net.neoforged.neoforge.attachment.AttachmentType")
+                || rawName.equals("net.minecraft.core.component.DataComponentType");
+        for (JavaType argument : parameterized.getActualTypeArguments()) {
+            if (isContainer) {
+                for (JavaClass involved : argument.getAllInvolvedRawTypes()) {
+                    if (involved.getFullName().startsWith(ROOT + ".") && !involved.isEnum()
+                            && carriers.add(involved.getFullName())) {
+                        queue.add(involved);
+                    }
+                }
+            }
+            collectCarrierTypesFromWrapper(argument, carriers, queue);
+        }
+    }
+
+    private static boolean isStringKeyMap(JavaField field) {
+        if (!(field.getType() instanceof JavaParameterizedType parameterized)) {
+            return false;
+        }
+        if (!field.getRawType().isAssignableTo(Map.class)) {
+            return false;
+        }
+        List<JavaType> args = parameterized.getActualTypeArguments();
+        return !args.isEmpty() && args.get(0).toErasure().getFullName().equals("java.lang.String");
+    }
+
+    private static ArchCondition<JavaClass> notUseCustomDataOrPersistentData(Set<String> carrierClassNames) {
         String nbtEditorData = ROOT + ".collection.tiandao.NbtEditorData";
         String nbtEditorBlockEntity = ROOT + ".collection.tiandao.NbtEditorBlockEntity";
         String sealedCorpse = ROOT + ".system.fulu.api.SealedCorpse";
-        return new ArchCondition<>("不使用 CustomData、DataComponents.CUSTOM_DATA、getPersistentData() 及 CompoundTag 套壳载体") {
+        String questStoryFlags = ROOT + ".system.quest.api.QuestStoryFlags";
+        return new ArchCondition<>("不使用 CustomData、DataComponents.CUSTOM_DATA、getPersistentData()、CompoundTag 套壳及万能 String Map 载体") {
             @Override
             public void check(JavaClass origin, ConditionEvents events) {
                 for (Dependency dependency : origin.getDirectDependenciesFromSelf()) {
@@ -113,12 +178,26 @@ class ArchitectureTest {
                         events.add(SimpleConditionEvent.violated(call, call.getDescription()));
                     }
                 }
+                boolean isCarrier = carrierClassNames.contains(origin.getFullName());
+                if (isCarrier) {
+                    for (JavaMethod method : origin.getMethods()) {
+                        String methodName = method.getName();
+                        if (methodName.equals("toTag") || methodName.equals("fromTag")) {
+                            events.add(SimpleConditionEvent.violated(method,
+                                    "禁止持久载体继续使用手写 NBT 桥接方法 " + methodName + ": " + origin.getFullName()));
+                        }
+                    }
+                }
+                int stringKeyMaps = 0;
                 for (JavaField field : origin.getFields()) {
                     if (!origin.getFullName().equals(nbtEditorData) && wrapsCompoundTagContainer(field.getType())) {
                         events.add(SimpleConditionEvent.violated(field, "禁止注册 CompoundTag 类型附件/组件: " + field.getFullName()));
                     }
                     boolean staticField = field.getModifiers().contains(JavaModifier.STATIC);
                     if (staticField) continue;
+                    if (isCarrier && isStringKeyMap(field)) {
+                        stringKeyMaps++;
+                    }
                     String rawType = field.getRawType().getFullName();
                     if (origin.isRecord() && !origin.getFullName().equals(sealedCorpse)
                             && (rawType.equals("net.minecraft.nbt.CompoundTag")
@@ -131,6 +210,10 @@ class ArchitectureTest {
                             && rawType.equals("net.minecraft.nbt.CompoundTag")) {
                         events.add(SimpleConditionEvent.violated(field, "禁止 BlockEntity 持有套壳 CompoundTag 字段: " + field.getFullName()));
                     }
+                }
+                if (isCarrier && !origin.getFullName().equals(questStoryFlags) && stringKeyMaps >= 2) {
+                    events.add(SimpleConditionEvent.violated(origin,
+                            "禁止持久载体同时持有 " + stringKeyMaps + " 个 Map<String, ...> 万能容器: " + origin.getFullName()));
                 }
             }
         };

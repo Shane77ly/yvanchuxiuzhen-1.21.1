@@ -27,6 +27,8 @@ import net.yvanchuxiuzhen.system.particle.api.Particles;
 import net.yvanchuxiuzhen.system.relation.api.Relations;
 import net.yvanchuxiuzhen.system.xiulian.api.ConstitutionState;
 import net.yvanchuxiuzhen.system.xiulian.api.Cultivation;
+import net.yvanchuxiuzhen.system.xiulian.api.FuluEffectKey;
+import net.yvanchuxiuzhen.system.xiulian.api.FuluEffectSlot;
 
 /**
  * 持续效果符的逐刻推进（来源 {@code FuluTick}、{@code Fulutick2}）：玩家的状态在体质标签，非玩家实体的状态在 {@link FuluData#CASTER}，
@@ -58,7 +60,7 @@ final class FuluTick {
     }
 
     private static void playerTick(PlayerTickEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && Cultivation.tizhiDouble(player, "fulunumber") >= 1) {
+        if (event.getEntity() instanceof ServerPlayer player && Cultivation.tizhi(player).fulu().activeCount() >= 1) {
             Cultivation.editTizhi(player, state -> run(player, tagState(state)));
         }
     }
@@ -72,88 +74,115 @@ final class FuluTick {
 
     private static EffectState tagState(ConstitutionState state) {
         return new EffectState() {
+            private FuluEffectKey key(String suffix) {
+                return FuluEffectKey.bySuffix(suffix);
+            }
+
             @Override
             public boolean active(String suffix) {
-                return state.flag("fuluxiaoguo" + suffix);
+                return state.fulu().slot(key(suffix)).active();
             }
 
             @Override
             public double level(String suffix) {
-                return state.number("fulu" + suffix + "level");
+                return state.fulu().slot(key(suffix)).level();
             }
 
             @Override
             public double tick(String suffix) {
-                return state.number("fulu" + suffix + "tick");
+                return state.fulu().slot(key(suffix)).tick();
             }
 
             @Override
             public void setTick(String suffix, double value) {
-                state.setNumber("fulu" + suffix + "tick", value);
+                FuluEffectKey key = key(suffix);
+                if (key == null) return;
+                FuluEffectSlot current = state.fulu().slot(key);
+                state.setFulu(state.fulu().withSlot(key, new FuluEffectSlot(current.active(), current.level(), value, current.volleyTick())));
             }
 
             @Override
             public void clearEffect(String suffix) {
-                state.setNumber("fulu" + suffix + "tick", 0);
-                state.setFlag("fuluxiaoguo" + suffix, false);
-                state.setNumber("fulu" + suffix + "level", 0);
-                state.setNumber("fulunumber", state.number("fulunumber") - 1);
+                FuluEffectKey key = key(suffix);
+                if (key == null) return;
+                ConstitutionState.FuluPlayerState fulu = state.fulu();
+                FuluEffectSlot current = fulu.slot(key);
+                state.setFulu(fulu
+                        .withSlot(key, new FuluEffectSlot(false, 0, 0, current.volleyTick()))
+                        .withActiveCount(fulu.activeCount() - 1));
             }
 
             @Override
             public double volleyTick(String suffix) {
-                return state.number("fulu" + suffix + "01tick");
+                return state.fulu().slot(key(suffix)).volleyTick();
             }
 
             @Override
             public void setVolleyTick(String suffix, double value) {
-                state.setNumber("fulu" + suffix + "01tick", value);
+                FuluEffectKey key = key(suffix);
+                if (key == null) return;
+                FuluEffectSlot current = state.fulu().slot(key);
+                state.setFulu(state.fulu().withSlot(key, new FuluEffectSlot(current.active(), current.level(), current.tick(), value)));
             }
 
             @Override
             public void setFireballLevel(double grade) {
-                state.setNumber("fululevel46", grade);
+                state.setFulu(state.fulu().withFireballLevel(grade));
             }
         };
     }
 
     private static EffectState mobState(LivingEntity entity) {
         return new EffectState() {
+            private FuluCasterState.ActiveEffect resolve(String suffix) {
+                return FuluCasterState.ActiveEffect.bySuffix(suffix);
+            }
+
             @Override
             public boolean active(String suffix) {
-                return entity.getData(FuluData.CASTER).isEffectActive(suffix);
+                FuluCasterState.ActiveEffect effect = resolve(suffix);
+                return effect != null && entity.getData(FuluData.CASTER).isEffectActive(effect);
             }
 
             @Override
             public double level(String suffix) {
-                return entity.getData(FuluData.CASTER).effectLevel(suffix);
+                FuluCasterState.ActiveEffect effect = resolve(suffix);
+                return effect == null ? 0 : entity.getData(FuluData.CASTER).effectLevel(effect);
             }
 
             @Override
             public double tick(String suffix) {
-                return entity.getData(FuluData.CASTER).effectTick(suffix);
+                FuluCasterState.ActiveEffect effect = resolve(suffix);
+                return effect == null ? 0 : entity.getData(FuluData.CASTER).effectTick(effect);
             }
 
             @Override
             public void setTick(String suffix, double value) {
+                FuluCasterState.ActiveEffect effect = resolve(suffix);
+                if (effect == null) return;
                 FuluCasterState current = entity.getData(FuluData.CASTER);
-                entity.setData(FuluData.CASTER, current.withEffect(suffix, current.isEffectActive(suffix), current.effectLevel(suffix), value));
+                entity.setData(FuluData.CASTER, current.withEffect(effect, current.isEffectActive(effect), current.effectLevel(effect), value));
             }
 
             @Override
             public void clearEffect(String suffix) {
+                FuluCasterState.ActiveEffect effect = resolve(suffix);
+                if (effect == null) return;
                 FuluCasterState current = entity.getData(FuluData.CASTER);
-                entity.setData(FuluData.CASTER, current.withEffect(suffix, false, 0, 0).withActiveCount(current.activeCount() - 1));
+                entity.setData(FuluData.CASTER, current.withEffect(effect, false, 0, 0).withActiveCount(current.activeCount() - 1));
             }
 
             @Override
             public double volleyTick(String suffix) {
-                return entity.getData(FuluData.CASTER).volleyTick(suffix);
+                FuluCasterState.ActiveEffect effect = resolve(suffix);
+                return effect == null ? 0 : entity.getData(FuluData.CASTER).volleyTick(effect);
             }
 
             @Override
             public void setVolleyTick(String suffix, double value) {
-                entity.setData(FuluData.CASTER, entity.getData(FuluData.CASTER).withVolleyTick(suffix, value));
+                FuluCasterState.ActiveEffect effect = resolve(suffix);
+                if (effect == null) return;
+                entity.setData(FuluData.CASTER, entity.getData(FuluData.CASTER).withVolleyTick(effect, value));
             }
 
             @Override

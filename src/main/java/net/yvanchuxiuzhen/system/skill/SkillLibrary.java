@@ -18,7 +18,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.yvanchuxiuzhen.platform.content.ContentFiles;
 import net.yvanchuxiuzhen.system.skill.api.SkillBook;
-import net.yvanchuxiuzhen.system.skill.api.SkillElement;
+import net.yvanchuxiuzhen.system.skill.api.SkillBook.Cooldowns;
+import net.yvanchuxiuzhen.system.skill.api.SkillBook.FlightParams;
+import net.yvanchuxiuzhen.system.skill.api.SkillBook.MovementParams;
+import net.yvanchuxiuzhen.system.skill.api.SkillBook.SpellParams;
+import net.yvanchuxiuzhen.system.skill.api.SkillBook.WeaponArtParams;
 import net.yvanchuxiuzhen.system.skill.api.SkillKind;
 import net.yvanchuxiuzhen.system.skill.data.SkillData;
 
@@ -72,8 +76,8 @@ public final class SkillLibrary {
     public static ItemStack treasure(RandomSource random) {
         Treasure row = TREASURES.get(Mth.nextInt(random, 1, TREASURE_ROLLS));
         Item item = BuiltInRegistries.ITEM.get(row.item());
-        SkillBook book = new SkillBook(SkillKind.SPELL, row.name(), row.grade(), row.level(), row.body(), row.intro(), Optional.empty(), "",
-                row.numbers(), Map.of("jinengneeditem", row.needed()));
+        SkillBook book = SkillBook.fromRaw(SkillKind.SPELL, row.name(), row.grade(), row.level(),
+                row.body(), row.intro(), row.numbers(), Map.of("jinengneeditem", row.needed()));
         return create(item, book);
     }
 
@@ -101,41 +105,38 @@ public final class SkillLibrary {
         if (carrier == Items.AIR) {
             return ItemStack.EMPTY;
         }
-        Map<String, Double> numbers = new HashMap<>();
-        Map<String, String> texts = new HashMap<>();
+        SpellParams spell = SpellParams.EMPTY;
+        MovementParams movement = MovementParams.EMPTY;
+        FlightParams flight = FlightParams.EMPTY;
+        WeaponArtParams weaponArt = WeaponArtParams.EMPTY;
         switch (kind) {
             case SPELL -> {
-                texts.put("jinengneeditem", argument(arguments, 6));
-                numbers.put("jinengmanaatt", number(arguments, 7));
-                numbers.put("jinengshanghai", number(arguments, 8));
-                numbers.put("jinengxiaohao", number(arguments, 9));
-                numbers.put("jinengjieyin", number(arguments, 10));
-                SkillElement[] elements = SkillElement.values();
-                for (int index = 0; index < elements.length; index++) {
-                    numbers.put(elements[index].cooldownKey(), number(arguments, 11 + index));
-                    numbers.put(elements[index].ignoreKey(), number(arguments, 17 + index));
-                }
+                Cooldowns cooldowns = new Cooldowns(
+                        number(arguments, 11), number(arguments, 17),
+                        number(arguments, 12), number(arguments, 18),
+                        number(arguments, 13), number(arguments, 19),
+                        number(arguments, 14), number(arguments, 20),
+                        number(arguments, 15), number(arguments, 21),
+                        number(arguments, 16), number(arguments, 22));
+                spell = new SpellParams(
+                        argument(arguments, 6), number(arguments, 7), 0, 0,
+                        number(arguments, 8), number(arguments, 9), number(arguments, 10),
+                        0, 0, "", cooldowns);
             }
-            case WEAPON_ART -> {
-                texts.put("smanshiptype", argument(arguments, 6));
-                texts.put("smanshipID", argument(arguments, 7));
-                numbers.put("smanshipnumMax", number(arguments, 8));
-            }
-            case MOVEMENT -> {
-                String[] keys = {"shenfatick", "shenfatickMax", "shenfajumptick", "shenfajumptickMax", "shenfaWjump", "shenfaSjump",
-                        "shenfaAjump", "shenfaDjump", "shenfaWspeed"};
-                for (int index = 0; index < keys.length; index++) {
-                    numbers.put(keys[index], number(arguments, 6 + index));
-                }
-            }
-            case FLIGHT -> {
-                numbers.put("flyskillxiaohao", number(arguments, 6));
-                numbers.put("flyskillspeed", number(arguments, 7));
-                texts.put("flyskilltexiao", argument(arguments, 8));
-            }
+            case WEAPON_ART -> weaponArt = new WeaponArtParams(
+                    argument(arguments, 6), argument(arguments, 7), number(arguments, 8));
+            case MOVEMENT -> movement = new MovementParams(
+                    number(arguments, 6), number(arguments, 7),
+                    number(arguments, 8), number(arguments, 9),
+                    number(arguments, 10), number(arguments, 11),
+                    number(arguments, 12), number(arguments, 13),
+                    number(arguments, 14));
+            case FLIGHT -> flight = new FlightParams(
+                    number(arguments, 6), number(arguments, 7), argument(arguments, 8));
         }
-        SkillBook book = new SkillBook(kind, argument(arguments, 1), number(arguments, 2), number(arguments, 3), argument(arguments, 4),
-                argument(arguments, 5), Optional.empty(), "", numbers, texts);
+        SkillBook book = new SkillBook(kind, argument(arguments, 1), number(arguments, 2), number(arguments, 3),
+                argument(arguments, 4), argument(arguments, 5), Optional.empty(), "", "",
+                spell, movement, flight, weaponArt);
         return create(carrier, book);
     }
 

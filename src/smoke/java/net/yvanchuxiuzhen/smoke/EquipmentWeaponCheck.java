@@ -81,16 +81,16 @@ final class EquipmentWeaponCheck extends ActionCheck {
                     p.swing(InteractionHand.MAIN_HAND);
                     List<Fuchen> shots = p.serverLevel().getEntitiesOfClass(Fuchen.class, p.getBoundingBox().inflate(10));
                     swingPassed = shots.size() == 1 && Cultivation.get(p, CultivationValue.POWER) == 88
-                            && Cultivation.tizhiDouble(p, "fuchenshiyongtick") == 20 && hossu.getDamageValue() == 1
+                            && Cultivation.tizhi(p).schedule().whiskCooldown() == 20 && hossu.getDamageValue() == 1
                             && shots.getFirst().getPierceLevel() == 10 && Math.abs(shots.getFirst().getDeltaMovement().length() - .5) < .00001;
                     p.getInventory().setItem(0, ItemStack.EMPTY);
                 }),
                 new Action(5, p -> {
-                    pausePassed = Cultivation.tizhiDouble(p, "fuchenshiyongtick") == 20;
+                    pausePassed = Cultivation.tizhi(p).schedule().whiskCooldown() == 20;
                     p.getInventory().setItem(0, hossu);
                 }),
                 new Action(2, p -> {
-                    double remaining = Cultivation.tizhiDouble(p, "fuchenshiyongtick");
+                    double remaining = Cultivation.tizhi(p).schedule().whiskCooldown();
                     expectTrue("挥动只生成一次、扣十二灵力与一点耐久；切走暂停，选中后冷却继续", swingPassed && pausePassed && remaining < 20 && remaining > 0);
                     clear(p);
                     p.getInventory().setItem(0, item("fuchen"));
@@ -118,18 +118,17 @@ final class EquipmentWeaponCheck extends ActionCheck {
                     p.getInventory().setItem(1, new ItemStack(Items.ARROW, 3));
                     Skills.selectArrow(p, 2);
                     p.setData(EquipmentData.RIGHT_CLICKING, false);
-                    Cultivation.setTizhiDouble(p, "lagongtick", 0);
-                    Cultivation.setTizhiBoolean(p, "manxvli", false);
+                    Cultivation.setMovement(p, m -> m.withDrawTicks(0).withBowFlags(m.arrowSkill(), false));
                     p.setShiftKeyDown(true);
                     ItemStack speed = p.getMainHandItem();
                     speed.enchant(p.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.QUICK_CHARGE), 2);
                     p.getMainHandItem().getItem().use(p.level(), p, InteractionHand.MAIN_HAND);
                     boolean started = p.isUsingItem() && Boolean.TRUE.equals(p.getData(EquipmentData.RIGHT_CLICKING));
                     tickEquipment(p);
-                    boolean speedCharge = Cultivation.tizhiDouble(p, "lagongtick") == 6;
+                    boolean speedCharge = Cultivation.tizhi(p).movement().drawTicks() == 6;
                     p.stopUsingItem();
                     boolean stopped = !p.isUsingItem() && !Boolean.TRUE.equals(p.getData(EquipmentData.RIGHT_CLICKING))
-                            && Cultivation.tizhiDouble(p, "lagongtick") == 0 && arrows(p).isEmpty();
+                            && Cultivation.tizhi(p).movement().drawTicks() == 0 && arrows(p).isEmpty();
                     expectTrue("18把弓自然右键开始蓄力、速弓按期望递增且取消蓄力清空计数（Q57）", started && speedCharge && stopped);
                     naturalLongbow(p);
                 }),
@@ -141,7 +140,7 @@ final class EquipmentWeaponCheck extends ActionCheck {
                     p.getInventory().setItem(1, item("skill_arrow_02"));
                     Cultivation.set(p, CultivationValue.POWER, 20);
                     Skills.setArrow(p, item("skill_arrow_02"), 3);
-                    Cultivation.setTizhiDouble(p, "lagongtick", 60);
+                    Cultivation.setMovement(p, m -> m.withDrawTicks(60));
                     tickEquipment(p);
                     AbstractArrow arrow = arrows(p).getFirst();
                     expectTrue("库存灵气箭允许余额不足时发射，扣至负五并只清箭选择物品",
@@ -159,16 +158,15 @@ final class EquipmentWeaponCheck extends ActionCheck {
         longbow.enchant(player.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchantments.QUICK_CHARGE), 2);
         longbow.enchant(player.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolderOrThrow(Enchants.key("qingyv")), 2);
         player.getInventory().setItem(0, longbow);
-        Cultivation.setTizhiDouble(player, "lagongtick", 0);
-        Cultivation.setTizhiBoolean(player, "manxvli", false);
+        Cultivation.setMovement(player, m -> m.withDrawTicks(0).withBowFlags(m.arrowSkill(), false));
         longbow.getItem().use(player.level(), player, InteractionHand.MAIN_HAND);
         tickEquipment(player);
-        boolean longCharge = Cultivation.tizhiDouble(player, "lagongtick") == 3;
-        while (Cultivation.tizhiDouble(player, "lagongtick") < 100) {
+        boolean longCharge = Cultivation.tizhi(player).movement().drawTicks() == 3;
+        while (Cultivation.tizhi(player).movement().drawTicks() < 100) {
             tickEquipment(player);
         }
         tickEquipment(player);
-        boolean fullCharge = Cultivation.tizhiBoolean(player, "manxvli");
+        boolean fullCharge = Cultivation.tizhi(player).movement().fullCharge();
         ModifierKeys.update(player, true, true);
         player.releaseUsingItem();
         Arrow arrow = (Arrow) arrows(player).getFirst();

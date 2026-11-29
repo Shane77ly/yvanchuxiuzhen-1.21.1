@@ -49,7 +49,7 @@ public final class BlueprintTableRuntime {
             weight += unitWeight * input.getCount();
             accumulator.add(definition, Materials.instance(input), input.getCount());
         }
-        raw.putInt("weightnum", (int) weight);
+        raw.setWeightNum((int) weight);
         derive(raw);
         type(raw, table.getItem(10));
         grade(raw);
@@ -82,7 +82,7 @@ public final class BlueprintTableRuntime {
         String sourceCarrierId = Lianqi.blueprint(result).map(LianqiBlueprint::sourceCarrierId).orElse("");
         Lianqi.setBlueprint(result, new LianqiBlueprint(nameText, nameComponentJson, "",
                 BuiltInRegistries.ITEM.getKey(template.getItem()).toString(), itemDescription, itemDescriptionJson,
-                raw.text("fabaotype"), raw.text("item_level"), raw.integer("item_level_num"),
+                raw.type(), raw.itemLevel(), raw.itemLevelNum(),
                 sourceCarrierId, ingredients));
         result.setCount(1);
         table.setItem(9, result);
@@ -102,7 +102,7 @@ public final class BlueprintTableRuntime {
         else if (tagged(template, ModId.VALUE, "handornaments")) type = "手饰";
         else if (tagged(template, ModId.VALUE, "beltornaments")) type = "腰饰";
         else return;
-        raw.putString("fabaotype", type);
+        raw.setType(type);
     }
 
     private static boolean tagged(ItemStack stack, String namespace, String path) {
@@ -112,7 +112,7 @@ public final class BlueprintTableRuntime {
     private static void grade(EquipmentRefinement.Mutable raw) {
         int grade = 41;
         for (int value = 41; value >= 0; value--) {
-            if (raw.integer("expnum") >= (value == 0 ? 1 : value * 100)) {
+            if ((int) raw.expNum() >= (value == 0 ? 1 : value * 100)) {
                 grade = value;
                 break;
             }
@@ -122,46 +122,41 @@ public final class BlueprintTableRuntime {
         else if (grade == 0) name = "不入品";
         else name = new String[] {"黄阶", "玄阶", "地阶", "天阶"}[(grade - 1) / 10]
                     + new String[] {"一", "二", "三", "四", "五", "六", "七", "八", "九", "十"}[(grade - 1) % 10] + "级";
-        raw.putString("item_level", name);
-        raw.putInt("item_level_num", grade);
+        raw.setItemLevel(name);
+        raw.setItemLevelNum(grade);
     }
 
     private static void derive(EquipmentRefinement.Mutable raw) {
-        int weight = raw.integer("weightnum");
+        int weight = raw.weightNum();
         double factor = weight > 150 ? 0 : weight >= 140 ? .1 : weight >= 130 ? .4
                 : weight >= 120 ? .65 : weight >= 110 ? .85 : weight > 100 ? .95 : 1;
-        integerValue(raw, "heanum", "health_Max", factor, 10);
-        integerValue(raw, "hearecnum", "health_Rec", factor, 1);
-        integerValue(raw, "powernum", "power_Max", factor, 40);
-        integerValue(raw, "powerrecnum", "power_Rec", factor, 1);
-        integerValue(raw, "jingnum", "soul_Max", factor, 40);
-        integerValue(raw, "jingrecnum", "soul_Rec", factor, 1);
-        integerValue(raw, "attnum", "attack_num", 1, 1);
-        integerValue(raw, "attdefnum", "attack_Def", factor, 1);
-        integerValue(raw, "mananum", "mana_Att", factor, 1);
-        integerValue(raw, "manadefnum", "mana_Def", factor, 1);
-        integerValue(raw, "soulnum", "soul_Att", factor, 1);
-        integerValue(raw, "souldefnum", "soul_Def", factor, 1);
-        integerValue(raw, "armnum", "armor_num", 1, 1);
-        integerValue(raw, "armortoughness", "Armor_Toughness", 1, 1);
-        for (String[] entry : new String[][] {{"spenum", "speed_num"}, {"attspeednum", "attack_speed"},
-                {"knockbacknum", "knockback_resistance"}}) {
-            if (raw.number(entry[0]) > 0) raw.putDouble(entry[1], Math.floor(raw.number(entry[0]) / 100) * .05);
-        }
+        if (raw.heaNum() > 0) raw.setHealthMax((int) (Math.floor(raw.heaNum() * factor / 100) * 10));
+        if (raw.heaRecNum() > 0) raw.setHealthRec((int) Math.floor(raw.heaRecNum() * factor / 100));
+        if (raw.powerNum() > 0) raw.setPowerMax((int) (Math.floor(raw.powerNum() * factor / 100) * 40));
+        if (raw.powerRecNum() > 0) raw.setPowerRec((int) Math.floor(raw.powerRecNum() * factor / 100));
+        if (raw.jingNum() > 0) raw.setSoulMax((int) (Math.floor(raw.jingNum() * factor / 100) * 40));
+        if (raw.jingRecNum() > 0) raw.setSoulRec((int) Math.floor(raw.jingRecNum() * factor / 100));
+        if (raw.attNum() > 0) raw.setPhysicalAttack((int) Math.floor(raw.attNum() / 100));
+        if (raw.attDefNum() > 0) raw.setPhysicalDefense((int) Math.floor(raw.attDefNum() * factor / 100));
+        if (raw.manaNum() > 0) raw.setSpellAttack((int) Math.floor(raw.manaNum() * factor / 100));
+        if (raw.manaDefNum() > 0) raw.setSpellDefense((int) Math.floor(raw.manaDefNum() * factor / 100));
+        if (raw.soulNum() > 0) raw.setSoulAttack((int) Math.floor(raw.soulNum() * factor / 100));
+        if (raw.soulDefNum() > 0) raw.setSoulDefense((int) Math.floor(raw.soulDefNum() * factor / 100));
+        if (raw.armorNum() > 0) raw.setArmor((int) Math.floor(raw.armorNum() / 100));
+        if (raw.armorToughness() > 0) raw.setToughness((int) Math.floor(raw.armorToughness() / 100));
+        if (raw.speNum() > 0) raw.setMoveSpeed(Math.floor(raw.speNum() / 100) * .05);
+        if (raw.attSpeedNum() > 0) raw.setAttackSpeed(Math.floor(raw.attSpeedNum() / 100) * .05);
+        if (raw.knockbackNum() > 0) raw.setKnockbackResistance(Math.floor(raw.knockbackNum() / 100) * .05);
         double penalty = weight > 150 ? 1 : weight >= 140 ? .9 : weight >= 130 ? .6
                 : weight >= 120 ? .35 : weight >= 110 ? .15 : weight > 100 ? .05 : 0;
         if (weight >= 110) {
-            raw.putDouble("attack_speed", -penalty);
-            raw.putDouble("speed_num", -penalty);
+            raw.setAttackSpeed(-penalty);
+            raw.setMoveSpeed(-penalty);
         } else if (weight > 100) {
-            raw.putDouble("attack_speed", raw.number("attack_speed") - penalty);
-            raw.putDouble("speed_num", raw.number("speed_num") - penalty);
+            raw.setAttackSpeed(raw.attackSpeed() - penalty);
+            raw.setMoveSpeed(raw.moveSpeed() - penalty);
         }
-        if (weight > 100) raw.putDouble("knockback_resistance", raw.number("knockback_resistance") + penalty);
-    }
-
-    private static void integerValue(EquipmentRefinement.Mutable raw, String source, String target, double factor, int scale) {
-        if (raw.number(source) > 0) raw.putInt(target, (int) (Math.floor(raw.number(source) * factor / 100) * scale));
+        if (weight > 100) raw.setKnockbackResistance(raw.knockbackResistance() + penalty);
     }
 
     /** 未识别属性沿用上次工作值；附魔只按名称合并，命名空间保留首次出现值。 */
@@ -195,23 +190,22 @@ public final class BlueprintTableRuntime {
                     attribute *= multiplier;
                     attribute *= definition.fixedWeight().orElse(0);
                     attribute *= .2;
-                    raw.putInt(name, (int) (raw.integer(name) + attribute * count));
+                    raw.setRawAttribute(name, (int) ((int) raw.rawAttribute(name) + attribute * count));
                 } else if (entry.namespace().equals("teshu")) {
-                    raw.putBoolean(name, true);
+                    raw.addTrait(name);
                 } else if (!entry.namespace().isEmpty()) {
                     double amount = (level + 5) * multiplier;
                     amount *= definition.fixedWeight().orElse(0);
                     amount *= .2;
                     for (int group = 0; group <= enchantments; group++) {
-                        String key = "fumo" + group;
-                        if (raw.text(key).isEmpty()) {
-                            raw.putString(key, name);
-                            raw.putString(key + "kongjian", entry.namespace());
-                            raw.putInt(key + "num", (int) (amount * count));
+                        EquipmentRefinement.EnchantmentSlot existing = raw.enchantment(group);
+                        if (existing.name().isEmpty()) {
+                            raw.setEnchantment(group, name, entry.namespace(), (int) (amount * count));
                             enchantments++;
                             break;
-                        } else if (raw.text(key).equals(name)) {
-                            raw.putInt(key + "num", (int) (raw.integer(key + "num") + amount * count));
+                        } else if (existing.name().equals(name)) {
+                            raw.setEnchantment(group, existing.name(), existing.namespace(),
+                                    (int) ((int) existing.levelValue() + amount * count));
                             break;
                         }
                     }

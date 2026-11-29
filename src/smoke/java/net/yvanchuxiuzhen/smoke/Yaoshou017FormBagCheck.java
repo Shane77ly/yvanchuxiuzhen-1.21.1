@@ -36,6 +36,7 @@ import net.yvanchuxiuzhen.system.attribute.api.EntityStats;
 import net.yvanchuxiuzhen.system.attribute.api.Stat;
 import net.yvanchuxiuzhen.system.creature.CreatureSetup;
 import net.yvanchuxiuzhen.system.creature.SpiritBeastBagRuntime;
+import net.yvanchuxiuzhen.system.creature.api.SpiritBeastBagData;
 import net.yvanchuxiuzhen.system.creature.data.CreatureData;
 import net.yvanchuxiuzhen.system.creature.data.CreatureState;
 import net.yvanchuxiuzhen.system.creature.entity.yaoshou.Yaoshou017Entity;
@@ -203,7 +204,7 @@ final class Yaoshou017FormBagCheck extends SystemCheck {
         Yaoshou017Entity tamed = newCrab(2);
         tamed.tame(player);
         capture(player, tamed);
-        bagId = bagData(player).getString("lingshoudaiuuid");
+        bagId = bagData(player).bagUuid();
         require(tamed.isRemoved() && !bagId.isEmpty() && hasBagIdentity(player, false), "原生收纳未绑定017和实际槽位");
         active = releaseOne(player);
         expectTrue("收纳与首次放出保留低生命、体型和经验样本", active.getHealth() == 21
@@ -269,14 +270,14 @@ final class Yaoshou017FormBagCheck extends SystemCheck {
     }
 
     private boolean hasBagIdentity(ServerPlayer player, boolean out) {
-        CompoundTag data = bagData(player);
-        return bagId.equals(data.getString("lingshoudaiuuid"))
-                && data.getString("yaoshouid").equals(ModId.VALUE + ":yaoshou_017")
-                && data.getString("belongToMasterUUID").equals(player.getStringUUID())
-                && data.getBoolean("yaoshoushifang") == out;
+        SpiritBeastBagData data = bagData(player);
+        return bagId.equals(data.bagUuid())
+                && data.creatureId().equals(ModId.VALUE + ":yaoshou_017")
+                && data.ownerUuid().equals(player.getStringUUID())
+                && data.released() == out;
     }
 
-    private static CompoundTag bagData(ServerPlayer player) {
+    private static SpiritBeastBagData bagData(ServerPlayer player) {
         return SpiritBeastBagRuntime.read(player.getInventory().getItem(HAND_SLOT));
     }
 
